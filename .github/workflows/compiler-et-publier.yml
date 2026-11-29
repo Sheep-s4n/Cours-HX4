@@ -67,14 +67,23 @@ jobs:
               Path(".tex_to_compile.txt").write_text("\n".join(str(f) for f in tex_files), encoding="utf-8")
           PY
 
-      # 3. Installer TeX Live (distribution complète avec continue-on-error conservé)
+      # 3. Installer TeX Live (exécuté uniquement si des fichiers .tex doivent être compilés)
       - name: Installer TeX Live
         if: steps.detect-latex.outputs.has_tex == 'true'
         continue-on-error: true
         run: |
           sudo apt-get update -qq
           DEBIAN_FRONTEND=noninteractive sudo apt-get install -y --no-install-recommends \
-            texlive-full \
+            texlive-latex-base \
+            texlive-latex-recommended \
+            texlive-latex-extra \
+            texlive-plain-generic \
+            texlive-fonts-recommended \
+            texlive-fonts-extra \
+            texlive-pictures \
+            texlive-science \
+            texlive-lang-french \
+            lmodern \
             latexmk
 
       # 4. Compiler les fichiers LaTeX en PDF (tolérant comme Overleaf : un PDF est publié même avec des erreurs)
