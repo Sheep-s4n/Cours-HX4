@@ -1,0 +1,840 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\tcbuselibrary{skins,breakable}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{microtype}
+\usepackage{mathrsfs}
+\usepackage[
+  colorlinks=true,
+  linkcolor=bleu,
+  urlcolor=bleu,
+  citecolor=vert,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=2,
+  pdfpagemode=UseOutlines
+]{hyperref}
+\usepackage{bookmark}
+
+%==================================================================
+% COULEURS
+%==================================================================
+\definecolor{brun}{RGB}{140,90,15}
+\definecolor{bordeaux}{RGB}{150,30,45}
+\definecolor{bleu}{RGB}{40,100,170}
+\definecolor{bleuclair}{RGB}{228,239,250}
+\definecolor{vert}{RGB}{30,120,80}
+\definecolor{orange}{RGB}{205,100,20}
+\definecolor{violet}{RGB}{110,60,150}
+
+%==================================================================
+% STYLE DES LIENS INTERNES CLIQUABLES
+%==================================================================
+\let\oldhyperref\hyperref
+\renewcommand{\hyperref}[2][]{%
+  \oldhyperref[#1]{\textcolor{bleu}{\dotuline{#2}}}%
+}
+
+%==================================================================
+% RACCOURCIS MATHÉMATIQUES
+%==================================================================
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\cS}{\mathscr{S}}
+\newcommand{\cB}{\mathscr{B}}
+\newcommand{\cC}{\mathscr{C}}
+\newcommand{\dd}{\,\mathrm{d}}
+\DeclareMathOperator{\Argch}{Argch}
+\DeclareMathOperator{\sgn}{signe}
+
+% Formule mise en valeur
+\newcommand{\cadre}[1]{%
+  \tcbox[on line,enhanced,colback=white,colframe=brun,arc=3pt,boxrule=0.7pt,
+         boxsep=3pt,left=2pt,right=2pt,top=1pt,bottom=1pt]{$\displaystyle #1$}}
+
+% Mot ou expression mis en valeur dans le texte
+\newcommand{\mot}[1]{\textcolor{bordeaux}{\textbf{#1}}}
+\newcommand{\cas}[1]{\textbf{\textcolor{orange}{#1}}}
+
+%==================================================================
+% PAGE, EN-TÊTE, TITRES (Aéré et espacé)
+%==================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{brun}{Mathématiques — MPSI HX4}}
+\fancyhead[R]{\small\textcolor{brun}{Chapitre 14 : Suites de nombres réels}}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{14pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{brun}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt}
+\renewcommand{\labelitemi}{\textcolor{bleu}{\textbullet}}
+
+\titleformat{\section}{\Large\scshape\color{bordeaux}}{}{0pt}{}[{\color{bordeaux}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\large\scshape\color{brun}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{20pt}{10pt}
+\titlespacing*{\subsection}{0pt}{16pt}{8pt}
+
+%==================================================================
+% BLOCS COLORÉS (Espacement vertical augmenté pour aérer)
+%==================================================================
+\newcommand{\titrebloc}[2]{\textsc{#1}\ifx\relax#2\relax\else\ \textsc{(#2)}\fi}
+\newcommand{\titreblocnum}[2]{\textsc{#1}\ifx\relax#2\relax\else~#2\fi}
+
+\tcbset{
+  bloc/.style={enhanced,breakable,arc=3pt,boxrule=0.8pt,
+    left=8pt,right=8pt,top=7pt,bottom=7pt,
+    fonttitle=\small,attach title to upper={\ \ },
+    before skip=14pt,after skip=14pt},
+  marge/.style={enhanced,breakable,frame hidden,arc=2pt,
+    left=10pt,right=6pt,top=6pt,bottom=6pt,
+    fonttitle=\small,attach title to upper={\ \ },
+    before skip=12pt,after skip=12pt}
+}
+
+\newtcolorbox{definition}[1][]{bloc, colback=brun!7,colframe=brun,coltitle=brun,colbacktitle=brun!7, title={\titrebloc{Définition}{#1}}}
+\newtcolorbox{proposition}[1][]{bloc, colback=bordeaux!5,colframe=bordeaux,coltitle=bordeaux,colbacktitle=bordeaux!5, title={\titrebloc{Proposition}{#1}}}
+\newtcolorbox{theoreme}[1][]{bloc, colback=bordeaux!8,colframe=bordeaux,boxrule=1.4pt, coltitle=bordeaux,colbacktitle=bordeaux!8, title={\titrebloc{Théorème}{#1}}}
+\newtcolorbox{demonstration}{marge, colback=bleuclair,borderline west={2.5pt}{0pt}{bleu}, before upper={\textcolor{bleu}{\small\scshape Démonstration.}\ }, after upper={\par\nopagebreak\hfill\textcolor{bleu}{$\blacksquare$}}}
+\newtcolorbox{remarque}[1][]{marge, colback=vert!6,borderline west={2.5pt}{0pt}{vert}, coltitle=vert!70!black,colbacktitle=vert!6, title={\titreblocnum{Remarque}{#1}}}
+\newtcolorbox{exemples}[1][Exemples]{marge, colback=orange!6,borderline west={2.5pt}{0pt}{orange}, coltitle=orange!85!black,colbacktitle=orange!6, title={\textsc{#1}}}
+\newtcolorbox{methode}[1][Méthode]{marge, colback=violet!6,borderline west={2.5pt}{0pt}{violet}, coltitle=violet,colbacktitle=violet!6, title={\textsc{#1}}}
+\newtcolorbox{lemme}[1][]{bloc, colback=bleu!5,colframe=bleu,coltitle=bleu,colbacktitle=bleu!5, title={\titrebloc{Lemme}{#1}}}
+\newtcolorbox{corollaire}[1][]{bloc, colback=orange!5,colframe=orange,coltitle=orange,colbacktitle=orange!5, title={\titrebloc{Corollaire}{#1}}}
+\newtcolorbox{synthese}[1][]{bloc, colback=violet!5,colframe=violet,coltitle=violet,colbacktitle=violet!5, title={\titrebloc{Synthèse}{#1}}}
+
+\begin{document}
+
+%==================================================================
+% TITRE DU CHAPITRE ET SOMMAIRE
+%==================================================================
+\begin{center}
+  {\LARGE\bfseries\scshape\color{bordeaux} Chapitre 14 — Suites de nombres réels}\\[6pt]
+  {\color{brun}\rule{0.6\textwidth}{1pt}}
+\end{center}
+
+\vspace{6pt}
+\tableofcontents
+\vspace{10pt}
+
+%==================================================================
+% I - GÉNÉRALITÉS
+%==================================================================
+\newpage
+\section{I — Généralités}
+\label{sec:generalites}
+
+\subsection{1.1. Structures sur l'ensemble des suites}
+\label{subsec:structures}
+
+\begin{definition}[Suite réelle]
+\label{def:suite_reelle}
+Une \mot{suite réelle} est une application $\N \to \R, \; n \mapsto u_n$, notée $u = (u_n)_{n \in \N}$.
+
+L'ensemble des suites réelles est noté :
+$$ \cS = \mathcal{F}(\N, \R) = \R^{\N} $$
+\end{definition}
+
+On munit l'ensemble $\cS$ des trois lois suivantes :
+\begin{enumerate}
+  \item \mot{Addition de deux suites :}
+  $$ (u_n)_{n \in \N} + (v_n)_{n \in \N} = (u_n + v_n)_{n \in \N} $$
+  \item \mot{Multiplication de deux suites :}
+  $$ (u_n)_{n \in \N} \times (v_n)_{n \in \N} = (u_n v_n)_{n \in \N} $$
+  \item \mot{Multiplication d'une suite par un réel :} pour tout $\lambda \in \R$,
+  $$ \lambda \cdot (u_n)_{n \in \N} = (\lambda u_n)_{n \in \N} $$
+\end{enumerate}
+
+\begin{proposition}[Structures algébriques sur $\cS$]
+\label{prop:structures_alg}
+L'ensemble $\cS$ est un \mot{$\R$-espace vectoriel} pour les lois $(1)$ et $(3)$, et un \mot{anneau commutatif} pour les lois $(1)$ et $(2)$.
+
+En particulier, pour tous $u, v \in \cS$ et tous $\lambda, \mu \in \R$, les axiomes $(EV)$ sont vérifiés :
+$$
+\begin{cases}
+\lambda \cdot (u + v) = \lambda \cdot u + \lambda \cdot v \\
+(\lambda + \mu) \cdot u = \lambda \cdot u + \mu \cdot u \\
+(\lambda \mu) \cdot u = \lambda \cdot (\mu \cdot u) \\
+1 \cdot u = u
+\end{cases}
+$$
+\end{proposition}
+
+\begin{definition}[Relation d'ordre sur $\cS$]
+\label{def:ordre_suites}
+L'ensemble $\cS$ est ordonné par la relation $\le$ définie par :
+$$ (u_n)_{n \in \N} \le (v_n)_{n \in \N} \iff \forall n \in \N, \quad u_n \le v_n $$
+\end{definition}
+
+\begin{proposition}[Compatibilité de l'ordre et bornes]
+\label{prop:ordre_bornes}
+Cet ordre est \mot{non total} et \mot{compatible} avec les lois $+$ et $\times$ de l'anneau :
+\begin{itemize}
+  \item $u \le v \implies \forall w \in \cS, \quad u + w \le v + w$
+  \item $\forall \lambda \ge 0, \quad u \le v \implies \lambda u \le \lambda v$
+  \item $0 \le u \text{ et } 0 \le v \implies 0 \le u v$
+\end{itemize}
+De plus, si $u, v \in \cS$, la paire $\{u, v\}$ admet une \mot{borne supérieure} et une \mot{borne inférieure} dans $\cS$ données par :
+$$ \sup(u, v) = (\max(u_n, v_n))_{n \in \N} \qquad \text{et} \qquad \inf(u, v) = (\min(u_n, v_n))_{n \in \N} $$
+\end{proposition}
+
+\subsubsection*{Procédés de fabrication de suites}
+\label{subsubsec:procedes}
+
+\begin{definition}[Troncage (Shift) et Antishift]
+\label{def:shift_antishift}
+\begin{enumerate}
+  \item \mot{Troncage ou Shift :} on définit l'application $T : \cS \to \cS, \; u \mapsto v$ telle que :
+  $$ \forall n \in \N, \quad v_n = u_{n+1} $$
+  \item \mot{Antishift :} on définit l'application $S : \cS \to \cS, \; u \mapsto v$ telle que $v = (0, u_0, u_1, \dots, u_n, \dots)$, c'est-à-dire :
+  $$ v_0 = 0 \qquad \text{et} \qquad \forall n \ge 1, \quad v_n = u_{n-1} $$
+\end{enumerate}
+\end{definition}
+
+\begin{remarque}
+$T$ est surjective et non injective ; $S$ est injective et non surjective. On a :
+$$ T \circ S = \mathrm{id}_{\cS} \qquad \text{mais} \qquad S \circ T \neq \mathrm{id}_{\cS} $$
+\end{remarque}
+
+\begin{definition}[Extraction de suite]
+\label{def:extraction}
+Soit $\varphi : \N \to \N$ une application \mot{strictement croissante} (pas forcément bijective) et $u \in \cS$.
+
+La suite $u \circ \varphi = (u_{\varphi(n)})_{n \in \N}$ est dite \mot{extraite} de $u$ (ou \mot{sous-suite} de $u$), et $\varphi$ est appelée une \mot{extractrice}.
+\end{definition}
+
+\begin{exemples}
+\begin{itemize}
+  \item $\varphi(n) = n + 1 \implies (u_{n+1})_{n \in \N}$ (suite tronquée).
+  \item $\varphi(n) = 2n \implies (u_{2n})_{n \in \N}$ (termes d'indices pairs).
+  \item $\varphi(n) = 2n + 1 \implies (u_{2n+1})_{n \in \N}$ (termes d'indices impairs).
+\end{itemize}
+\end{exemples}
+
+\begin{remarque}
+\textbf{Attention :} $\varphi$ doit être \emph{strictement} croissante. Par exemple, la suite $(u_1, u_0, u_1, \dots)$ n'est pas extraite de $u$.
+\end{remarque}
+
+\begin{definition}[Panachage de deux suites]
+\label{def:panachage}
+Soient $u = (u_n)_{n \in \N}$ et $v = (v_n)_{n \in \N} \in \cS$. On pose $w = (w_n)_{n \in \N} \in \cS$ telle que :
+$$ \forall n \in \N, \quad \begin{cases} w_{2n} = u_n \\ w_{2n+1} = v_n \end{cases} $$
+soit $w = (u_0, v_0, u_1, v_1, \dots, u_n, v_n, \dots)$. On dit que $w$ est la \mot{suite panachée} de $u$ et $v$, notée $u * v$.
+
+L'application $\cS \times \cS \to \cS, \; (u, v) \mapsto u * v$ est \mot{bijective}.
+\end{definition}
+
+\begin{definition}[Suites récurrentes]
+\label{def:recurrentes}
+Soit $f : D \to D$ où $D \subset \R$, $D \neq \emptyset$. Si $a \in D$, il existe une unique suite $(u_n)_{n \in \N} \in D^{\N}$ telle que :
+$$ u_0 = a \qquad \text{et} \qquad \forall n \in \N, \quad u_{n+1} = f(u_n) $$
+On dit que $(u_n)_{n \in \N}$ est une \mot{suite récurrente} d'itératrice la fonction $f$.
+\end{definition}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{1.2. Suites bornées}
+\label{subsec:suites_bornees}
+
+\begin{definition}[Ensemble des suites bornées]
+\label{def:suites_bornees}
+L'ensemble des \mot{suites bornées} se note $\mathcal{B}(\N, \R)$ ou $\cB$ :
+$$ \cB = \{ u \in \cS \mid \exists A, B \in \R, \; \forall n \in \N, \; A \le u_n \le B \} = \{ u \in \cS \mid \exists M \in \R^+, \; \forall n \in \N, \; |u_n| \le M \} $$
+\end{definition}
+
+\begin{proposition}[Stabilité de $\cB$]
+\label{prop:stabilite_bornees}
+$\cB$ est stable par combinaison linéaire et par produit. Autrement dit, $\cB$ est un \mot{sous-espace vectoriel} et un \mot{sous-anneau} de $\cS$.
+\end{proposition}
+
+\begin{demonstration}
+Soient $u, v \in \cB$. Il existe $A, B \in \R^+$ tels que :
+$$ \forall n \in \N, \quad |u_n| \le A \quad \text{et} \quad |v_n| \le B $$
+Pour tous réels $\lambda$ et $\mu$, on a pour tout $n \in \N$ :
+$$ |\lambda u_n + \mu v_n| \le |\lambda u_n| + |\mu v_n| = |\lambda||u_n| + |\mu||v_n| \le |\lambda| A + |\mu| B $$
+Donc $\lambda u + \mu v \in \cB$. On a aussi, pour tout $n \in \N$ :
+$$ |u_n v_n| = |u_n| |v_n| \le A B $$
+Donc $(u_n v_n)_{n \in \N} \in \cB$.
+\end{demonstration}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{1.3. Suites convergentes}
+\label{subsec:suites_convergentes}
+
+\begin{definition}[Convergence d'une suite]
+\label{def:convergence}
+La suite $u = (u_n)_{n \in \N}$ \mot{converge} vers le réel $\ell$ si :
+$$ (L) \qquad \forall \varepsilon > 0, \quad \exists n_0 \in \N, \quad \forall n \in \N, \quad n \ge n_0 \implies |u_n - \ell| \le \varepsilon $$
+La définition $(L)$ est équivalente à :
+$$ (L') \qquad \forall \varepsilon > 0, \quad \exists n_0 \in \N, \quad \forall n \in \N, \quad n \ge n_0 \implies |u_n - \ell| < \varepsilon $$
+\end{definition}
+
+\begin{demonstration}
+\begin{itemize}
+  \item $(L') \implies (L)$ est évident car $|u_n - \ell| < \varepsilon \implies |u_n - \ell| \le \varepsilon$.
+  \item $(L) \implies (L')$ : si $u$ vérifie $(L)$ et $\varepsilon > 0$, alors on applique $(L)$ en remplaçant $\varepsilon$ par $\frac{\varepsilon}{2} > 0$. On obtient :
+  $$ \exists n_0 \in \N, \quad \forall n \in \N, \quad n \ge n_0 \implies |u_n - \ell| \le \frac{\varepsilon}{2} < \varepsilon $$
+  d'où $|u_n - \ell| < \varepsilon$.
+\end{itemize}
+\end{demonstration}
+
+\begin{remarque}[1 — Divergence]
+\label{rem:divergence}
+Une suite $u$ est \mot{divergente} si, par définition, elle ne \hyperref[def:convergence]{converge} pas, c'est-à-dire $\text{non}\big(\exists \ell \in \R \text{ tq } (u_n)_n \text{ converge vers } \ell\big)$, soit $\forall \ell \in \R, \; \text{non}(L)$ :
+$$ \cadre{\forall \ell \in \R, \quad \exists \varepsilon > 0, \quad \forall n_0 \in \N, \quad \exists n \ge n_0, \quad |u_n - \ell| > \varepsilon} $$
+\end{remarque}
+
+\begin{remarque}[2 — Unicité de la limite]
+$$ u_n \xrightarrow[n \to +\infty]{} \ell \iff |u_n - \ell| \xrightarrow[n \to +\infty]{} 0 $$
+Pour mémoire (cf. chapitre précédent : unicité de la limite), si $(u_n)$ converge vers $\ell$, cet unique réel est noté $\ell = \lim\limits_{n \to +\infty} u_n$.
+\end{remarque}
+
+\begin{proposition}[Caractère borné des suites convergentes]
+\label{prop:conv_bornee}
+Toute suite \hyperref[def:convergence]{convergente} est \hyperref[def:suites_bornees]{bornée}.
+\end{proposition}
+
+\begin{demonstration}
+Supposons $u_n \xrightarrow[n \to +\infty]{} \ell$ (où $\ell \in \R$). Dans la définition de la \hyperref[def:convergence]{convergence}, remplaçons $\varepsilon$ par $1$ : il existe $n_0 \in \N$ tel que :
+$$ \forall n \ge n_0, \quad |u_n - \ell| \le 1 $$
+Donc, par inégalité triangulaire, pour tout $n \ge n_0$ :
+$$ |u_n| \le |u_n - \ell| + |\ell| \le 1 + |\ell| $$
+Posons alors :
+$$ M = \max\big(|u_0|, |u_1|, \dots, |u_{n_0 - 1}|, 1 + |\ell|\big) $$
+On a alors $\forall n \in \N, \; |u_n| \le M$, donc $u$ est \hyperref[def:suites_bornees]{bornée}.
+\end{demonstration}
+
+\begin{proposition}[Convergence des suites extraites]
+\label{prop:conv_extraite}
+Toute \hyperref[def:extraction]{suite extraite} d'une suite \hyperref[def:convergence]{convergente} $u$ est convergente vers la limite de $u$.
+\end{proposition}
+
+\begin{demonstration}
+Supposons $u_n \xrightarrow[n \to +\infty]{} \ell$ et soit $\varphi : \N \to \N$ une \hyperref[def:extraction]{extractrice}. Soit $\varepsilon > 0$. Il existe $n_0 \in \N$ tel que :
+$$ \forall n \ge n_0, \quad |u_n - \ell| \le \varepsilon $$
+Comme $\varphi$ est strictement croissante de $\N$ dans $\N$, on a $\forall n \in \N, \; \varphi(n) \ge n$. Donc :
+$$ \forall n \in \N, \quad n \ge n_0 \implies \varphi(n) \ge \varphi(n_0) \ge n_0 \implies |u_{\varphi(n)} - \ell| \le \varepsilon $$
+Ainsi, $\forall \varepsilon > 0, \; \exists n_0 \in \N, \; \forall n \in \N, \; n \ge n_0 \implies |u_{\varphi(n)} - \ell| \le \varepsilon$, c'est-à-dire $u_{\varphi(n)} \xrightarrow[n \to +\infty]{} \ell$.
+\end{demonstration}
+
+\begin{remarque}[Critère de divergence]
+\label{rem:critere_div}
+La \hyperref[prop:conv_extraite]{convergence des suites extraites} fournit un critère de \hyperref[rem:divergence]{divergence} : si une suite possède :
+\begin{itemize}
+  \item une suite extraite divergente, \textbf{ou}
+  \item deux suites extraites convergentes mais de limites différentes,
+\end{itemize}
+alors cette suite est divergente (une suite sans limite est divergente).
+\end{remarque}
+
+\begin{exemples}
+La suite $((-1)^n)_{n \in \N}$ est divergente, car :
+$$ (-1)^{2n} = 1 \xrightarrow[n \to +\infty]{} 1 \qquad \text{et} \qquad (-1)^{2n+1} = -1 \xrightarrow[n \to +\infty]{} -1 $$
+\end{exemples}
+
+\begin{methode}[Exercice type : convergence d'une suite panachée]
+Soit $w$ la \hyperref[def:panachage]{suite panachée} des suites $u$ et $v$. Alors $w$ est convergente si et seulement si $u$ et $v$ sont convergentes et ont la même limite.
+\end{methode}
+
+\begin{theoreme}[Opérations arithmétiques sur les limites]
+\label{thm:operations_limites}
+Soient $u$ et $v$ deux suites \hyperref[def:convergence]{convergentes}, de limites respectives $\alpha$ et $\beta$ :
+$$ u_n \xrightarrow[n \to +\infty]{} \alpha \qquad \text{et} \qquad v_n \xrightarrow[n \to +\infty]{} \beta $$
+Alors :
+\begin{enumerate}
+  \item $u_n + v_n \xrightarrow[n \to +\infty]{} \alpha + \beta$
+  \item Pour tout $\lambda \in \R$, $\lambda u_n \xrightarrow[n \to +\infty]{} \lambda \alpha$
+  \item $u_n v_n \xrightarrow[n \to +\infty]{} \alpha \beta$
+  \item $|u_n| \xrightarrow[n \to +\infty]{} |\alpha|$
+  \item Si $\alpha \neq 0$, il existe $n_0 \in \N$ tel que $\forall n \ge n_0, \; u_n \neq 0$ et alors :
+  $$ \frac{1}{u_n} \xrightarrow[n \to +\infty]{} \frac{1}{\alpha} \qquad (n \ge n_0) $$
+\end{enumerate}
+\end{theoreme}
+
+\begin{demonstration}
+\begin{enumerate}
+  \item \cas{Somme :} Par l'inégalité triangulaire, on a pour tout $n \in \N$ :
+  $$ |u_n + v_n - (\alpha + \beta)| \le |u_n - \alpha| + |v_n - \beta| $$
+  Soit $\varepsilon > 0$. Il existe $n_1, n_2 \in \N$ tels que $\forall n \ge n_1, \; |u_n - \alpha| \le \frac{\varepsilon}{2}$ et $\forall n \ge n_2, \; |v_n - \beta| \le \frac{\varepsilon}{2}$. Posons $n_0 = \max(n_1, n_2)$. Alors pour tout $n \ge n_0$ :
+  $$ |u_n + v_n - (\alpha + \beta)| \le |u_n - \alpha| + |v_n - \beta| \le \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon $$
+  La phrase $(L)$ est donc prouvée : $u_n + v_n \xrightarrow[n \to +\infty]{} \alpha + \beta$.
+
+  \item \cas{Produit par un scalaire :} Évident si $\lambda = 0$. Supposons $\lambda \neq 0$ et soit $\varepsilon > 0$. Il existe $n_0 \in \N$ tel que $\forall n \ge n_0, \; |u_n - \alpha| \le \frac{\varepsilon}{|\lambda|}$. Donc pour tout $n \ge n_0$ :
+  $$ |\lambda u_n - \lambda \alpha| = |\lambda| |u_n - \alpha| \le |\lambda| \frac{\varepsilon}{|\lambda|} = \varepsilon $$
+  Donc $\lambda u_n \xrightarrow[n \to +\infty]{} \lambda \alpha$.
+
+  \item \cas{Produit :} Pour tout $n \in \N$, on écrit l'astuce algébrique :
+  $$ u_n v_n - \alpha \beta = (u_n - \alpha) v_n + \alpha v_n - \alpha \beta = (u_n - \alpha) v_n + \alpha (v_n - \beta) $$
+  Donc pour tout $n \in \N$ :
+  $$ |u_n v_n - \alpha \beta| \le |u_n - \alpha| |v_n| + |\alpha| |v_n - \beta| $$
+  Or $(v_n)_n$ est convergente donc \hyperref[prop:conv_bornee]{bornée} : il existe $M \in \R^+$ tel que $\forall n \in \N, \; |v_n| \le M$. Ainsi :
+  $$ \forall n \in \N, \quad |u_n v_n - \alpha \beta| \le M |u_n - \alpha| + |\alpha| |v_n - \beta| $$
+  Or, d'après les points $1)$ et $2)$, $M |u_n - \alpha| + |\alpha| |v_n - \beta| \xrightarrow[n \to +\infty]{} 0$. Donc par comparaison, $|u_n v_n - \alpha \beta| \xrightarrow[n \to +\infty]{} 0$, c'est-à-dire $u_n v_n \xrightarrow[n \to +\infty]{} \alpha \beta$.
+
+  \item \cas{Valeur absolue :} Résulte directement de la seconde inégalité triangulaire :
+  $$ \forall n \in \N, \quad \big||u_n| - |\alpha|\big| \le |u_n - \alpha| $$
+
+  \item \cas{Inverse :} Supposons $\alpha \neq 0$. D'après le point $4)$, on a $|u_n| \xrightarrow[n \to +\infty]{} |\alpha| > 0$. Pour $\varepsilon = \frac{|\alpha|}{2} > 0$, il existe $n_0 \in \N$ tel que :
+  $$ \forall n \ge n_0, \quad \big||u_n| - |\alpha|\big| \le \varepsilon $$
+  En particulier, $\forall n \ge n_0, \; |u_n| - |\alpha| \ge -\varepsilon$, c'est-à-dire :
+  $$ \forall n \ge n_0, \quad |u_n| \ge |\alpha| - \varepsilon = \frac{|\alpha|}{2} > 0 $$
+  Considérons la suite $\left(\frac{1}{u_n}\right)_{n \ge n_0}$. Pour tout $n \ge n_0$ :
+  $$ \left| \frac{1}{u_n} - \frac{1}{\alpha} \right| = \left| \frac{\alpha - u_n}{\alpha u_n} \right| = \frac{|u_n - \alpha|}{|\alpha| |u_n|} $$
+  Or $\frac{1}{|u_n|} \le \frac{2}{|\alpha|}$ pour $n \ge n_0$, donc :
+  $$ \forall n \ge n_0, \quad \left| \frac{1}{u_n} - \frac{1}{\alpha} \right| \le \frac{2}{\alpha^2} |u_n - \alpha| $$
+  Or d'après le point $2)$, $\frac{2}{\alpha^2} |u_n - \alpha| \xrightarrow[n \to +\infty]{} 0$, donc par comparaison $\frac{1}{u_n} \xrightarrow[n \to +\infty]{} \frac{1}{\alpha}$.
+\end{enumerate}
+\end{demonstration}
+
+\begin{proposition}[Minoration au voisinage de $+\infty$ pour une limite strictement positive]
+\label{prop:minoration_limite}
+On retiendra de la preuve de l'\hyperref[thm:operations_limites]{inverse} le résultat suivant : si $u_n \xrightarrow[n \to +\infty]{} \alpha$ et $\alpha > 0$, alors $(u_n)_n$ est \mot{minorée à partir d'un certain rang par un réel strictement positif}.
+
+Plus précisément, pour tout $m \in \,]0, \alpha[$, il existe $n_0 \in \N$ tel que :
+$$ \forall n \ge n_0, \quad u_n \ge m $$
+\end{proposition}
+
+\begin{demonstration}
+Soit $m \in \,]0, \alpha[$. Posons $\varepsilon = \alpha - m > 0$. Il existe $n_0 \in \N$ tel que $\forall n \ge n_0, \; |u_n - \alpha| \le \varepsilon$, donc :
+$$ \forall n \ge n_0, \quad -\varepsilon \le u_n - \alpha \implies u_n \ge \alpha - \varepsilon = m $$
+\end{demonstration}
+
+\begin{remarque}
+\textbf{Attention :} la suite $u_n = \frac{1}{n}$ (pour $n \ge 1$) vérifie $\forall n \ge 1, \; u_n > 0$, mais elle n'est pas minorée à partir d'un certain rang par un réel strictement positif (sa limite vaut $0$).
+\end{remarque}
+
+\begin{corollaire}[Structure de $\cC$ et linéarité de $\lim$]
+\label{cor:structure_conv}
+L'ensemble $\cC$ des suites convergentes est un \mot{sous-espace vectoriel} et un \mot{sous-anneau} de $\cS$.
+
+De plus, l'application $\lim : \cC \to \R, \; u \mapsto \lim u = \lim\limits_{n \to +\infty} u_n$ est \mot{linéaire} :
+$$ \forall u, v \in \cC, \quad \forall \lambda, \mu \in \R, \quad \lim(\lambda u + \mu v) = \lambda \lim u + \mu \lim v $$
+\end{corollaire}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{1.4. Critères élémentaires de convergence}
+\label{subsec:criteres_elem}
+
+\begin{proposition}[Caractère asymptotique de la limite]
+\label{prop:caractere_asymptotique}
+On ne modifie pas la nature d'une suite (convergente ou divergente) et, le cas échéant, sa limite, en modifiant un \mot{nombre fini de termes}.
+\end{proposition}
+
+\begin{demonstration}
+On suppose qu'il existe $N \in \N$ tel que $\forall n \ge N, \; u_n = v_n$. Supposons $u_n \xrightarrow[n \to +\infty]{} \ell$. Soit $\varepsilon > 0$. Il existe $n_0 \in \N$ tel que $\forall n \ge n_0, \; |u_n - \ell| \le \varepsilon$.
+
+A fortiori, en posant $n_1 = \max(N, n_0)$, on a pour tout $n \ge n_1$ :
+$$ |v_n - \ell| = |u_n - \ell| \le \varepsilon $$
+Donc $v_n \xrightarrow[n \to +\infty]{} \ell$.
+\end{demonstration}
+
+\begin{proposition}[Majoration de l'écart à la limite]
+\label{prop:majoration_ecart}
+S'il existe $n_0 \in \N$ tel que $\forall n \ge n_0, \; |u_n - \ell| \le v_n$ et $v_n \xrightarrow[n \to +\infty]{} 0$, alors $u_n \xrightarrow[n \to +\infty]{} \ell$.
+\end{proposition}
+
+\begin{demonstration}
+Évident en invoquant le \hyperref[prop:caractere_asymptotique]{caractère asymptotique de la convergence} (elle ne dépend pas des premiers termes).
+\end{demonstration}
+
+\begin{proposition}[Produit d'une suite tendant vers $0$ par une suite bornée]
+\label{prop:zero_fois_bornee}
+Soient $u$ et $v$ deux suites telles que :
+\begin{enumerate}
+  \item $u_n \xrightarrow[n \to +\infty]{} 0$
+  \item $v$ est \hyperref[def:suites_bornees]{bornée}.
+\end{enumerate}
+Alors $u_n v_n \xrightarrow[n \to +\infty]{} 0$.
+\end{proposition}
+
+\begin{demonstration}
+Il existe $M \in \R^+$ tel que $\forall n \in \N, \; |v_n| \le M$. Donc pour tout $n \in \N$ :
+$$ |u_n v_n| \le M |u_n| $$
+Or $M |u_n| \xrightarrow[n \to +\infty]{} 0$, donc par comparaison $u_n v_n \xrightarrow[n \to +\infty]{} 0$.
+\end{demonstration}
+
+\begin{exemples}
+La suite $(u_n)_{n \ge 1} = \left(\frac{\sin(n)}{n}\right)_{n \ge 1}$ converge vers $0$ (car $\frac{1}{n} \to 0$ et $(\sin(n))$ est bornée par $1$).
+\end{exemples}
+
+\begin{remarque}[Rappels du chapitre précédent]
+Pour mémoire :
+\begin{itemize}
+  \item \mot{Théorème des gendarmes} (encadrement).
+  \item \mot{Préservation des inégalités larges} par passage à la limite.
+\end{itemize}
+\end{remarque}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{1.5. Suites qui tendent vers $+\infty$ ou $-\infty$}
+\label{subsec:limites_infinies}
+
+Parmi les suites \hyperref[rem:divergence]{divergentes}, on distingue celles qui tendent vers $+\infty$ ou $-\infty$.
+
+\begin{definition}[Limite infinie]
+\label{def:limite_infinie}
+\begin{align*}
+u_n \xrightarrow[n \to +\infty]{} +\infty &\iff \forall M \in \R, \quad \exists n_0 \in \N, \quad \forall n \in \N, \quad n \ge n_0 \implies u_n \ge M \qquad (L_{+\infty}) \\
+u_n \xrightarrow[n \to +\infty]{} -\infty &\iff \forall M \in \R, \quad \exists n_0 \in \N, \quad \forall n \in \N, \quad n \ge n_0 \implies u_n \le M \qquad (L_{-\infty})
+\end{align*}
+\end{definition}
+
+\begin{proposition}[Caractérisation avec $M \ge 0$]
+\label{prop:carac_infini}
+La propriété $(L_{+\infty})$ est équivalente à :
+$$ (L'_{+\infty}) \qquad \forall M \ge 0, \quad \exists n_0 \in \N, \quad \forall n \in \N, \quad n \ge n_0 \implies u_n \ge M $$
+\end{proposition}
+
+\begin{demonstration}
+\begin{itemize}
+  \item $(\implies)$ Évident.
+  \item $(\Longleftarrow)$ Si $(L'_{+\infty})$ est vérifiée, alors elle est satisfaite pour $M = 0$, donc il existe $n_0 \in \N$ tel que $\forall n \ge n_0, \; u_n \ge 0$. Si $M < 0$, alors $\forall n \ge n_0, \; u_n \ge 0 > M$.
+\end{itemize}
+\end{demonstration}
+
+\begin{proposition}[Non-bornitude]
+\label{prop:infini_non_bornee}
+Une suite $u$ telle que $u_n \xrightarrow[n \to +\infty]{} +\infty$ ou $-\infty$ est \mot{non bornée}, mais la réciproque est fausse.
+\end{proposition}
+
+\begin{exemples}
+Soit $(u_n)_{n \in \N} = \left(n \sin\left(n \frac{\pi}{2}\right)\right)_{n \in \N}$. Pour tout $n \in \N$ :
+$$ u_{2n+1} = (2n+1) (-1)^n \implies |u_{2n+1}| = 2n + 1 \xrightarrow[n \to +\infty]{} +\infty $$
+Donc $u$ n'est pas bornée. Pourtant, on note que $\forall n \in \N, \; u_{2n} = 0$, donc $|u_n| \not\to +\infty$ (a fortiori $u_n \not\to +\infty$ et $u_n \not\to -\infty$).
+\end{exemples}
+
+\begin{proposition}[Opérations et comparaisons avec les limites infinies]
+\label{prop:op_infini}
+\begin{enumerate}
+  \item[0)] Si $\forall n \in \N, \; u_n \ge v_n$ et $v_n \xrightarrow[n \to +\infty]{} +\infty$, alors $u_n \xrightarrow[n \to +\infty]{} +\infty$.
+  \item[1)] Si $u_n \xrightarrow[n \to +\infty]{} +\infty$ et $(v_n)_n$ est minorée (en particulier, si $(v_n)_n$ est convergente), alors $u_n + v_n \xrightarrow[n \to +\infty]{} +\infty$.
+  \item[2)] Si $u_n \xrightarrow[n \to +\infty]{} +\infty$, alors :
+  $$ \forall \lambda > 0, \quad \lambda u_n \xrightarrow[n \to +\infty]{} +\infty \qquad \text{et} \qquad \forall \lambda < 0, \quad \lambda u_n \xrightarrow[n \to +\infty]{} -\infty $$
+  \item[3)] Si $u_n \xrightarrow[n \to +\infty]{} +\infty$ et $(v_n)_n$ est minorée à partir d'un certain rang par un réel strictement positif (en particulier, si $(v_n)_n$ \hyperref[prop:minoration_limite]{converge vers un réel strictement positif}), alors :
+  $$ u_n v_n \xrightarrow[n \to +\infty]{} +\infty $$
+  \item[4)] Si $u_n \xrightarrow[n \to +\infty]{} +\infty$, alors $\frac{1}{u_n} \xrightarrow[n \to +\infty]{} 0^+$. Si $u_n \xrightarrow[n \to +\infty]{} -\infty$, alors $\frac{1}{u_n} \xrightarrow[n \to +\infty]{} 0^-$.
+  \item[5)] Si $u_n \xrightarrow[n \to +\infty]{} 0^+$, alors $\frac{1}{u_n} \xrightarrow[n \to +\infty]{} +\infty$ (et si $u_n \to 0^-$, alors $\frac{1}{u_n} \to -\infty$).
+\end{enumerate}
+\end{proposition}
+
+\begin{demonstration}
+\begin{enumerate}
+  \item Il existe $m \in \R$ tel que $\forall n \in \N, \; v_n \ge m$. Soit $M \in \R$. Comme $u_n \to +\infty$, il existe $n_0 \in \N$ tel que $\forall n \ge n_0, \; u_n \ge M - m$. Donc :
+  $$ \forall n \ge n_0, \quad u_n + v_n \ge (M - m) + m = M $$
+  Ainsi $u_n + v_n \xrightarrow[n \to +\infty]{} +\infty$.
+
+  \item Soit $\lambda > 0$ et soit $M \in \R^+$. Il existe $n_0 \in \N$ tel que $\forall n \ge n_0, \; u_n \ge \frac{M}{\lambda} \ge 0$. Comme $\lambda > 0$, il en résulte $\forall n \ge n_0, \; \lambda u_n \ge M$, donc $\lambda u_n \xrightarrow[n \to +\infty]{} +\infty$.
+
+  \item Il existe $n_0 \in \N$ et $m > 0$ tels que $\forall n \ge n_0, \; v_n \ge m$. Soit $M \in \R^+$. Il existe $n_1 \in \N$ tel que $\forall n \ge n_1, \; u_n \ge \frac{M}{m} \ge 0$. Posons $N = \max(n_0, n_1)$. Alors pour tout $n \ge N$ :
+  $$ u_n \ge \frac{M}{m} \ge 0 \quad \text{et} \quad v_n \ge m > 0 \implies u_n v_n \ge \frac{M}{m} \cdot m = M $$
+  D'où $u_n v_n \xrightarrow[n \to +\infty]{} +\infty$.
+
+  \item On suppose $u_n \to +\infty$. Soit $\varepsilon > 0$. Posons $M = \frac{1}{\varepsilon}$. Il existe $n_0 \in \N$ tel que $\forall n \ge n_0, \; u_n \ge M = \frac{1}{\varepsilon} > 0$. Donc $\forall n \ge n_0, \; 0 < \frac{1}{u_n} \le \varepsilon$, c'est-à-dire $\frac{1}{u_n} \xrightarrow[n \to +\infty]{} 0^+$.
+
+  \item On suppose $u_n \to 0^+$. Soit $M \in \R^+$. Posons $\varepsilon = \frac{1}{M} > 0$ (pour $M > 0$). Il existe $n_0 \in \N$ tel que $\forall n \ge n_0, \; 0 < u_n \le \varepsilon$, donc $\frac{1}{u_n} \ge \frac{1}{\varepsilon} = M$, d'où $\frac{1}{u_n} \xrightarrow[n \to +\infty]{} +\infty$. De même, si $u_n \to 0^-$, alors $-u_n \to 0^+$ donc $-\frac{1}{u_n} \to +\infty$, et $\frac{1}{u_n} \to -\infty$.
+\end{enumerate}
+\end{demonstration}
+
+\subsubsection*{Formes indéterminées}
+\label{subsubsec:formes_indeterminees}
+
+Les quatre formes indéterminées usuelles sont :
+$$
+\begin{array}{lll}
+u_n \to +\infty, \quad v_n \to -\infty & \implies & u_n + v_n \longrightarrow \text{?} \\[4pt]
+u_n \to \pm\infty, \quad v_n \to 0 & \implies & u_n v_n \longrightarrow \text{?} \\[4pt]
+u_n \to \pm\infty, \quad v_n \to \pm\infty & \implies & \dfrac{u_n}{v_n} \longrightarrow \text{?} \\[6pt]
+u_n \to 1, \quad v_n \to +\infty & \implies & u_n^{v_n} = \mathrm{e}^{v_n \ln(u_n)} \longrightarrow \text{?} \quad (\text{forme } \og \infty \times 0 \fg)
+\end{array}
+$$
+
+\begin{exemples}[Levées d'indétermination sur $u_n^{v_n}$]
+On sait que $\left(1 + \frac{1}{n}\right)^n \xrightarrow[n \to +\infty]{} \mathrm{e}$, mais :
+$$ \left(1 + \frac{1}{\sqrt{n}}\right)^n \xrightarrow[n \to +\infty]{} +\infty \qquad \text{et} \qquad \left(1 + \frac{1}{n^2}\right)^n \xrightarrow[n \to +\infty]{} 1 $$
+\textbf{Justification :} On utilise le développement limité $\ln(1 + h) = h + \varepsilon(h)$ où $\varepsilon(h) \xrightarrow[h \to 0]{} 0$.
+\begin{itemize}
+  \item Pour $\left(1 + \frac{1}{\sqrt{n}}\right)^n = \mathrm{e}^{n \ln\left(1 + \frac{1}{\sqrt{n}}\right)}$ :
+  $$ n \ln\left(1 + \frac{1}{\sqrt{n}}\right) = n \left[ \frac{1}{\sqrt{n}} \left(1 + \varepsilon\left(\frac{1}{\sqrt{n}}\right)\right) \right] = \sqrt{n} \left(1 + \varepsilon\left(\frac{1}{\sqrt{n}}\right)\right) \xrightarrow[n \to +\infty]{} +\infty $$
+  d'où $\left(1 + \frac{1}{\sqrt{n}}\right)^n \xrightarrow[n \to +\infty]{} +\infty$.
+  \item Pour $\left(1 + \frac{1}{n^2}\right)^n = \mathrm{e}^{n \ln\left(1 + \frac{1}{n^2}\right)}$ :
+  $$ n \ln\left(1 + \frac{1}{n^2}\right) = n \left[ \frac{1}{n^2} \left(1 + \varepsilon\left(\frac{1}{n^2}\right)\right) \right] = \frac{1}{n} \left(1 + \varepsilon\left(\frac{1}{n^2}\right)\right) \xrightarrow[n \to +\infty]{} 0 $$
+  d'où $\left(1 + \frac{1}{n^2}\right)^n \xrightarrow[n \to +\infty]{} \mathrm{e}^0 = 1$.
+\end{itemize}
+\end{exemples}
+
+\begin{remarque}[Pièges classiques]
+\begin{itemize}
+  \item Une suite n'est pas nécessairement croissante ou décroissante.
+  \item Une suite non convergente (c'est-à-dire divergente) ne tend pas nécessairement vers $\pm\infty$.
+  \item \textbf{Attention :} une suite qui tend vers $+\infty$ n'est pas nécessairement croissante à partir d'un certain rang.
+\end{itemize}
+Par exemple, la suite définie par :
+$$ u_n = \begin{cases} \frac{n}{2} & \text{si } n \text{ est pair} \\ n & \text{si } n \text{ est impair} \end{cases} $$
+vérifie $\forall n \in \N, \; u_n \ge \frac{n}{2} \xrightarrow[n \to +\infty]{} +\infty$, donc $u_n \xrightarrow[n \to +\infty]{} +\infty$. Cependant $(u_n)_{n \in \N}$ n'est ni croissante ni décroissante.
+\end{remarque}
+
+%==================================================================
+% II - EXEMPLES DE SUITES DE RÉFÉRENCE
+%==================================================================
+\newpage
+\section{II — Exemples de suites de référence}
+\label{sec:exemples_ref}
+
+\subsection{2.1. Suite $\left(\frac{x}{n}\right)_{n \ge 1}$}
+\label{subsec:suite_x_sur_n}
+
+\begin{proposition}
+\label{prop:lim_x_sur_n}
+Pour tout $x \in \R$ :
+$$ \lim_{n \to +\infty} \frac{x}{n} = 0 $$
+\end{proposition}
+
+\begin{demonstration}
+Cela découle de la propriété archimédienne de $\R$. Soit $\varepsilon > 0$. Il existe $n_0 \in \N^*$ tel que $n_0 \varepsilon \ge |x|$. Alors pour tout $n \ge n_0$ :
+$$ n \varepsilon \ge n_0 \varepsilon \ge |x| \implies \frac{|x|}{n} \le \varepsilon $$
+On a prouvé $\forall \varepsilon > 0, \; \exists n_0 \in \N^*, \; \forall n \ge n_0, \; \frac{|x|}{n} \le \varepsilon$, c'est-à-dire $\frac{x}{n} \xrightarrow[n \to +\infty]{} 0$.
+\end{demonstration}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{2.2. Suite arithmétique $(n a + b)_{n \in \N}$}
+\label{subsec:suite_arith}
+
+\begin{proposition}
+\label{prop:lim_arith}
+Pour tous $a, b \in \R$ :
+$$ \lim_{n \to +\infty} (na + b) = \begin{cases} +\infty & \text{si } a > 0 \\ b & \text{si } a = 0 \\ -\infty & \text{si } a < 0 \end{cases} $$
+\end{proposition}
+
+\begin{demonstration}
+\begin{itemize}
+  \item \cas{Cas où $a > 0$ :} Soit $A \in \R$. Pour tout $n \in \N$, on a :
+  $$ na + b \ge A \iff n \ge \frac{A - b}{a} $$
+  Posons $n_0 = \max\left(0, \left\lfloor \frac{A - b}{a} \right\rfloor + 1\right)$. Alors $\forall n \ge n_0, \; na + b \ge A$. Donc $\lim\limits_{n \to +\infty} (na + b) = +\infty$.
+  \item \cas{Cas où $a = 0$ :} Évident (suite constante égale à $b$).
+  \item \cas{Cas où $a < 0$ :} Preuve similaire en appliquant le premier cas à $-a > 0$.
+\end{itemize}
+\end{demonstration}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{2.3. Suite géométrique $(x^n)_{n \in \N}$}
+\label{subsec:suite_geom}
+
+\begin{proposition}
+\label{prop:lim_geom}
+Pour tout $x \in \R$ :
+$$ \lim_{n \to +\infty} x^n = \begin{cases} +\infty & \text{si } x > 1 \\ 1 & \text{si } x = 1 \\ 0 & \text{si } -1 < x < 1 \end{cases} $$
+Si $x \le -1$, la suite $(x^n)_{n \in \N}$ est divergente (et ne tend ni vers $+\infty$ ni vers $-\infty$).
+\end{proposition}
+
+\begin{demonstration}
+\begin{itemize}
+  \item \cas{Cas où $x > 1$ :} Posons $h = x - 1 > 0$. Par l'inégalité de Bernoulli, pour tout $n \in \N$ :
+  $$ x^n = (1 + h)^n \ge 1 + n h $$
+  Comme $h > 0$, on sait (d'après le comportement d'une \hyperref[prop:lim_arith]{suite arithmétique}) que $1 + n h \xrightarrow[n \to +\infty]{} +\infty$. Par \hyperref[prop:op_infini]{comparaison}, $x^n \xrightarrow[n \to +\infty]{} +\infty$.
+  \item \cas{Cas où $x = 1$ :} Alors $\forall n \in \N, \; x^n = 1 \xrightarrow[n \to +\infty]{} 1$.
+  \item \cas{Cas où $|x| < 1$ :} Si $x = 0$, évident. Si $0 < |x| < 1$, alors $\frac{1}{|x|} > 1$, donc d'après le premier cas, $\left(\frac{1}{|x|}\right)^n = \frac{1}{|x|^n} \xrightarrow[n \to +\infty]{} +\infty$. Par \hyperref[prop:op_infini]{passage à l'inverse}, $|x|^n \xrightarrow[n \to +\infty]{} 0^+$, donc $x^n \xrightarrow[n \to +\infty]{} 0$.
+\end{itemize}
+\textbf{Remarque :} Si $x < -1$, alors $|x| > 1$ donc $|x^n| = |x|^n \xrightarrow[n \to +\infty]{} +\infty$, mais $(x^n)_{n \in \N}$ est de signe alterné et n'a donc pas de limite.
+\end{demonstration}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{2.4. Croissances comparées : $\left(\frac{a^n}{n^\alpha}\right)$ et $\left(\frac{a^n}{n!}\right)$}
+\label{subsec:croissances_comparees}
+
+\begin{proposition}[Premier exemple : $\frac{a^n}{n^\alpha}$]
+\label{prop:croiss_puissance}
+Soient $a \in \R$ et $\alpha > 0$ (dans le cours $\alpha = 2$, $u_n = \frac{a^n}{n^2}$ pour $n \in \N^*$).
+\begin{itemize}
+  \item Si $|a| \le 1$, alors $\forall n \in \N^*, \; |u_n| \le \frac{1}{n^2}$, donc $u_n \xrightarrow[n \to +\infty]{} 0$.
+  \item Si $a > 1$ (l'exponentielle l'emporte sur la fonction puissance) :
+  $$ \frac{a^n}{n^2} \xrightarrow[n \to +\infty]{} +\infty $$
+\end{itemize}
+\end{proposition}
+
+\begin{demonstration}
+Posons $\forall n \in \N^*, \; u_n = \frac{a^n}{n^2}$ avec $a > 1$. Comme $u_n \neq 0$ pour tout $n \in \N^*$, on forme le quotient :
+$$ \frac{u_{n+1}}{u_n} = \frac{a^{n+1}}{(n+1)^2} \cdot \frac{n^2}{a^n} = a \left(\frac{n}{n+1}\right)^2 = \frac{a}{\left(1 + \frac{1}{n}\right)^2} \xrightarrow[n \to +\infty]{} a $$
+Choisissons $q \in \,]1, a[$ (par exemple $q = \frac{1 + a}{2}$). Par \hyperref[prop:minoration_limite]{minoration au voisinage de $+\infty$}, il existe $n_0 \in \N^*$ tel que :
+$$ \forall n \ge n_0, \quad \frac{u_{n+1}}{u_n} \ge q \iff u_{n+1} \ge q u_n $$
+Par une récurrence immédiate sur $n \ge n_0$, on en déduit :
+$$ \forall n \ge n_0, \quad u_n \ge q^{n - n_0} u_{n_0} $$
+Or $q > 1$, donc d'après l'étude des \hyperref[prop:lim_geom]{suites géométriques}, $q^{n - n_0} \xrightarrow[n \to +\infty]{} +\infty$. De plus $u_{n_0} > 0$, donc $q^{n - n_0} u_{n_0} \xrightarrow[n \to +\infty]{} +\infty$. Par \hyperref[prop:op_infini]{comparaison}, $u_n \xrightarrow[n \to +\infty]{} +\infty$.
+\end{demonstration}
+
+\begin{remarque}
+Si $a < -1$, on a $\frac{|a^n|}{n^2} \xrightarrow[n \to +\infty]{} +\infty$, mais la suite $\left(\frac{a^n}{n^2}\right)_{n \ge 1}$ est de signe alterné et n'a donc pas de limite.
+\end{remarque}
+
+\begin{proposition}[Deuxième exemple : $\frac{a^n}{n!}$]
+\label{prop:croiss_factorielle}
+Pour tout $a \in \R$ :
+$$ \frac{a^n}{n!} \xrightarrow[n \to +\infty]{} 0 $$
+\end{proposition}
+
+\begin{demonstration}
+\begin{itemize}
+  \item Évident si $|a| \le 1$, puisque alors $\forall n \in \N, \; \left|\frac{a^n}{n!}\right| \le \frac{1}{n!}$.
+  \item Supposons $|a| \ge 1$ et posons $u_n = \frac{a^n}{n!}$. Comme $u_n \neq 0$ pour tout $n \in \N$, on forme :
+  $$ \frac{u_{n+1}}{u_n} = \frac{a^{n+1}}{(n+1)!} \times \frac{n!}{a^n} = \frac{a}{n + 1} \xrightarrow[n \to +\infty]{} 0 $$
+  En particulier, il existe $n_0 \in \N$ tel que :
+  $$ \forall n \ge n_0, \quad \left|\frac{u_{n+1}}{u_n}\right| \le \frac{1}{2} \iff |u_{n+1}| \le \frac{|u_n|}{2} $$
+  Par une récurrence sur $n \ge n_0$, on en déduit :
+  $$ \forall n \ge n_0, \quad |u_n| \le \frac{1}{2^{n - n_0}} |u_{n_0}| $$
+  D'après les résultats sur les \hyperref[prop:lim_geom]{suites géométriques}, $\frac{1}{2^{n - n_0}} |u_{n_0}| \xrightarrow[n \to +\infty]{} 0$, donc $u_n \xrightarrow[n \to +\infty]{} 0$.
+\end{itemize}
+\end{demonstration}
+
+%==================================================================
+% III - CRITÈRES DE CONVERGENCE : SUITES MONOTONES, SUITES ADJACENTES
+%==================================================================
+\newpage
+\section{III — Critères de convergence : suites monotones et suites adjacentes}
+\label{sec:criteres_convergence}
+
+\subsection{3.1. Théorème de convergence monotone}
+\label{subsec:conv_monotone}
+
+\begin{theoreme}[Convergence monotone — Rappel]
+\label{thm:conv_monotone}
+Soit $(u_n)_{n \in \N}$ une suite \mot{croissante} de réels :
+\begin{itemize}
+  \item Ou bien $(u_n)_{n \in \N}$ est \mot{majorée}, et alors elle \mot{converge} ; de plus, sa limite est :
+  $$ \ell = \sup_{n \in \N} u_n $$
+  \item Ou bien $(u_n)_{n \in \N}$ n'est \mot{pas majorée}, et alors elle tend vers $+\infty$ :
+  $$ \lim_{n \to +\infty} u_n = +\infty $$
+\end{itemize}
+\end{theoreme}
+
+\begin{remarque}
+\begin{enumerate}
+  \item Si $u_n > 0$ pour tout $n$, on peut étudier la monotonie de $(u_n)_{n \in \N}$ en comparant $\frac{u_{n+1}}{u_n}$ à $1$.
+  \item Ce théorème donne une condition \emph{suffisante} de convergence qui n'est \emph{pas nécessaire}. Par exemple, $u_n = \frac{(-1)^n}{n}$ (pour $n \ge 1$) converge vers $0$ mais n'est pas monotone.
+\end{enumerate}
+\end{remarque}
+
+\begin{exemples}[Étude de convergence et calcul de limite]
+Soit $u$ la suite définie pour tout $n \ge 1$ par :
+$$ u_n = \frac{2 \times 4 \times \dots \times (2n)}{1 \times 3 \times 5 \times \dots \times (2n + 1)} $$
+Montrons que $(u_n)_{n \ge 1}$ converge et déterminons sa limite.
+
+\textbf{1. Convergence :} Comme $u_n > 0$ pour tout $n \ge 1$, formons le quotient :
+$$ \frac{u_{n+1}}{u_n} = \frac{2(n+1)}{2n + 3} = \frac{2n + 2}{2n + 3} < 1 $$
+Ainsi $(u_n)_{n \ge 1}$ est \mot{décroissante}. Comme elle est minorée par $0$, d'après le \hyperref[thm:conv_monotone]{théorème de convergence monotone}, $(u_n)_{n \ge 1}$ converge vers un réel $\ell \ge 0$.
+
+\textbf{2. Détermination de la limite :} Posons $v_n = \frac{1}{\sqrt{n + 1}}$ pour $n \ge 1$, et montrons que $\forall n \ge 1, \; u_n \le v_n$. Pour tout $n \ge 1$, comparons les quotients :
+\begin{align*}
+\frac{u_{n+1}}{u_n} \le \frac{v_{n+1}}{v_n} &\iff \frac{2n + 2}{2n + 3} \le \frac{\sqrt{n + 1}}{\sqrt{n + 2}} \\
+&\iff (2n + 2)\sqrt{n + 2} \le (2n + 3)\sqrt{n + 1} \\
+&\iff (2n + 2)^2 (n + 2) \le (2n + 3)^2 (n + 1) \\
+&\iff (4n^2 + 8n + 4)(n + 2) \le (4n^2 + 12n + 9)(n + 1) \\
+&\iff 4n^3 + 16n^2 + 20n + 8 \le 4n^3 + 16n^2 + 21n + 9 \\
+&\iff 20n + 8 \le 21n + 9
+\end{align*}
+ce qui est vrai pour tout $n \ge 1$. On en déduit :
+$$ \forall n \ge 1, \quad \frac{u_{n+1}}{u_n} \le \frac{v_{n+1}}{v_n} \iff \frac{u_{n+1}}{v_{n+1}} \le \frac{u_n}{v_n} $$
+Donc la suite $\left(\frac{u_n}{v_n}\right)_{n \ge 1}$ est décroissante. Par conséquent, pour tout $n \ge 1$ :
+$$ 0 < \frac{u_n}{v_n} \le \frac{u_1}{v_1} = \frac{2/3}{1/\sqrt{2}} = \frac{2\sqrt{2}}{3} < 1 $$
+Ainsi $\forall n \ge 1, \; 0 < u_n < v_n = \frac{1}{\sqrt{n + 1}}$, d'où par encadrement $u_n \xrightarrow[n \to +\infty]{} 0$.
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{3.2. Suites adjacentes}
+\label{subsec:suites_adjacentes}
+
+\begin{definition}[Suites adjacentes]
+\label{def:suites_adjacentes}
+Deux suites réelles $u$ et $v$ sont \mot{adjacentes} si l'une est \mot{croissante}, l'autre est \mot{décroissante}, et leur différence $v - u$ \mot{converge vers $0$}.
+\end{definition}
+
+\begin{theoreme}[Convergence des suites adjacentes]
+\label{thm:suites_adjacentes}
+Deux \hyperref[def:suites_adjacentes]{suites adjacentes} convergent vers la même limite $\ell$. Plus précisément, si $(u_n)_{n \in \N}$ est croissante, $(v_n)_{n \in \N}$ est décroissante et $v_n - u_n \xrightarrow[n \to +\infty]{} 0$, alors il existe $\ell \in \R$ tel que :
+$$ \forall n \in \N, \quad u_n \le \ell \le v_n \qquad \text{et} \qquad u_n \xrightarrow[n \to +\infty]{} \ell, \quad v_n \xrightarrow[n \to +\infty]{} \ell $$
+\end{theoreme}
+
+\begin{demonstration}
+Supposons $(u_n)_n$ croissante, $(v_n)_n$ décroissante et $v_n - u_n \xrightarrow[n \to +\infty]{} 0$.
+
+\textbf{Étape 1 : Montrons que $\forall n \in \N, \; u_n \le v_n$} (c'est une conséquence, ce n'est pas dans la définition).
+En effet, la suite $(v_n - u_n)_n$ est décroissante car pour tout $n \in \N$ :
+$$ v_{n+1} \le v_n \quad \text{et} \quad -u_{n+1} \le -u_n \implies v_{n+1} - u_{n+1} \le v_n - u_n $$
+De plus, $v_n - u_n \xrightarrow[n \to +\infty]{} 0$. On a donc $\forall n \in \N, \; v_n - u_n \ge 0$ : sinon, il existerait $n_0 \in \N$ tel que $v_{n_0} - u_{n_0} < 0$, mais alors $\forall n \ge n_0, \; v_n - u_n \le v_{n_0} - u_{n_0}$, et par préservation des inégalités larges à la limite on aurait $\lim\limits_{n \to +\infty} (v_n - u_n) = 0 \le v_{n_0} - u_{n_0} < 0$ : contradiction. On a donc bien $\forall n \in \N, \; u_n \le v_n$.
+
+\textbf{Étape 2 : Convergence séparée de $u$ et $v$.}
+Par décroissance de $(v_n)_n$, on a $\forall n \in \N, \; u_n \le v_n \le v_0$. La suite $(u_n)_n$ est croissante et majorée par $v_0$ : d'après le \hyperref[thm:conv_monotone]{théorème de convergence monotone}, elle converge vers un réel $\ell = \sup\limits_{n \in \N} u_n$.
+
+De même, $\forall n \in \N, \; u_0 \le u_n \le v_n$. La suite $(v_n)_n$ est décroissante et minorée par $u_0$ : d'après le \hyperref[thm:conv_monotone]{théorème de convergence monotone}, elle converge vers un réel $m = \inf\limits_{n \in \N} v_n$.
+
+\textbf{Étape 3 : Égalité des limites.}
+Enfin, $\lim\limits_{n \to +\infty} (v_n - u_n) = 0$ et, par linéarité, $\lim\limits_{n \to +\infty} (v_n - u_n) = m - \ell$. Par unicité de la limite, $m - \ell = 0$, soit $\ell = m$. Finalement :
+$$ \forall n \in \N, \quad u_n \le \ell = \sup_{n \in \N} u_n = \inf_{n \in \N} v_n \le v_n $$
+\end{demonstration}
+
+\begin{exemples}[Approximation du nombre $\mathrm{e}$]
+Soient les deux suites définies pour $n \ge 1$ par :
+$$ u_n = \sum_{k=0}^{n} \frac{1}{k!} \qquad \text{et} \qquad v_n = u_n + \frac{1}{n!} $$
+Montrons que $(u_n)_{n \ge 1}$ et $(v_n)_{n \ge 1}$ sont \hyperref[def:suites_adjacentes]{adjacentes} (à partir du rang $1$) :
+\begin{itemize}
+  \item Clairement, $u_{n+1} - u_n = \frac{1}{(n+1)!} > 0$, donc $(u_n)_{n \ge 1}$ est croissante.
+  \item Pour tout $n \ge 1$ :
+  $$ v_{n+1} - v_n = u_{n+1} - u_n + \frac{1}{(n+1)!} - \frac{1}{n!} = \frac{2}{(n+1)!} - \frac{1}{n!} = \frac{2 - (n + 1)}{(n+1)!} = \frac{1 - n}{(n+1)!} \le 0 $$
+  Donc $(v_n)_{n \ge 1}$ est décroissante.
+  \item Enfin, $v_n - u_n = \frac{1}{n!} \xrightarrow[n \to +\infty]{} 0$.
+\end{itemize}
+D'après le \hyperref[thm:suites_adjacentes]{théorème des suites adjacentes}, $(u_n)_{n \ge 1}$ et $(v_n)_{n \ge 1}$ convergent vers une limite commune notée $\mathrm{e}$, et :
+$$ \forall n \ge 1, \quad u_n \le \mathrm{e} \le u_n + \frac{1}{n!} $$
+\end{exemples}
+
+\begin{proposition}[Irrationalité de $\mathrm{e}$]
+\label{prop:irrationalite_e}
+$$ \mathrm{e} \notin \Q $$
+\end{proposition}
+
+\begin{demonstration}
+Procédons par l'absurde : supposons qu'il existe $(p, q) \in \N^* \times \N^*$ tel que $\mathrm{e} = \frac{p}{q}$.
+
+\textbf{Idée :} encadrer finement $\mathrm{e} - u_n$. Fixons $n \ge 1$. Alors pour tout $p' \in \N^*$ :
+\begin{align*}
+\frac{1}{(n+1)!} \le u_{n + p'} - u_n = \sum_{k = n + 1}^{n + p'} \frac{1}{k!} &= \frac{1}{(n+1)!} + \frac{1}{(n+2)!} + \dots + \frac{1}{(n+p')!} \\
+&\le \frac{1}{(n+1)!} \left[ 1 + \frac{1}{n+2} + \frac{1}{(n+2)(n+3)} + \dots + \frac{1}{(n+2)\cdots(n+p')} \right] \\
+&\le \frac{1}{(n+1)!} \left[ 1 + \frac{1}{n+2} + \frac{1}{(n+2)^2} + \dots + \frac{1}{(n+2)^{p'-1}} \right] \\
+&\le \frac{1}{(n+1)!} \cdot \frac{1 - \left(\frac{1}{n+2}\right)^{p'}}{1 - \frac{1}{n+2}} \\
+&\le \frac{1}{(n+1)!} \cdot \frac{1}{1 - \frac{1}{n+2}} = \frac{n + 2}{(n+1)!(n + 1)}
+\end{align*}
+Par préservation des inégalités larges quand $p' \to +\infty$ ($n$ étant fixé), il vient :
+$$ \frac{1}{(n+1)!} \le \mathrm{e} - u_n \le \frac{1}{(n+1)!} \cdot \frac{n + 2}{n + 1} $$
+En supposant $\mathrm{e} = \frac{p}{q}$, on aurait pour tout $n \ge 1$ :
+$$ \frac{1}{(n+1)!} \le \frac{p}{q} - u_n \le \frac{1}{(n+1)!} \cdot \frac{n + 2}{n + 1} $$
+En multipliant chaque membre par $n! > 0$, on obtient pour tout $n \ge 1$ :
+$$ \frac{1}{n + 1} \le \left(\frac{p}{q} - u_n\right) n! \le \frac{n + 2}{(n + 1)^2} $$
+Or, pour tout $n \ge 1$, $u_n n! = \sum_{k=0}^n \frac{n!}{k!} \in \N$. De plus, dès que $n \ge q$, $q$ divise $n!$, donc $\frac{p}{q} n! \in \N$. On sait ainsi que :
+$$ \forall n \ge q, \quad \left(\frac{p}{q} - u_n\right) n! = \frac{p}{q} n! - u_n n! \in \Z $$
+Mais $\frac{p}{q} n! - u_n n! \ge \frac{1}{n + 1} > 0$. Comme il s'agit d'une suite d'entiers naturels strictement positifs, on a nécessairement :
+$$ \forall n \ge q, \quad \left(\frac{p}{q} - u_n\right) n! \ge 1 $$
+Or $\frac{n + 2}{(n + 1)^2} \xrightarrow[n \to +\infty]{} 0$, donc par encadrement $\left(\frac{p}{q} - u_n\right) n! \xrightarrow[n \to +\infty]{} 0$. C'est impossible ! Ainsi $\mathrm{e} \notin \Q$.
+\end{demonstration}
+
+\end{document}
