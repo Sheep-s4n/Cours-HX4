@@ -67,22 +67,14 @@ jobs:
               Path(".tex_to_compile.txt").write_text("\n".join(str(f) for f in tex_files), encoding="utf-8")
           PY
 
-      # 3. Installer TeX Live (exécuté uniquement si des fichiers .tex doivent être compilés)
+      # 3. Installer TeX Live (distribution complète avec continue-on-error conservé)
       - name: Installer TeX Live
         if: steps.detect-latex.outputs.has_tex == 'true'
         continue-on-error: true
         run: |
           sudo apt-get update -qq
           DEBIAN_FRONTEND=noninteractive sudo apt-get install -y --no-install-recommends \
-            texlive-latex-base \
-            texlive-latex-recommended \
-            texlive-latex-extra \
-            texlive-fonts-recommended \
-            texlive-fonts-extra \
-            texlive-pictures \
-            texlive-science \
-            texlive-lang-french \
-            lmodern \
+            texlive-full \
             latexmk
 
       # 4. Compiler les fichiers LaTeX en PDF (tolérant comme Overleaf : un PDF est publié même avec des erreurs)
@@ -233,8 +225,8 @@ jobs:
           site.mkdir(exist_ok=True)
 
           def tri_naturel(texte):
-              # chap2 avant chap10
-              return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", texte)]
+              # chap01, chap06, chap9, chap10, chap14...
+              return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", str(texte))]
 
           def libelle(p):
               parties = list(p.parts[1:]) if len(p.parts) > 1 else [p.name]
@@ -256,9 +248,11 @@ jobs:
 
           cartes = ""
           for matiere in sorted(groupes, key=tri_naturel):
+              # Tri naturel croissant des chapitres à l'intérieur de chaque matière
+              fichiers_tries = sorted(groupes[matiere], key=lambda p: tri_naturel(p.as_posix()))
               liens = "".join(
                   '<li><a href="{}">{}</a></li>'.format(quote(p.as_posix()), html.escape(libelle(p)))
-                  for p in groupes[matiere]
+                  for p in fichiers_tries
               )
               cartes += "<section><h2>{}</h2><ul>{}</ul></section>".format(html.escape(matiere), liens)
 
