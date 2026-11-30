@@ -37,6 +37,7 @@
 \definecolor{vert}{RGB}{30,120,80}
 \definecolor{orange}{RGB}{205,100,20}
 \definecolor{violet}{RGB}{110,60,150}
+\definecolor{grisbleu}{RGB}{55,85,115}
 
 %==================================================================
 % STYLE DES LIENS INTERNES CLIQUABLES
@@ -45,6 +46,7 @@
 \renewcommand{\hyperref}[2][]{%
   \oldhyperref[#1]{\textcolor{bleu}{\dotuline{#2}}}%
 }
+\newcommand{\lien}[2]{\hyperref[#1]{#2}}
 
 %==================================================================
 % RACCOURCIS MATHÉMATIQUES
@@ -62,6 +64,7 @@
 \newcommand{\dd}{\,\mathrm{d}}
 \DeclareMathOperator{\Argch}{Argch}
 \DeclareMathOperator{\sgn}{signe}
+\DeclareMathOperator{\longueur}{long}
 
 % Formule mise en valeur
 \newcommand{\cadre}[1]{%
@@ -118,6 +121,7 @@
 \newtcolorbox{lemme}[1][]{bloc, colback=bleu!5,colframe=bleu,coltitle=bleu,colbacktitle=bleu!5, title={\titrebloc{Lemme}{#1}}}
 \newtcolorbox{corollaire}[1][]{bloc, colback=orange!5,colframe=orange,coltitle=orange,colbacktitle=orange!5, title={\titrebloc{Corollaire}{#1}}}
 \newtcolorbox{synthese}[1][]{bloc, colback=violet!5,colframe=violet,coltitle=violet,colbacktitle=violet!5, title={\titrebloc{Synthèse}{#1}}}
+\newtcolorbox{exostd}[1][Feuille d'exercices n°12 — Exercices associés]{marge, colback=grisbleu!7,borderline west={2.5pt}{0pt}{grisbleu}, coltitle=grisbleu!90!black,colbacktitle=grisbleu!7, title={\textsc{#1}}}
 
 \begin{document}
 
@@ -140,8 +144,24 @@
 \section{I — Généralités}
 \label{sec:generalites}
 
+\begin{exostd}[TD n°12 — Vue d'ensemble de la partie I]
+\begin{itemize}
+  \item \textbf{Sous-suites, extraction et critères de divergence :} Exercices 2, 6, 7, 8, 9, 21.
+  \item \textbf{Opérations sur les limites, encadrements et formes indéterminées :} Exercices 1, 5, 12, 13, 14, 16, 18, 23.
+  \item \textbf{Limites infinies :} Exercices 4, 7, 18.
+  \item \textbf{Suites récurrentes et suites définies par des sommes :} Exercices 19, 24, 25, 26, 28, 29, 30.
+\end{itemize}
+\end{exostd}
+
 \subsection{1.1. Structures sur l'ensemble des suites}
 \label{subsec:structures}
+
+\begin{exostd}[TD n°12 — Exercices associés (1.1)]
+\begin{itemize}
+  \item \textbf{Manipulation de sous-suites / extraction :} Exercices 2, 6, 7, 8, 9, 10, 21.
+  \item \textbf{Suites récurrentes :} Exercices 19, 24.
+\end{itemize}
+\end{exostd}
 
 \begin{definition}[Suite réelle]
 \label{def:suite_reelle}
@@ -252,6 +272,12 @@ On dit que $(u_n)_{n \in \N}$ est une \mot{suite récurrente} d'itératrice la f
 \subsection{1.2. Suites bornées}
 \label{subsec:suites_bornees}
 
+\begin{exostd}[TD n°12 — Exercices associés (1.2)]
+\begin{itemize}
+  \item \textbf{Exploitation de l'hypothèse de bornitude :} Exercices 7, 10, 12, 20, 27.
+\end{itemize}
+\end{exostd}
+
 \begin{definition}[Ensemble des suites bornées]
 \label{def:suites_bornees}
 L'ensemble des \mot{suites bornées} se note $\mathcal{B}(\N, \R)$ ou $\cB$ :
@@ -277,6 +303,14 @@ Donc $(u_n v_n)_{n \in \N} \in \cB$.
 \newpage
 \subsection{1.3. Suites convergentes}
 \label{subsec:suites_convergentes}
+
+\begin{exostd}[TD n°12 — Exercices associés (1.3)]
+\begin{itemize}
+  \item \textbf{Définition avec $\varepsilon$, retour à la définition (Cesàro, etc.) :} Exercices 6, 18, 28, 29, 30.
+  \item \textbf{Critère de divergence via les suites extraites :} Exercices 2 ($e^{in}, \cos(n), \sin(n)\dots$), 6, 21.
+  \item \textbf{Opérations sur les limites, $\min(u_n, v_n)$ et $\max(u_n, v_n)$ :} Exercices 1, 5, 12, 13, 23.
+\end{itemize}
+\end{exostd}
 
 \begin{definition}[Convergence d'une suite]
 \label{def:convergence}
@@ -433,6 +467,13 @@ $$ \forall u, v \in \cC, \quad \forall \lambda, \mu \in \R, \quad \lim(\lambda u
 \subsection{1.4. Critères élémentaires de convergence}
 \label{subsec:criteres_elem}
 
+\begin{exostd}[TD n°12 — Exercices associés (1.4)]
+\begin{itemize}
+  \item \textbf{Encadrement (théorème des gendarmes) et majoration de l'écart :} Exercices 1 (1., 3., 4., 5.), 3, 12, 13, 14, 19, 23, 24.
+  \item \textbf{Produit d'une suite tendant vers $0$ par une suite bornée :} Exercices 1 (1. $\frac{\sin(n^2)}{n}$, 5.), 16.
+\end{itemize}
+\end{exostd}
+
 \begin{proposition}[Caractère asymptotique de la limite]
 \label{prop:caractere_asymptotique}
 On ne modifie pas la nature d'une suite (convergente ou divergente) et, le cas échéant, sa limite, en modifiant un \mot{nombre fini de termes}.
@@ -487,6 +528,13 @@ Pour mémoire :
 \newpage
 \subsection{1.5. Suites qui tendent vers $+\infty$ ou $-\infty$}
 \label{subsec:limites_infinies}
+
+\begin{exostd}[TD n°12 — Exercices associés (1.5)]
+\begin{itemize}
+  \item \textbf{Définition et caractérisation des limites infinies :} Exercices 4, 7, 18.
+  \item \textbf{Formes indéterminées (notamment $u_n^{v_n}$ et radicaux) :} Exercices 1 (3., 4., 6.), 16, 24 (question 3.), 30 (question 3.).
+\end{itemize}
+\end{exostd}
 
 Parmi les suites \hyperref[rem:divergence]{divergentes}, on distingue celles qui tendent vers $+\infty$ ou $-\infty$.
 
@@ -598,6 +646,13 @@ vérifie $\forall n \in \N, \; u_n \ge \frac{n}{2} \xrightarrow[n \to +\infty]{}
 \newpage
 \section{II — Exemples de suites de référence}
 \label{sec:exemples_ref}
+
+\begin{exostd}[TD n°12 — Exercices associés (Partie II)]
+\begin{itemize}
+  \item \textbf{Suites $\left(\frac{x}{n}\right)$, arithmétiques et géométriques :} Exercices 1 (3., 6.), 16 ($\left(1 + \frac{z}{n}\right)^n$), 19, 25, 26.
+  \item \textbf{Croissances comparées $\left(\frac{a^n}{n^\alpha}\right)$ et $\left(\frac{a^n}{n!}\right)$ :} Exercices 1 (2. $\frac{n!}{n^n}$), 30 (question 3. $\frac{\sqrt[n]{n!}}{n}$).
+\end{itemize}
+\end{exostd}
 
 \subsection{2.1. Suite $\left(\frac{x}{n}\right)_{n \ge 1}$}
 \label{subsec:suite_x_sur_n}
@@ -713,8 +768,21 @@ $$ \frac{a^n}{n!} \xrightarrow[n \to +\infty]{} 0 $$
 \section{III — Critères de convergence : suites monotones et suites adjacentes}
 \label{sec:criteres_convergence}
 
+\begin{exostd}[TD n°12 — Vue d'ensemble de la partie III]
+\begin{itemize}
+  \item \textbf{Théorème de convergence monotone :} Exercices 3, 8, 15, 17 ($\inf \frac{u_k}{k}$), 20, 24, 25, 26, 28 (question 3.).
+  \item \textbf{Suites adjacentes et irrationalité :} Exercice 27 (irrationalité d'une somme de série).
+\end{itemize}
+\end{exostd}
+
 \subsection{3.1. Théorème de convergence monotone}
 \label{subsec:conv_monotone}
+
+\begin{exostd}[TD n°12 — Exercices associés (3.1)]
+\begin{itemize}
+  \item \textbf{Suites monotones bornées :} Exercices 3, 8 (suite croissante admettant une sous-suite convergente/majorée), 15, 17, 20, 25, 26.
+\end{itemize}
+\end{exostd}
 
 \begin{theoreme}[Convergence monotone — Rappel]
 \label{thm:conv_monotone}
@@ -763,6 +831,12 @@ Ainsi $\forall n \ge 1, \; 0 < u_n < v_n = \frac{1}{\sqrt{n + 1}}$, d'où par en
 \newpage
 \subsection{3.2. Suites adjacentes}
 \label{subsec:suites_adjacentes}
+
+\begin{exostd}[TD n°12 — Exercices associés (3.2)]
+\begin{itemize}
+  \item \textbf{Approximation et irrationalité :} Exercice 27 (généralisation de la preuve d'irrationalité de $\mathrm{e}$).
+\end{itemize}
+\end{exostd}
 
 \begin{definition}[Suites adjacentes]
 \label{def:suites_adjacentes}
@@ -835,6 +909,222 @@ $$ \forall n \ge q, \quad \left(\frac{p}{q} - u_n\right) n! = \frac{p}{q} n! - u
 Mais $\frac{p}{q} n! - u_n n! \ge \frac{1}{n + 1} > 0$. Comme il s'agit d'une suite d'entiers naturels strictement positifs, on a nécessairement :
 $$ \forall n \ge q, \quad \left(\frac{p}{q} - u_n\right) n! \ge 1 $$
 Or $\frac{n + 2}{(n + 1)^2} \xrightarrow[n \to +\infty]{} 0$, donc par encadrement $\left(\frac{p}{q} - u_n\right) n! \xrightarrow[n \to +\infty]{} 0$. C'est impossible ! Ainsi $\mathrm{e} \notin \Q$.
+\end{demonstration}
+
+\begin{corollaire}[Théorème des segments emboîtés]
+\label{cor:segments_emboites}
+Si $\big([a_n, b_n]\big)_{n \in \N}$ est une suite décroissante (pour l'inclusion) de segments non vides, dont la longueur tend vers $0$ ($\lim\limits_{n \to +\infty} (b_n - a_n) = 0$), alors l'intersection $\bigcap\limits_{n \in \N} [a_n, b_n]$ est non vide et réduite à un singleton :
+$$ \exists \ell \in \R, \quad \bigcap_{n \in \N} [a_n, b_n] = \{\ell\} $$
+\end{corollaire}
+
+\begin{demonstration}
+D'après les hypothèses, on a :
+\begin{itemize}
+  \item \cas{Non-viduité :} $\forall n \in \N, \; a_n \le b_n$.
+  \item \cas{Décroissance pour l'inclusion :} $\forall n \in \N, \; [a_{n+1}, b_{n+1}] \subset [a_n, b_n]$, c'est-à-dire :
+  $$ \forall n \in \N, \quad a_n \le a_{n+1} \le b_{n+1} \le b_n $$
+  \item \cas{Longueur tendant vers $0$ :} $b_n - a_n \xrightarrow[n \to +\infty]{} 0$.
+\end{itemize}
+Ainsi, $(a_n)_{n \in \N}$ est croissante, $(b_n)_{n \in \N}$ est décroissante et $b_n - a_n \xrightarrow[n \to +\infty]{} 0$ : ce sont deux \hyperref[def:suites_adjacentes]{suites adjacentes}.
+
+D'après le \hyperref[thm:suites_adjacentes]{théorème des suites adjacentes}, $(a_n)_{n \in \N}$ et $(b_n)_{n \in \N}$ convergent vers une limite commune $\ell \in \R$ et :
+$$ \forall n \in \N, \quad a_n \le \ell \le b_n $$
+Donc $\ell \in \bigcap\limits_{n \in \N} [a_n, b_n]$.
+
+De plus, si $\ell' \in \bigcap\limits_{n \in \N} [a_n, b_n]$, alors $\forall n \in \N, \; a_n \le \ell' \le b_n$. Par préservation des inégalités larges à la limite quand $n \to +\infty$, il vient :
+$$ \ell \le \ell' \le \ell \implies \ell' = \ell $$
+Finalement, $\bigcap\limits_{n \in \N} [a_n, b_n] = \{\ell\}$.
+\end{demonstration}
+
+\begin{remarque}[Attention à la compacité des segments]
+Le résultat est faux si les intervalles ne sont pas des segments (fermés et bornés).
+\end{remarque}
+
+\begin{exemples}
+$$ \bigcap_{n \in \N^*} \left]0, \frac{1}{n}\right] = \emptyset $$
+\end{exemples}
+
+\begin{exemples}[Application : non-dénombrabilité de $\R$ (théorème de Cantor)]
+Montrons par l'absurde que le segment $[0, 1]$ n'est pas dénombrable (et donc que $\R$ n'est pas dénombrable).
+
+Supposons qu'il existe une bijection :
+$$ \begin{array}{rcl}
+\N & \longrightarrow & [0, 1] \\
+n & \longmapsto & x_n
+\end{array} $$
+Posons $I_0 = [0, 1]$. Partageons $I_0$ en trois segments fermés de même longueur : $\left[0, \frac{1}{3}\right]$, $\left[\frac{1}{3}, \frac{2}{3}\right]$ et $\left[\frac{2}{3}, 1\right]$. L'un de ces trois tiers au moins ne contient pas $x_0$ (en effet, un point ne peut appartenir à trois intervalles dont l'intersection globale est vide : $\left[0, \frac{1}{3}\right] \cap \left[\frac{1}{3}, \frac{2}{3}\right] \cap \left[\frac{2}{3}, 1\right] = \emptyset$). On choisit un tel tiers et on le note $I_1$ ; on a alors $x_0 \notin I_1$ et $I_1 \subset I_0$.
+
+De même, l'un des trois tiers fermés de $I_1$ ne contient pas $x_1$ ; on le note $I_2$, de sorte que $x_1 \notin I_2$ et $I_2 \subset I_1$.
+
+On peut ainsi construire par récurrence une suite $(I_n)_{n \in \N}$ de segments emboîtés de $[0, 1]$ telle que :
+$$ \forall n \in \N, \quad I_{n+1} \subset I_n, \qquad x_n \notin I_{n+1} \qquad \text{et} \qquad \longueur(I_{n+1}) = \frac{1}{3} \longueur(I_n) $$
+Par récurrence immédiate sur $n \in \N$ (avec $\longueur(I_0) = 1$) :
+$$ \forall n \in \N, \quad \longueur(I_n) = \frac{1}{3^n} \xrightarrow[n \to +\infty]{} 0 $$
+D'après le \hyperref[cor:segments_emboites]{théorème des segments emboîtés}, il existe $\ell \in [0, 1]$ tel que :
+$$ \{\ell\} = \bigcap_{n \in \N} I_n $$
+Or l'application $x : \N \to [0, 1], \; n \mapsto x_n$ est bijective, donc il existe $n_0 \in \N$ tel que $\ell = x_{n_0}$.
+
+Mais puisque $\ell \in \bigcap\limits_{n \in \N} I_n$, on a en particulier $\ell \in I_{n_0 + 1}$, c'est-à-dire $x_{n_0} \in I_{n_0 + 1}$, ce qui contredit $x_{n_0} \notin I_{n_0 + 1}$. Contradiction ! Ainsi $[0, 1]$ (et donc $\R$) n'est pas dénombrable.
+\end{exemples}
+
+%==================================================================
+% IV - VALEURS D'ADHÉRENCE D'UNE SUITE. THÉORÈME DE BOLZANO-WEIERSTRASS
+%==================================================================
+\newpage
+\section{IV — Valeurs d'adhérence d'une suite. Théorème de Bolzano-Weierstrass}
+\label{sec:valeurs_adherence}
+
+\begin{exostd}[TD n°12 — Vue d'ensemble de la partie IV]
+\begin{itemize}
+  \item \textbf{Valeurs d'adhérence et caractérisation séquentielle :} Exercices 6, 9, 10, 11, 21, 22.
+  \item \textbf{Théorème de Bolzano-Weierstrass :} Exercices 7, 10, 20, 21, 22.
+\end{itemize}
+\end{exostd}
+
+\subsection{4.1. Valeurs d'adhérence d'une suite}
+\label{subsec:def_valeurs_adherence}
+
+\begin{exostd}[TD n°12 — Exercices associés (4.1)]
+\begin{itemize}
+  \item \textbf{Définition et recherche des valeurs d'adhérence :} Exercices 6 (suites périodiques ou à valeurs finies), 9, 10 (symétrie des valeurs d'adhérence), 11 (ensemble des valeurs d'adhérence comme intervalle), 21 (attention au cas complexe).
+\end{itemize}
+\end{exostd}
+
+\begin{definition}[Valeur d'adhérence]
+\label{def:valeur_adherence}
+Soient $(u_n)_{n \in \N} \in \R^{\N}$ et $\alpha \in \R$. On dit que $\alpha$ est une \mot{valeur d'adhérence} de la suite $(u_n)_{n \in \N}$ si :
+$$ \forall \varepsilon > 0, \quad \forall N \in \N, \quad \exists n \ge N, \quad |u_n - \alpha| \le \varepsilon $$
+\end{definition}
+
+\begin{remarque}
+\begin{enumerate}
+  \item Attention à l'ordre des quantificateurs : ce n'est pas le même sens que la \hyperref[def:convergence]{convergence} ($\forall \varepsilon > 0, \; \exists N \in \N, \; \forall n \ge N, \; |u_n - \alpha| \le \varepsilon$). Ici, pour tout voisinage $[\alpha - \varepsilon, \alpha + \varepsilon]$ de $\alpha$, il existe une infinité d'indices $n$ tels que $u_n \in [\alpha - \varepsilon, \alpha + \varepsilon]$.
+  \item On peut remplacer $\exists n \ge N$ par $\exists n > N$ (les deux phrases sont équivalentes : appliquer la première au rang $N+1$).
+\end{enumerate}
+\end{remarque}
+
+\begin{proposition}[Caractérisation séquentielle des valeurs d'adhérence]
+\label{prop:carac_seq_adh}
+Le réel $\alpha$ est une \hyperref[def:valeur_adherence]{valeur d'adhérence} de la suite $(u_n)_{n \in \N}$ si et seulement si il existe une \hyperref[def:extraction]{suite extraite} de $u$ qui converge vers $\alpha$ :
+$$ \exists \varphi : \N \to \N \text{ strictement croissante telle que } u_{\varphi(n)} \xrightarrow[n \to +\infty]{} \alpha $$
+\end{proposition}
+
+\begin{demonstration}
+\begin{itemize}
+  \item \cas{Sens direct ($\implies$) :} Supposons que $\forall \varepsilon > 0, \; \forall N \in \N, \; \exists n \ge N, \; |u_n - \alpha| \le \varepsilon$.
+
+  Construisons par récurrence une application $\varphi : \N \to \N$ strictement croissante telle que :
+  $$ \forall n \in \N, \quad |u_{\varphi(n)} - \alpha| \le \frac{1}{2^n} $$
+  \textbf{Initialisation ($n = 0$) :} Pour $\varepsilon = 1 = \frac{1}{2^0}$ et $N = 0$, l'ensemble $E_0 = \{ k \in \N \mid |u_k - \alpha| \le 1 \}$ est non vide. On pose :
+  $$ \varphi(0) = \min \{ k \in \N \mid |u_k - \alpha| \le 1 \} $$
+  qui est bien défini (toute partie non vide de $\N$ admet un plus petit élément).
+
+  \textbf{Hérédité :} Supposons $\varphi(n)$ défini tel que $|u_{\varphi(n)} - \alpha| \le \frac{1}{2^n}$. En appliquant l'hypothèse avec $\varepsilon = \frac{1}{2^{n+1}} > 0$ et $N = \varphi(n) + 1$ (ou $\exists k > \varphi(n)$), l'ensemble :
+  $$ E_{n+1} = \left\{ k > \varphi(n) \;\middle|\; |u_k - \alpha| \le \frac{1}{2^{n+1}} \right\} $$
+  est une partie non vide de $\N$. On pose alors :
+  $$ \varphi(n+1) = \min \left\{ k > \varphi(n) \;\middle|\; |u_k - \alpha| \le \frac{1}{2^{n+1}} \right\} $$
+  Par construction, $\varphi(n+1) > \varphi(n)$ et $|u_{\varphi(n+1)} - \alpha| \le \frac{1}{2^{n+1}}$.
+
+  Cette construction par récurrence définit une suite $(\varphi(n))_{n \in \N}$ d'entiers naturels strictement croissante (donc une \hyperref[def:extraction]{extractrice}) vérifiant :
+  $$ \forall n \in \N, \quad |u_{\varphi(n)} - \alpha| \le \frac{1}{2^n} $$
+  Or $\frac{1}{2^n} \xrightarrow[n \to +\infty]{} 0$, donc par \hyperref[prop:majoration_ecart]{majoration de l'écart}, $u_{\varphi(n)} \xrightarrow[n \to +\infty]{} \alpha$.
+
+  \item \cas{Réciproque ($\Longleftarrow$) :} Supposons qu'il existe $\varphi : \N \to \N$ strictement croissante telle que $u_{\varphi(n)} \xrightarrow[n \to +\infty]{} \alpha$.
+
+  Soient $\varepsilon > 0$ et $N \in \N$. Comme $u_{\varphi(n)} \xrightarrow[n \to +\infty]{} \alpha$, il existe $n_0 \in \N$ tel que :
+  $$ \forall n \ge n_0, \quad |u_{\varphi(n)} - \alpha| \le \varepsilon $$
+  Posons $q = \max(n_0, N)$. Alors $q \ge n_0$, donc $|u_{\varphi(q)} - \alpha| \le \varepsilon$. De plus, par stricte croissance de $\varphi$ sur $\N$, on a $\varphi(q) \ge q \ge N$.
+
+  En posant $n = \varphi(q)$, on a bien $n \ge N$ et $|u_n - \alpha| \le \varepsilon$. Ainsi :
+  $$ \forall \varepsilon > 0, \quad \forall N \in \N, \quad \exists n \ge N, \quad |u_n - \alpha| \le \varepsilon $$
+  donc $\alpha$ est une \hyperref[def:valeur_adherence]{valeur d'adhérence} de $(u_n)_{n \in \N}$.
+\end{itemize}
+\end{demonstration}
+
+\begin{exemples}[Recherche de valeurs d'adhérence]
+\begin{enumerate}
+  \item La suite $((-1)^n)_{n \in \N}$ admet exactement deux valeurs d'adhérence : $1$ et $-1$, car :
+  $$ (-1)^{2n} = 1 \xrightarrow[n \to +\infty]{} 1 \qquad \text{et} \qquad (-1)^{2n+1} = -1 \xrightarrow[n \to +\infty]{} -1 $$
+  et les termes de la suite ne prennent que les valeurs $1$ et $-1$.
+
+  \item Considérons la suite $(u_n)_{n \in \N} = \left(1, \frac{1}{2}, 1, \frac{1}{3}, 1, \frac{1}{4}, 1, \frac{1}{5}, \dots\right)$, c'est-à-dire :
+  $$ \forall n \in \N, \quad u_{2n} = 1 \qquad \text{et} \qquad u_{2n+1} = \frac{1}{n + 2} $$
+  $(u_n)_{n \in \N}$ possède \mot{deux valeurs d'adhérence : $0$ et $1$}, et ce sont les seules.
+
+  \textbf{Justification :} Par définition, $\alpha \in \R$ n'est \emph{pas} une valeur d'adhérence de $u$ si et seulement si :
+  $$ \exists \varepsilon > 0, \quad \exists N \in \N, \quad \forall n \ge N, \quad |u_n - \alpha| > \varepsilon $$
+  Si $\alpha \notin \{0, 1\}$, posons $\varepsilon = \frac{1}{2} \min(|\alpha|, |\alpha - 1|) > 0$. Comme $u_{2n} = 1$ et $u_{2n+1} \xrightarrow[n \to +\infty]{} 0$, tous les termes de la suite à partir d'un certain rang $N$ se trouvent dans $]-\varepsilon, \varepsilon[ \cup \{1\}$, donc à distance strictement supérieure à $\varepsilon$ de $\alpha$. Ainsi $\alpha$ n'est pas valeur d'adhérence.
+
+  \item \textbf{Cas d'une suite convergente (simple implication) :} Si $u_n \xrightarrow[n \to +\infty]{} \alpha$, alors $\alpha$ est l'\mot{unique valeur d'adhérence} de $(u_n)_{n \in \N}$.
+
+  \textbf{Preuve :} D'une part, $\alpha$ est valeur d'adhérence de $u$ (prendre $\varphi = \mathrm{id}_{\N}$). D'autre part, pour toute \hyperref[def:extraction]{extractrice} $\varphi : \N \to \N$, on a encore $u_{\varphi(n)} \xrightarrow[n \to +\infty]{} \alpha$ (par \hyperref[prop:conv_extraite]{convergence des suites extraites}). Donc $\alpha$ est la seule valeur d'adhérence de $(u_n)_{n \in \N}$.
+
+  \textbf{Attention — Réciproque fausse :} Une suite non bornée peut avoir une unique valeur d'adhérence sans converger. Par exemple, la suite $u = (0, 1, 0, 2, 0, 3, \dots)$, définie par :
+  $$ \forall n \in \N, \quad u_{2n} = 0 \qquad \text{et} \qquad u_{2n+1} = n + 1 $$
+  possède une seule valeur d'adhérence ($0$), mais ne converge pas. (On montrera qu'une suite \emph{bornée} ayant une seule valeur d'adhérence est convergente.)
+
+  \item \textbf{Suite périodique :} Supposons $(u_n)_{n \in \N}$ périodique de période $T \in \N^*$, c'est-à-dire :
+  $$ \exists T \in \N^*, \quad \forall n \in \N, \quad u_{n + T} = u_n $$
+  Alors pour tout $p \in \llbracket 0, T - 1 \rrbracket$, en posant $\varphi(n) = p + n T$, on a :
+  $$ u_{p + n T} = u_p \xrightarrow[n \to +\infty]{} u_p $$
+  Donc $u_0, u_1, \dots, u_{T - 1}$ sont des valeurs d'adhérence de $(u_n)_{n \in \N}$ (et comme la suite ne prend que ces valeurs, ce sont les seules).
+\end{enumerate}
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{4.2. Théorème de Bolzano-Weierstrass}
+\label{subsec:bolzano_weierstrass}
+
+\begin{exostd}[TD n°12 — Exercices associés (4.2)]
+\begin{itemize}
+  \item \textbf{Extraction d'une sous-suite convergente d'une suite bornée :} Exercices 7 (complément : convergence dans $\overline{\R}$), 10, 20, 21 (contre-exemple complexe / extraction successive), 22.
+\end{itemize}
+\end{exostd}
+
+\begin{theoreme}[Bolzano-Weierstrass]
+\label{thm:bolzano_weierstrass}
+Toute suite \hyperref[def:suites_bornees]{bornée} de réels admet au moins une \hyperref[def:valeur_adherence]{valeur d'adhérence}.
+
+Autrement dit, de toute suite bornée de réels on peut extraire une suite convergente.
+\end{theoreme}
+
+\begin{demonstration}
+Si $I$ est un intervalle de $\R$, on dira que $I$ contient une infinité de termes de la suite $u$ si l'ensemble d'indices :
+$$ \{ k \in \N \mid u_k \in I \} \quad \text{est infini.} $$
+On suppose $(u_n)_{n \in \N}$ bornée : il existe donc $a, b \in \R$ (avec $a \le b$) tels que :
+$$ \forall n \in \N, \quad a \le u_n \le b $$
+Posons $I_0 = [a, b]$. L'ensemble $\{ k \in \N \mid u_k \in I_0 \} = \N$ est infini.
+
+\textbf{Construction par dichotomie d'une suite de segments emboîtés :}
+\begin{itemize}
+  \item Partageons $I_0 = [a, b]$ en deux segments moitiés : $\left[a, \frac{a+b}{2}\right]$ et $\left[\frac{a+b}{2}, b\right]$. L'une des deux moitiés au moins contient une infinité de termes de la suite $u$ ; notons-la $I_1$ (si les deux conviennent, on choisit par convention la moitié gauche).
+  \item Supposons construits $I_0, I_1, \dots, I_n$, des segments emboîtés contenant chacun une infinité de termes de la suite $(u_n)_{n \in \N}$. Notons $J_g$ et $J_d$ les deux moitiés (gauche et droite) du segment $I_n$. Alors :
+  $$ \underbrace{\{ k \in \N \mid u_k \in I_n \}}_{\text{supposé infini}} = \{ k \in \N \mid u_k \in J_g \} \cup \{ k \in \N \mid u_k \in J_d \} $$
+  Donc l'un des deux ensembles $\{ k \in \N \mid u_k \in J_g \}$ ou $\{ k \in \N \mid u_k \in J_d \}$ au moins est infini. On pose alors $I_{n+1}$ égal à la moitié $J_g$ ou $J_d$ qui contient une infinité de termes de la suite $u$ (et si les deux conviennent, on prend $J_g$).
+\end{itemize}
+Par construction, on obtient une suite de segments emboîtés $(I_n)_{n \in \N}$ telle que $I_0 = [a, b]$ et, pour tout $n \in \N$ :
+$$ I_{n+1} \subset I_n, \qquad \{ k \in \N \mid u_k \in I_n \} \text{ est infini} \qquad \text{et} \qquad \longueur(I_{n+1}) = \frac{1}{2} \longueur(I_n) $$
+Par récurrence immédiate sur $n \in \N$, on a :
+$$ \forall n \in \N, \quad \longueur(I_n) = \frac{b - a}{2^n} \xrightarrow[n \to +\infty]{} 0 $$
+D'après le \hyperref[cor:segments_emboites]{théorème des segments emboîtés}, il existe $\alpha \in \R$ tel que :
+$$ \{\alpha\} = \bigcap_{n \in \N} I_n $$
+\textbf{Construction directe d'une suite extraite convergeant vers $\alpha$ :}
+Construisons par récurrence une application $\varphi : \N \to \N$ strictement croissante telle que :
+$$ \forall n \in \N, \quad u_{\varphi(n)} \in I_n $$
+\begin{itemize}
+  \item \cas{Initialisation ($n = 0$) :} Comme $I_0 = [a, b]$ contient tous les termes de la suite, on pose $\varphi(0) = 0$, de sorte que $u_{\varphi(0)} = u_0 \in I_0$.
+  \item \cas{Hérédité :} Supposons construits $\varphi(0) < \varphi(1) < \dots < \varphi(n)$ tels que $\forall k \in \llbracket 0, n \rrbracket, \; u_{\varphi(k)} \in I_k$. Comme l'ensemble $\{ k \in \N \mid u_k \in I_{n+1} \}$ est infini, cette partie de $\N$ n'est pas majorée par $\varphi(n)$ : il existe donc $k > \varphi(n)$ tel que $u_k \in I_{n+1}$. On pose alors :
+  $$ \varphi(n+1) = \min \{ k > \varphi(n) \mid u_k \in I_{n+1} \} $$
+  (plus petit élément d'une partie non vide de $\N$).
+\end{itemize}
+Par construction, $\varphi : \N \to \N$ est strictement croissante (donc une \hyperref[def:extraction]{extractrice}) et vérifie $\forall n \in \N, \; u_{\varphi(n)} \in I_n$.
+
+En notant $I_n = [a_n, b_n]$ pour tout $n \in \N$, on sait d'après la preuve du \hyperref[cor:segments_emboites]{théorème des segments emboîtés} que :
+$$ a_n \xrightarrow[n \to +\infty]{} \alpha, \qquad b_n \xrightarrow[n \to +\infty]{} \alpha \qquad \text{et} \qquad \forall n \in \N, \quad a_n \le u_{\varphi(n)} \le b_n $$
+Donc, par le \hyperref[subsec:criteres_elem]{théorème des gendarmes}, la suite extraite $(u_{\varphi(n)})_{n \in \N}$ converge vers $\alpha$ :
+$$ u_{\varphi(n)} \xrightarrow[n \to +\infty]{} \alpha $$
+Par conséquent, $\alpha$ est bien une \hyperref[def:valeur_adherence]{valeur d'adhérence} de $(u_n)_{n \in \N}$.
 \end{demonstration}
 
 \end{document}
