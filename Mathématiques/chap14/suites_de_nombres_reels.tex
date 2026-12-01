@@ -5,6 +5,7 @@
 \usepackage[french]{babel}
 \usepackage[normalem]{ulem}
 \usepackage{amsmath,amssymb}
+\usepackage{stmaryrd}
 \usepackage{xcolor}
 \usepackage{tcolorbox}
 \usepackage{tikz}
@@ -1061,7 +1062,7 @@ $$ \exists \varphi : \N \to \N \text{ strictement croissante telle que } u_{\var
 
   \textbf{Attention — Réciproque fausse :} Une suite non bornée peut avoir une unique valeur d'adhérence sans converger. Par exemple, la suite $u = (0, 1, 0, 2, 0, 3, \dots)$, définie par :
   $$ \forall n \in \N, \quad u_{2n} = 0 \qquad \text{et} \qquad u_{2n+1} = n + 1 $$
-  possède une seule valeur d'adhérence ($0$), mais ne converge pas. (On montrera qu'une suite \emph{bornée} ayant une seule valeur d'adhérence est convergente.)
+  possède une seule valeur d'adhérence ($0$), mais ne converge pas. (On montre ci-dessous qu'une suite \emph{bornée} ayant une seule valeur d'adhérence est convergente.)
 
   \item \textbf{Suite périodique :} Supposons $(u_n)_{n \in \N}$ périodique de période $T \in \N^*$, c'est-à-dire :
   $$ \exists T \in \N^*, \quad \forall n \in \N, \quad u_{n + T} = u_n $$
@@ -1125,6 +1126,298 @@ $$ a_n \xrightarrow[n \to +\infty]{} \alpha, \qquad b_n \xrightarrow[n \to +\inf
 Donc, par le \hyperref[subsec:criteres_elem]{théorème des gendarmes}, la suite extraite $(u_{\varphi(n)})_{n \in \N}$ converge vers $\alpha$ :
 $$ u_{\varphi(n)} \xrightarrow[n \to +\infty]{} \alpha $$
 Par conséquent, $\alpha$ est bien une \hyperref[def:valeur_adherence]{valeur d'adhérence} de $(u_n)_{n \in \N}$.
+\end{demonstration}
+
+\begin{proposition}[Convergence d'une suite bornée n'ayant qu'une seule valeur d'adhérence]
+\label{prop:bornee_unique_adh}
+Si $(u_n)_{n \in \N}$ est \hyperref[def:suites_bornees]{bornée} et ne possède qu'une seule \hyperref[def:valeur_adherence]{valeur d'adhérence}, alors elle est \hyperref[def:convergence]{convergente}.
+\end{proposition}
+
+\begin{demonstration}
+Supposons $(u_n)_{n \in \N}$ bornée, ayant une unique valeur d'adhérence $\alpha$. Montrons que :
+$$ u_n \xrightarrow[n \to +\infty]{} \alpha $$
+Par l'absurde, supposons $\text{non}\big(\forall \varepsilon > 0, \; \exists n_0 \in \N, \; \forall n \in \N, \; n \ge n_0 \implies |u_n - \alpha| \le \varepsilon\big)$, c'est-à-dire :
+$$ \exists \varepsilon > 0, \quad \forall n_0 \in \N, \quad \exists n \in \N, \quad n \ge n_0 \text{ et } |u_n - \alpha| > \varepsilon $$
+Cette assertion permet de construire une application $\varphi : \N \to \N$ strictement croissante telle que :
+$$ \forall k \in \N, \quad |u_{\varphi(k)} - \alpha| > \varepsilon $$
+\begin{itemize}
+  \item \cas{Initialisation :} Pour $n_0 = 0$, il existe $n \ge 0$ tel que $|u_n - \alpha| > \varepsilon$. On pose :
+  $$ \varphi(0) = \min \{ n \ge 0 \mid |u_n - \alpha| > \varepsilon \} $$
+  \item \cas{Hérédité :} Supposons $\varphi(k)$ défini tel que $\varphi(0) < \dots < \varphi(k)$ et $\forall i \in \llbracket 0, k \rrbracket, \; |u_{\varphi(i)} - \alpha| > \varepsilon$. Pour $n_0 = \varphi(k) + 1$, il existe $n \ge \varphi(k) + 1$ tel que $|u_n - \alpha| > \varepsilon$. On pose alors :
+  $$ \varphi(k+1) = \min \{ n > \varphi(k) \mid |u_n - \alpha| > \varepsilon \} $$
+\end{itemize}
+Ce qui définit $\varphi : \N \to \N$ vérifiant :
+\begin{itemize}
+  \item $\varphi$ est strictement croissante ;
+  \item $\forall k \in \N, \; |u_{\varphi(k)} - \alpha| > \varepsilon$.
+\end{itemize}
+Or $(u_{\varphi(k)})_{k \in \N}$ est bornée car extraite d'une suite bornée. D'après le \hyperref[thm:bolzano_weierstrass]{théorème de Bolzano-Weierstrass}, elle possède une valeur d'adhérence $\beta$. Il existe donc $\psi : \N \to \N$ strictement croissante telle que :
+$$ u_{\varphi(\psi(k))} \xrightarrow[k \to +\infty]{} \beta $$
+Or $\varphi \circ \psi$ est strictement croissante, donc $(u_{(\varphi \circ \psi)(k)})_{k \in \N}$ est extraite de $u$. Ainsi $\beta$ est une valeur d'adhérence de $u$, d'où $\beta = \alpha$ (car $u$ ne possède qu'une seule valeur d'adhérence).
+
+C'est impossible car $\forall k \in \N, \; |u_{\varphi(\psi(k))} - \alpha| > \varepsilon$. Donc par passage à la limite quand $k \to +\infty$, on obtient $|\beta - \alpha| \ge \varepsilon > 0$, ce qui contredit $\beta = \alpha$.
+
+Donc $u_n \xrightarrow[n \to +\infty]{} \alpha$.
+\end{demonstration}
+
+%==================================================================
+% V - THÉORÈME DE CESÀRO
+%==================================================================
+\newpage
+\section{V — Théorème de Cesàro}
+\label{sec:cesaro}
+
+\begin{exostd}[TD n°12 — Exercices associés (Partie V)]
+\begin{itemize}
+  \item \textbf{Théorème de Cesàro et réciproque :} Exercice 28 (démonstration, variantes et étude de la réciproque).
+  \item \textbf{Généralisations et applications (moyennes pondérées, moyennes géométriques) :} Exercices 29 (Cesàro généralisé), 30 ($\frac{u_n}{n}$, $\sqrt[n]{v_n}$, limites classiques).
+\end{itemize}
+\end{exostd}
+
+\begin{theoreme}[Théorème de Cesàro]
+\label{thm:cesaro}
+Si une suite $(u_n)_{n \in \N}$ \hyperref[def:convergence]{converge} vers $\ell$, alors la suite de ses moyennes
+$$ v_n = \frac{1}{n+1} \sum_{k=0}^n u_k $$
+converge également vers $\ell$.
+\end{theoreme}
+
+\begin{demonstration}
+On note $\ell = \lim\limits_{n \to +\infty} u_n$. Calculons $|v_n - \ell|$ :
+\begin{align*}
+|v_n - \ell| &= \left| \frac{1}{n+1} \sum_{k=0}^n u_k - \ell \right| \\
+             &= \left| \frac{1}{n+1} \sum_{k=0}^n (u_k - \ell) \right| \\
+             &\le \frac{1}{n+1} \sum_{k=0}^n |u_k - \ell|
+\end{align*}
+Soit $\varepsilon > 0$. Il existe $n_0 \in \N$ tel que $\forall n \ge n_0, \; |u_n - \ell| \le \frac{\varepsilon}{2}$.
+
+Soit alors $n \ge n_0$. On a :
+$$ |v_n - \ell| \le \frac{1}{n+1} \sum_{k=0}^{n_0 - 1} |u_k - \ell| + \frac{1}{n+1} \sum_{k=n_0}^n \underbrace{|u_k - \ell|}_{\le \frac{\varepsilon}{2}} $$
+Donc pour tout $n \ge n_0$ :
+$$ |v_n - \ell| \le \frac{C_{n_0}}{n+1} + \underbrace{\frac{1}{n+1}(n - n_0 + 1)}_{\le \frac{n+1}{n+1} = 1} \frac{\varepsilon}{2} \qquad \text{où} \qquad C_{n_0} = \sum_{k=0}^{n_0 - 1} |u_k - \ell| $$
+\textbf{Attention :} on ne peut pas passer directement à la limite à ce stade, car on ne sait pas encore si $(v_n)_n$ converge (c'est précisément ce que l'on veut montrer !).
+
+On obtient ainsi :
+$$ \forall n \ge n_0, \quad |v_n - \ell| \le \frac{C_{n_0}}{n+1} + \frac{\varepsilon}{2} $$
+Or $\frac{C_{n_0}}{n+1} \xrightarrow[n \to +\infty]{} 0$ (car $C_{n_0}$ est indépendant de $n$), donc il existe $n_1 \in \N$ tel que :
+$$ \forall n \ge n_1, \quad 0 \le \frac{C_{n_0}}{n+1} \le \frac{\varepsilon}{2} $$
+Posons alors $N = \max(n_0, n_1)$. Alors pour tout $n \ge N$ :
+$$ |v_n - \ell| \le \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon $$
+On a donc prouvé :
+$$ \forall \varepsilon > 0, \quad \exists N \in \N, \quad \forall n \in \N, \quad n \ge N \implies |v_n - \ell| \le \varepsilon $$
+Donc $v_n \xrightarrow[n \to +\infty]{} \ell$.
+\end{demonstration}
+
+%==================================================================
+% VI - SÉRIE NUMÉRIQUE — INTRODUCTION
+%==================================================================
+\newpage
+\section{VI — Série numérique — Introduction}
+\label{sec:series_numeriques}
+
+\begin{exostd}[TD n°12 — Exercices associés (Partie VI)]
+\begin{itemize}
+  \item \textbf{Séries télescopiques, séries géométriques et calcul de sommes :} Exercices 3, 26 ($\sum \frac{1}{n(n+1)(n+2)}$).
+  \item \textbf{Séries à termes positifs et irrationalité :} Exercices 25, 27 ($\sum \frac{p_n}{q_n}$).
+\end{itemize}
+\end{exostd}
+
+\subsection{6.1. Définitions}
+\label{subsec:def_series}
+
+\begin{definition}[Série numérique, somme partielle, somme et reste]
+\label{def:serie_numerique}
+Soit $(u_n)_{n \ge 0}$ une suite numérique.
+\begin{itemize}
+  \item On appelle \mot{série de terme général $u_n$} la suite double $(u_n, S_n)_{n \ge 0}$ où :
+  $$ S_n = \sum_{k=0}^n u_k $$
+  On la note $\sum\limits_{n \ge 0} u_n$ ou $\sum\limits_{n \in \N} u_n$. \textbf{Attention :} c'est bien une suite, pas un réel.
+  \item $S_n$ est appelé la \mot{somme partielle} (d'indice $n$) de la série $\sum\limits_{n \ge 0} u_n$.
+  \item On dit que la série $\sum\limits_{n \ge 0} u_n$ \mot{converge} si la suite $(S_n)_{n \ge 0}$ converge. On note alors :
+  $$ \cadre{\sum_{n=0}^{+\infty} u_n = \lim_{n \to +\infty} S_n} \qquad \text{(cette fois-ci, c'est bien un réel).} $$
+  Le réel $\sum\limits_{n=0}^{+\infty} u_n$ est appelé la \mot{somme} de la série $\sum\limits_{n \ge 0} u_n$.
+  \item On dit que la série $\sum\limits_{n \ge 0} u_n$ \mot{diverge} si la suite $(S_n)_{n \ge 0}$ diverge.
+  \item Si la série $\sum\limits_{n \ge 0} u_n$ converge, on note :
+  $$ R_n = \sum_{k=0}^{+\infty} u_k - \sum_{k=0}^n u_k = S - S_n $$
+  appelé \mot{reste} (d'indice $n$) de la série.
+\end{itemize}
+\end{definition}
+
+\begin{proposition}[Expression du reste]
+\label{prop:reste_serie}
+Si la série $\sum\limits_{n \ge 0} u_n$ converge, alors pour tout $n \in \N$ :
+$$ R_n = \sum_{k=n+1}^{+\infty} u_k, \qquad \text{c'est-à-dire} \qquad R_n = \lim_{p \to +\infty} \sum_{k=n+1}^p u_k $$
+\end{proposition}
+
+\begin{demonstration}
+On fixe $n \in \N$. Pour tout $p \ge n$ :
+$$ \sum_{k=0}^p u_k - \underbrace{\sum_{k=0}^n u_k}_{S_n} = \sum_{k=n+1}^p u_k $$
+$n$ étant fixé, faisons tendre $p$ vers $+\infty$. Le membre de gauche converge vers :
+$$ \underbrace{\sum_{k=0}^{+\infty} u_k}_{S} - S_n = R_n $$
+Donc le membre de droite converge aussi, et :
+$$ \lim_{p \to +\infty} \sum_{k=n+1}^p u_k = S - S_n = R_n $$
+\end{demonstration}
+
+\begin{proposition}[Condition nécessaire de convergence d'une série]
+\label{prop:cn_conv_serie}
+Si la série $\sum\limits_{n \ge 0} u_n$ \hyperref[def:serie_numerique]{converge}, alors
+$$ u_n \xrightarrow[n \to +\infty]{} 0 $$
+Mais \textbf{la réciproque est fausse}.
+\end{proposition}
+
+\begin{demonstration}
+Supposons que $\sum\limits_{n \ge 0} u_n$ converge et notons $S$ sa somme. Alors :
+$$ S_n = \sum_{k=0}^n u_k \xrightarrow[n \to +\infty]{} S $$
+Donc $S_n - S_{n-1} \xrightarrow[n \to +\infty]{} S - S = 0$. Or $S_n - S_{n-1} = u_n$, donc $u_n \xrightarrow[n \to +\infty]{} 0$.
+\end{demonstration}
+
+\begin{exemples}[Contre-exemples pour la réciproque]
+\begin{enumerate}
+  \item \textbf{La série harmonique :} La série $\sum\limits_{n \ge 1} \frac{1}{n}$ vérifie $\frac{1}{n} \xrightarrow[n \to +\infty]{} 0$, mais elle diverge.
+
+  \textbf{Preuve par l'absurde :} Supposons qu'elle converge, disons vers un réel $S$. Posons $S_n = \sum_{k=1}^n \frac{1}{k}$ pour $n \ge 1$ ; on a $S_n \xrightarrow[n \to +\infty]{} S$. Formons :
+  $$ S_{2n} - S_n = \sum_{k=n+1}^{2n} \frac{1}{k} \ge \sum_{k=n+1}^{2n} \frac{1}{2n} = \frac{n}{2n} = \frac{1}{2} $$
+  Or $S_{2n} - S_n \xrightarrow[n \to +\infty]{} S - S = 0$. Donc par préservation des inégalités larges à la limite, on aurait $0 \ge \frac{1}{2}$ : faux ! Donc la série $\sum\limits_{n \ge 1} \frac{1}{n}$ diverge.
+
+  \item \textbf{Autre exemple :} Soit $u_n = \ln(n+1) - \ln(n)$ pour $n \ge 1$. Alors :
+  $$ S_n = \sum_{k=1}^n u_k = \sum_{k=1}^n \big(\ln(k+1) - \ln(k)\big) = \ln(n+1) \xrightarrow[n \to +\infty]{} +\infty $$
+  donc la série $\sum\limits_{n \ge 1} u_n$ diverge. Cependant :
+  $$ u_n = \ln(n+1) - \ln(n) = \ln\left(1 + \frac{1}{n}\right) \xrightarrow[n \to +\infty]{} 0 $$
+\end{enumerate}
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{6.2. Exemples}
+\label{subsec:exemples_series}
+
+\begin{exemples}[Séries usuelles]
+\begin{enumerate}
+  \item \textbf{Série alternée constante :} Pour $u_n = (-1)^n$, la série $\sum\limits_{n \ge 0} u_n$ diverge car $u_n \not\to 0$. En effet :
+  $$ S_n = \sum_{k=0}^n u_k = \begin{cases} 1 & \text{si } n \text{ est pair} \\ 0 & \text{si } n \text{ est impair} \end{cases} $$
+
+  \item \textbf{Séries géométriques :} Soit $u_n = q^n$ avec $q \in \R$ (ou $\C$). On a $S_n = \sum_{k=0}^n q^k$.
+  \begin{itemize}
+    \item Si $q = 1$, alors $S_n = n + 1$ : la série diverge.
+    \item Si $q \neq 1$, alors $S_n = \frac{1 - q^{n+1}}{1 - q}$. La suite $(S_n)_n$ converge si et seulement si $(q^{n+1})_n$ converge, c'est-à-dire si et seulement si $|q| < 1$.
+  \end{itemize}
+  Une série géométrique de raison $q$ est donc convergente si et seulement si $|q| < 1$. De plus, si $|q| < 1$ :
+  $$ \cadre{\sum_{n=0}^{+\infty} q^n = \frac{1}{1 - q}} $$
+
+  \item \textbf{Série exponentielle :}
+  $$ \sum_{n=0}^{+\infty} \frac{1}{n!} = \mathrm{e} $$
+
+  \item \textbf{Série harmonique alternée :} Considérons $\sum\limits_{n \ge 1} \frac{(-1)^{n-1}}{n}$ et posons $S_n = \sum_{k=1}^n \frac{(-1)^{k-1}}{k}$ pour $n \ge 1$. Montrons que $(S_{2n})_{n \ge 1}$ et $(S_{2n+1})_{n \ge 0}$ sont \hyperref[def:suites_adjacentes]{adjacentes} :
+  \begin{itemize}
+    \item $S_{2n+2} - S_{2n} = \frac{1}{2n+1} - \frac{1}{2n+2} > 0$, donc $(S_{2n})_n$ est croissante.
+    \item $S_{2n+1} - S_{2n-1} = -\frac{1}{2n} + \frac{1}{2n+1} < 0$, donc $(S_{2n+1})_n$ est décroissante.
+    \item De plus, $S_{2n+1} - S_{2n} = \frac{1}{2n+1} \xrightarrow[n \to +\infty]{} 0$.
+  \end{itemize}
+  Donc $(S_{2n})_n$ et $(S_{2n+1})_n$ sont adjacentes, donc convergentes vers une limite commune $\ell$. Par conséquent, $(S_n)_n$ converge aussi vers $\ell$.
+\end{enumerate}
+\end{exemples}
+
+\begin{methode}[Exercice à faire — Convergence via les sous-suites paire et impaire]
+Si $u_{2n} \xrightarrow[n \to +\infty]{} \ell$ et $u_{2n+1} \xrightarrow[n \to +\infty]{} \ell$, alors $u_n \xrightarrow[n \to +\infty]{} \ell$.
+\end{methode}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{6.3. Développement $p$-adique d'un réel ($p \in \N \setminus \{0, 1\}$)}
+\label{subsec:dev_p_adique}
+
+\textbf{But :} Montrer que tout réel $x \in [0, 1[$ s'écrit $x = 0, a_1 a_2 \dots a_n \dots$ en base $p$, ce qui signifie :
+$$ x = \sum_{k=1}^{+\infty} \frac{a_k}{p^k} \qquad \text{où} \qquad \forall k \in \N^*, \quad a_k \in \llbracket 0, p-1 \rrbracket $$
+
+\begin{remarque}
+Lorsque $p = 10$, c'est le développement décimal d'un réel. L'écriture n'est pas toujours unique. Par exemple :
+$$ 0,45999\dots 9\dots = 0,46 $$
+\end{remarque}
+
+\begin{proposition}[Définition de l'application $\varphi$]
+\label{prop:p_adique_1}
+Si $a = (a_k)_{k \ge 1}$ est une suite d'entiers naturels appartenant à $\llbracket 0, p-1 \rrbracket$, alors la série $\sum\limits_{k \ge 1} \frac{a_k}{p^k}$ est convergente et sa somme $x$ est un réel appartenant à $[0, 1]$.
+
+On note $\varphi(a) = x$, ce qui définit une application :
+$$ \varphi : \begin{array}[t]{rcl}
+\llbracket 0, p-1 \rrbracket^{\N^*} & \longrightarrow & [0, 1] \\
+(a_k)_{k \ge 1} & \longmapsto & \displaystyle\sum_{k=1}^{+\infty} \frac{a_k}{p^k}
+\end{array} $$
+\end{proposition}
+
+\begin{remarque}
+En montrant qu'elle est surjective, on montre bien que tout réel de $[0, 1]$ admet une écriture en base $p$.
+\end{remarque}
+
+\begin{demonstration}
+Pour $n \ge 1$, posons $S_n = \sum_{k=1}^n \frac{a_k}{p^k}$.
+
+Clairement, $(S_n)_{n \ge 1}$ est croissante car :
+$$ S_{n+1} - S_n = \frac{a_{n+1}}{p^{n+1}} \ge 0 $$
+Montrons qu'elle est majorée. Pour tout $n \ge 1$ :
+\begin{align*}
+0 \le S_n &\le \sum_{k=1}^n \frac{p-1}{p^k} = (p-1) \sum_{k=1}^n \frac{1}{p^k} \\
+          &= (p-1) \frac{\frac{1}{p} - \frac{1}{p^{n+1}}}{1 - \frac{1}{p}} \\
+          &= 1 - \frac{1}{p^n} \le 1
+\end{align*}
+Donc $(S_n)_n$ est croissante et majorée. Par le \hyperref[thm:conv_monotone]{théorème des suites monotones}, $(S_n)_n$ converge vers un réel $x \in [0, 1]$.
+\end{demonstration}
+
+\begin{proposition}[Croissance de $\varphi$ et défaut d'injectivité]
+\label{prop:p_adique_2}
+On munit $\llbracket 0, p-1 \rrbracket^{\N^*}$ de l'\mot{ordre lexicographique} :
+$$ (a_k)_{k \ge 1} \preceq (b_k)_{k \ge 1} \iff \begin{cases} \forall k \in \N^*, \quad a_k = b_k \\ \text{ou} \\ \exists n \ge 1, \quad \forall k \in \llbracket 1, n-1 \rrbracket, \quad a_k = b_k \text{ et } a_n < b_n \end{cases} $$
+Alors :
+\begin{enumerate}
+  \item $a \preceq b \implies \varphi(a) \le \varphi(b)$.
+  \item $\varphi$ est non injective (par exemple, $0,3999\dots = 0,4$). Toutefois, les seuls cas où $a \prec b$ et $\varphi(a) = \varphi(b)$ sont :
+  $$
+  \begin{cases}
+  a = (a_1, a_2, \dots, a_{n_0}, p-1, p-1, \dots) \\
+  b = (a_1, a_2, \dots, a_{n_0} + 1, 0, 0, \dots)
+  \end{cases}
+  \qquad \text{avec } 0 \le a_{n_0} \le p-2
+  $$
+\end{enumerate}
+\end{proposition}
+
+\begin{demonstration}
+D'abord, l'ordre lexicographique sur $\llbracket 0, p-1 \rrbracket^{\N^*}$ est total \textit{(Exercice !)}.
+
+Supposons $a \neq b$. L'ordre étant total, on peut supposer $a \prec b$. Montrons que $\varphi(a) \le \varphi(b)$. \\
+Notons $n_0 \ge 1$ tel que :
+$$ a_1 = b_1, \dots, a_{n_0 - 1} = b_{n_0 - 1} \quad \text{et} \quad a_{n_0} < b_{n_0} $$
+Pour $N > n_0$, calculons :
+\begin{align*}
+\sum_{k=1}^N \frac{b_k}{p^k} - \sum_{k=1}^N \frac{a_k}{p^k}
+&= \sum_{k=n_0}^N \frac{b_k - a_k}{p^k} \\
+&= \frac{\overbrace{b_{n_0} - a_{n_0}}^{\ge 1}}{p^{n_0}} + \sum_{k=n_0+1}^N \frac{\overbrace{b_k - a_k}^{\ge -(p-1)}}{p^k}
+\end{align*}
+Donc :
+\begin{align*}
+\sum_{k=1}^N \frac{b_k}{p^k} - \sum_{k=1}^N \frac{a_k}{p^k}
+&\ge \frac{1}{p^{n_0}} - (p-1) \sum_{k=n_0+1}^N \frac{1}{p^k} \\
+&\ge \frac{1}{p^{n_0}} - (p-1) \frac{\frac{1}{p^{n_0+1}} - \frac{1}{p^{N+1}}}{1 - \frac{1}{p}} \\
+&\ge \frac{1}{p^{n_0}} - \left(\frac{1}{p^{n_0}} - \frac{1}{p^N}\right) = \frac{1}{p^N} \ge 0
+\end{align*}
+Donc, par préservation des inégalités larges à la limite quand $N \to +\infty$, on a $\varphi(b) - \varphi(a) \ge 0$, c'est-à-dire $\varphi(a) \le \varphi(b)$.
+
+\medskip
+Supposons maintenant $\varphi(a) = \varphi(b)$ (avec toujours $a \prec b$).
+\begin{itemize}
+  \item Alors $b_{n_0} - a_{n_0} = 1$, car sinon $b_{n_0} - a_{n_0} \ge 2$ et le calcul précédent montre que pour tout $N > n_0$ :
+  $$ \sum_{k=1}^N \frac{b_k}{p^k} - \sum_{k=1}^N \frac{a_k}{p^k} \ge \frac{2}{p^{n_0}} - \left(\frac{1}{p^{n_0}} - \frac{1}{p^N}\right) \ge \frac{1}{p^{n_0}} $$
+  d'où, par passage à la limite, $\varphi(b) - \varphi(a) \ge \frac{1}{p^{n_0}} > 0$, absurde.
+
+  \item Il faut aussi que $\forall k > n_0, \; b_k - a_k = -(p-1)$, c'est-à-dire $b_k = 0$ et $a_k = p-1$. \\
+  Sinon, il existerait $k_0 > n_0$ tel que $b_{k_0} - a_{k_0} = -(p-1) + \varepsilon$ où $\varepsilon \ge 1$. Pour tout $N > k_0$, on aurait :
+  \begin{align*}
+  \sum_{k=1}^N \frac{b_k}{p^k} - \sum_{k=1}^N \frac{a_k}{p^k}
+  &= \frac{1}{p^{n_0}} + \sum_{k=n_0+1}^N \frac{b_k - a_k}{p^k} \\
+  &\ge \underbrace{\frac{1}{p^{n_0}} - (p-1) \sum_{k=n_0+1}^N \frac{1}{p^k}}_{\frac{1}{p^N}} + \frac{\varepsilon}{p^{k_0}} \ge \frac{\varepsilon}{p^{k_0}}
+  \end{align*}
+  ce qui donne $\varphi(b) - \varphi(a) \ge \frac{\varepsilon}{p^{k_0}} > 0$ à la limite, contradiction.
+\end{itemize}
+Ainsi, $a$ et $b$ sont bien de la forme annoncée.
 \end{demonstration}
 
 \end{document}
