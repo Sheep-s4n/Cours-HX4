@@ -2,13 +2,15 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[french]{babel}
+\IfFileExists{french.ldf}{\usepackage[french]{babel}}{\usepackage{babel}\providecommand{\og}{\guillemotleft\,}\providecommand{\fg}{\,\guillemotright}\renewcommand{\contentsname}{Table des mati\`eres}}
 \usepackage[normalem]{ulem}
 \usepackage{amsmath,amssymb}
-\usepackage{stmaryrd}
+\IfFileExists{stmaryrd.sty}{\usepackage{stmaryrd}}{\newcommand{\llbracket}{[\![}\newcommand{\rrbracket}{]\!]}}
 \usepackage{xcolor}
 \usepackage{tcolorbox}
 \usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \tcbuselibrary{skins,breakable}
 \usepackage{titlesec}
 \usepackage{fancyhdr}
@@ -1418,6 +1420,288 @@ Supposons maintenant $\varphi(a) = \varphi(b)$ (avec toujours $a \prec b$).
   ce qui donne $\varphi(b) - \varphi(a) \ge \frac{\varepsilon}{p^{k_0}} > 0$ à la limite, contradiction.
 \end{itemize}
 Ainsi, $a$ et $b$ sont bien de la forme annoncée.
+\end{demonstration}
+
+
+%==================================================================
+% VII - SUITES DE NOMBRES COMPLEXES (SUITE : FIN DE 7.3 À 7.5)
+%==================================================================
+\newpage
+\section{VII — Suites de nombres complexes}
+\label{sec:suites_complexes}
+
+\begin{exostd}[TD n°12 — Exercices associés (Partie VII)]
+\begin{itemize}
+  \item \textbf{Convergence dans $\C$, parties réelle et imaginaire, module :} Exercices 2 ($e^{in}, \cos(n), \sin(n)$), 16, 21 (Bolzano-Weierstrass dans $\C$).
+\end{itemize}
+\end{exostd}
+
+\subsection{7.3. Convergence d'une suite complexe (suite)}
+\label{subsec:conv_complexe_suite}
+
+\begin{remarque}[Caractérisation de la divergence d'une suite complexe]
+\label{rem:div_complexe}
+Il résulte directement de la caractérisation de la convergence par parties réelle et imaginaire qu'une suite complexe $u = (u_n)_{n \in \N}$ \mot{diverge} si et seulement si $\operatorname{Re}(u)$ diverge \textbf{ou} $\operatorname{Im}(u)$ diverge.
+\end{remarque}
+
+\begin{exemples}[Étude de convergence de suites complexes]
+\begin{enumerate}
+  \item \textbf{Suite géométrique complexe de module $< 1$ :} Pour tout $z \in \C$ tel que $|z| < 1$, la suite $(z^n)_{n \ge 0}$ \mot{converge vers $0$}.
+
+  \textbf{Justification :} Pour tout $n \in \N$, $|z^n| = |z|^n$. Or $|z| \in [0, 1[$, donc d'après l'étude des \lien{prop:lim_geom}{suites géométriques réelles}, $|z|^n \xrightarrow[n \to +\infty]{} 0$. Ainsi $|z^n - 0| \xrightarrow[n \to +\infty]{} 0$, d'où :
+  $$ z^n \xrightarrow[n \to +\infty]{} 0 $$
+  \textit{(Attention : ne pas écrire $z^n = \mathrm{e}^{n \ln z}$, le logarithme complexe n'étant pas défini comme dans $\R$.)}
+
+  \item \textbf{Décomposition en parties réelle et imaginaire :} Soit la suite définie pour $n \ge 1$ par :
+  $$ u_n = \left(1 + \frac{1}{n}\right) + \mathrm{i} \, \mathrm{e}^{-\frac{1}{n}} $$
+  On a :
+  $$ \operatorname{Re}(u_n) = 1 + \frac{1}{n} \xrightarrow[n \to +\infty]{} 1 \qquad \text{et} \qquad \operatorname{Im}(u_n) = \mathrm{e}^{-\frac{1}{n}} \xrightarrow[n \to +\infty]{} \mathrm{e}^0 = 1 $$
+  Par conséquent :
+  $$ u_n \xrightarrow[n \to +\infty]{} 1 + \mathrm{i} $$
+
+  \item \textbf{Divergence avec une partie réelle convergente :} La suite $u_n = 1 + \mathrm{i}n$ ($n \in \N$) \mot{diverge}, car :
+  $$ \operatorname{Im}(u_n) = n \xrightarrow[n \to +\infty]{} +\infty $$
+  \textbf{Remarque :} Ici $\operatorname{Re}(u_n) = 1$ donc $\operatorname{Re}(u)$ converge, mais la divergence de $\operatorname{Im}(u)$ suffit à entraîner celle de $u$ (cf. \lien{rem:div_complexe}{caractérisation de la divergence}).
+
+  \item \textbf{Forme trigonométrique / polaire :} Si $(r_n)_{n \in \N}$ et $(\theta_n)_{n \in \N}$ sont deux suites réelles qui convergent respectivement vers $r \in \R$ et $\theta \in \R$, alors :
+  $$ r_n \mathrm{e}^{\mathrm{i}\theta_n} \xrightarrow[n \to +\infty]{} r \mathrm{e}^{\mathrm{i}\theta} $$
+  \textbf{Preuve :} Pour tout $n \in \N$, on écrit :
+  $$ r_n \mathrm{e}^{\mathrm{i}\theta_n} = r_n \cos(\theta_n) + \mathrm{i} \, r_n \sin(\theta_n) $$
+  Par continuité de $\cos$ et $\sin$ et \lien{thm:operations_limites}{opérations sur les limites réelles} :
+  $$ r_n \cos(\theta_n) \xrightarrow[n \to +\infty]{} r \cos(\theta) \qquad \text{et} \qquad r_n \sin(\theta_n) \xrightarrow[n \to +\infty]{} r \sin(\theta) $$
+  Donc :
+  $$ r_n \mathrm{e}^{\mathrm{i}\theta_n} \xrightarrow[n \to +\infty]{} r \cos(\theta) + \mathrm{i} \, r \sin(\theta) = r \mathrm{e}^{\mathrm{i}\theta} $$
+\end{enumerate}
+\end{exemples}
+
+\begin{proposition}[Convergence du module]
+\label{prop:conv_module}
+Si une suite complexe $u = (u_n)_{n \in \N}$ converge vers $\lambda \in \C$, alors la suite réelle $(|u_n|)_{n \in \N}$ converge vers $|\lambda|$.
+\end{proposition}
+
+\begin{demonstration}
+Cela découle immédiatement de la seconde inégalité triangulaire dans $\C$ :
+$$ \forall n \in \N, \quad 0 \le \big| |u_n| - |\lambda| \big| \le |u_n - \lambda| $$
+Comme $|u_n - \lambda| \xrightarrow[n \to +\infty]{} 0$, par \lien{prop:majoration_ecart}{majoration de l'écart}, $\big| |u_n| - |\lambda| \big| \xrightarrow[n \to +\infty]{} 0$, c'est-à-dire $|u_n| \xrightarrow[n \to +\infty]{} |\lambda|$.
+\end{demonstration}
+
+\begin{corollaire}[Caractère borné des suites complexes convergentes]
+\label{cor:conv_complexe_bornee}
+Toute suite complexe convergente est \mot{bornée}.
+\end{corollaire}
+
+\begin{demonstration}
+Si $u$ converge vers $\lambda \in \C$, alors d'après la \lien{prop:conv_module}{convergence du module}, la suite réelle $(|u_n|)_{n \in \N}$ converge vers $|\lambda|$. En particulier, comme toute \lien{prop:conv_bornee}{suite réelle convergente est bornée}, la suite $(|u_n|)_{n \in \N}$ est bornée (donc majorée par un réel $M \ge 0$), ce qui signifie exactement que $u$ est bornée dans $\C$.
+\end{demonstration}
+
+\begin{remarque}[Piège classique : non-convergence de l'argument principal]
+\label{rem:piege_argument}
+\textbf{Attention :} Si $(u_n)_{n \in \N}$ est une suite de complexes non nuls qui converge vers un nombre complexe $\lambda \neq 0$, on n'a \textbf{pas nécessairement} :
+$$ \operatorname{Arg}(u_n) \xrightarrow[n \to +\infty]{} \operatorname{Arg}(\lambda) $$
+car l'argument principal $\operatorname{Arg} : \C^* \to \,]-\pi, \pi]$ n'est pas continu sur le demi-axe réel négatif $\R_-^*$.
+
+\textbf{Contre-exemple :} Considérons la suite définie pour $n \ge 1$ par :
+$$ u_n = -\mathrm{e}^{\mathrm{i} (-1)^n \frac{\pi}{n}} $$
+On a $u_n \xrightarrow[n \to +\infty]{} -1$ (puisque $(-1)^n \frac{\pi}{n} \xrightarrow[n \to +\infty]{} 0$). Or $\operatorname{Arg}(-1) = \pi$, tandis que pour tout $n \ge 2$ :
+$$ u_n = \mathrm{e}^{\mathrm{i} \left((-1)^n \frac{\pi}{n} + \pi\right)} \implies \operatorname{Arg}(u_n) = \begin{cases} \dfrac{\pi}{n} - \pi & \text{si } n \text{ est pair} \\[8pt] -\dfrac{\pi}{n} + \pi & \text{si } n \text{ est impair} \end{cases} $$
+Ainsi, les deux suites extraites paire et impaire ont des limites distinctes :
+$$ \operatorname{Arg}(u_{2n}) \xrightarrow[n \to +\infty]{} -\pi \qquad \text{et} \qquad \operatorname{Arg}(u_{2n+1}) \xrightarrow[n \to +\infty]{} \pi $$
+D'après le \lien{rem:critere_div}{critère de divergence par suites extraites}, la suite $\big(\operatorname{Arg}(u_n)\big)_{n \ge 1}$ est \mot{divergente}.
+
+\begin{center}
+\begin{tikzpicture}
+  \begin{axis}[
+    width=11cm, height=5.8cm,
+    axis lines=middle,
+    xlabel={$\theta$}, ylabel={$\operatorname{Arg}(\mathrm{e}^{\mathrm{i}\theta})$},
+    xmin=-4.3, xmax=4.3,
+    ymin=-4.1, ymax=4.1,
+    xtick={-3.14159, 0, 3.14159},
+    xticklabels={$-\pi$, $0$, $\pi$},
+    ytick={-3.14159, 3.14159},
+    yticklabels={$-\pi$, $\pi$},
+    grid=major,
+    grid style={gray!20},
+    every axis x label/.style={at={(ticklabel* cs:1.02)}, anchor=west},
+    every axis y label/.style={at={(ticklabel* cs:1.02)}, anchor=south},
+  ]
+    % Discontinuité de l'argument principal en \pi
+    \addplot[domain=-3.14159:3.14159, samples=200, bleu, very thick] {x};
+    \addplot[domain=-4.1:-3.14159, samples=100, bleu, very thick] {x + 2*3.14159};
+    \addplot[domain=3.14159:4.1, samples=100, bleu, very thick] {x - 2*3.14159};
+    % Point atteint en \pi et point exclu en -\pi
+    \addplot[only marks, mark=*, mark size=2.3pt, bleu] coordinates {(3.14159, 3.14159) (-3.14159, 3.14159)};
+    \addplot[only marks, mark=o, mark size=2.3pt, bleu, fill=white] coordinates {(3.14159, -3.14159) (-3.14159, -3.14159)};
+    % Comportement de u_{2n} et u_{2n+1} autour de \pi
+    \addplot[only marks, mark=*, mark size=2.2pt, bordeaux] coordinates {(3.45, -2.83) (2.83, 2.83)};
+    \node[bordeaux, anchor=west, font=\scriptsize] at (axis cs:3.48, -2.83) {$\operatorname{Arg}(u_{2n}) \to -\pi$};
+    \node[bordeaux, anchor=east, font=\scriptsize] at (axis cs:2.75, 2.75) {$\operatorname{Arg}(u_{2n+1}) \to \pi$};
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+\end{remarque}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{7.4. Suites extraites et théorème de Bolzano-Weierstrass}
+\label{subsec:bw_complexe}
+
+La définition d'une \lien{def:extraction}{suite extraite} d'une suite complexe est identique à celle du cas réel.
+
+\begin{proposition}[Convergence des suites extraites dans $\C$]
+\label{prop:conv_extraite_complexe}
+Si $(u_n)_{n \in \N}$ est une suite complexe qui converge vers $\lambda \in \C$, alors toute suite extraite $(u_{\varphi(n)})_{n \in \N}$ converge également vers $\lambda$.
+\end{proposition}
+
+\begin{demonstration}
+La suite réelle $\big(|u_{\varphi(n)} - \lambda|\big)_{n \in \N}$ est extraite de la suite réelle $\big(|u_n - \lambda|\big)_{n \in \N}$, qui converge vers $0$. D'après la \lien{prop:conv_extraite}{convergence des suites extraites dans le cas réel}, elle converge vers $0$, c'est-à-dire :
+$$ u_{\varphi(n)} \xrightarrow[n \to +\infty]{} \lambda $$
+\end{demonstration}
+
+\begin{definition}[Valeur d'adhérence d'une suite complexe]
+\label{def:valeur_adherence_complexe}
+La définition de \lien{def:valeur_adherence}{valeur d'adhérence} s'étend au cas des suites complexes : le nombre complexe $\alpha \in \C$ est une \mot{valeur d'adhérence} de la suite $(u_n)_{n \in \N} \in \C^{\N}$ si :
+$$ \forall \varepsilon > 0, \quad \forall N \in \N, \quad \exists n \ge N, \quad |u_n - \alpha| \le \varepsilon $$
+\end{definition}
+
+Comme dans le cas des suites réelles, on dispose de la \lien{prop:carac_seq_adh}{caractérisation séquentielle} suivante :
+
+\begin{proposition}[Caractérisation séquentielle des valeurs d'adhérence dans $\C$]
+\label{prop:carac_seq_adh_complexe}
+Le nombre complexe $\alpha \in \C$ est une \lien{def:valeur_adherence_complexe}{valeur d'adhérence} de $(u_n)_{n \in \N}$ si et seulement si il existe une suite extraite $(u_{\varphi(n)})_{n \in \N}$ qui converge vers $\alpha$.
+\end{proposition}
+
+\begin{theoreme}[Bolzano-Weierstrass dans $\C$]
+\label{thm:bolzano_weierstrass_complexe}
+Toute suite complexe \mot{bornée} $(u_n)_{n \in \N}$ possède au moins une \lien{def:valeur_adherence_complexe}{valeur d'adhérence}.
+
+Autrement dit, il existe $\alpha \in \C$ et une application $\varphi : \N \to \N$ strictement croissante tels que :
+$$ u_{\varphi(n)} \xrightarrow[n \to +\infty]{} \alpha $$
+\end{theoreme}
+
+\begin{demonstration}
+Supposons la suite complexe $u = (u_n)_{n \in \N}$ bornée. Alors les suites réelles $\operatorname{Re}(u)$ et $\operatorname{Im}(u)$ sont également \mot{bornées} (puisque $|\operatorname{Re}(u_n)| \le |u_n|$ et $|\operatorname{Im}(u_n)| \le |u_n|$).
+
+\begin{enumerate}
+  \item D'après le \lien{thm:bolzano_weierstrass}{théorème de Bolzano-Weierstrass pour les suites réelles}, il existe une application $\varphi : \N \to \N$ strictement croissante telle que la suite réelle :
+  $$ \big(\operatorname{Re}(u_{\varphi(n)})\big)_{n \in \N} \quad \text{converge.} $$
+
+  \item La suite réelle $\big(\operatorname{Im}(u_{\varphi(n)})\big)_{n \in \N}$ est alors bornée, car extraite de la suite réelle bornée $\big(\operatorname{Im}(u_n)\big)_{n \in \N}$. En appliquant une seconde fois le \lien{thm:bolzano_weierstrass}{théorème de Bolzano-Weierstrass réel}, elle possède une suite extraite convergente : il existe une application $\psi : \N \to \N$ strictement croissante telle que :
+  $$ \big(\operatorname{Im}(u_{\varphi(\psi(n))})\big)_{n \in \N} \quad \text{converge.} $$
+
+  \item Mais on a également la convergence de la suite :
+  $$ \big(\operatorname{Re}(u_{\varphi(\psi(n))})\big)_{n \in \N} $$
+  puisqu'elle est extraite de la suite convergente $\big(\operatorname{Re}(u_{\varphi(n)})\big)_{n \in \N}$.
+\end{enumerate}
+
+Ainsi, $\big(\operatorname{Re}(u_{(\varphi \circ \psi)(n)})\big)_{n \in \N}$ et $\big(\operatorname{Im}(u_{(\varphi \circ \psi)(n)})\big)_{n \in \N}$ convergent toutes deux. Par conséquent, la suite complexe $(u_{(\varphi \circ \psi)(n)})_{n \in \N}$ converge dans $\C$.
+
+Puisque $\varphi \circ \psi : \N \to \N$ est strictement croissante comme composée de deux applications strictement croissantes, $(u_{(\varphi \circ \psi)(n)})_{n \in \N}$ est une suite extraite de $u$, ce qui conclut la preuve.
+\end{demonstration}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{7.5. Théorème d'opérations sur les limites}
+\label{subsec:operations_limites_complexes}
+
+\begin{proposition}[Opérations arithmétiques sur les limites complexes]
+\label{prop:operations_limites_complexes}
+Soient $u$ et $v$ deux suites complexes convergentes, de limites respectives $\alpha \in \C$ et $\beta \in \C$. Alors :
+\begin{enumerate}
+  \item $u + v$ est convergente et :
+  $$ u_n + v_n \xrightarrow[n \to +\infty]{} \alpha + \beta $$
+  \item Pour tout $\lambda \in \C$, $\lambda u$ est convergente et :
+  $$ \lambda u_n \xrightarrow[n \to +\infty]{} \lambda \alpha $$
+  \item Le produit $u v = (u_n v_n)_{n \in \N}$ est convergent et :
+  $$ u_n v_n \xrightarrow[n \to +\infty]{} \alpha \beta $$
+  \item Si $\alpha \neq 0$, alors à partir d'un certain rang $n_0 \in \N$, les termes $u_n$ sont non nuls et la suite $\left(\frac{1}{u_n}\right)_{n \ge n_0}$ converge vers $\frac{1}{\alpha}$ :
+  $$ \frac{1}{u_n} \xrightarrow[n \to +\infty]{} \frac{1}{\alpha} \qquad (n \ge n_0) $$
+  \item Sous les conditions du point $4)$ ($\alpha \neq 0$), la suite quotient $\left(\frac{v_n}{u_n}\right)_{n \ge n_0}$ converge vers $\frac{\beta}{\alpha}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{demonstration}
+Les démonstrations sont analogues au \lien{thm:operations_limites}{cas des suites réelles}, le module remplaçant la valeur absolue :
+\begin{enumerate}
+  \item \cas{Somme :} Pour tout $n \in \N$, par l'inégalité triangulaire :
+  $$ \big|(u_n + v_n) - (\alpha + \beta)\big| \le |u_n - \alpha| + |v_n - \beta| $$
+  Or $|u_n - \alpha| + |v_n - \beta| \xrightarrow[n \to +\infty]{} 0 + 0 = 0$, donc par \lien{prop:majoration_ecart}{majoration de l'écart}, $\big|(u_n + v_n) - (\alpha + \beta)\big| \xrightarrow[n \to +\infty]{} 0$, c'est-à-dire $u_n + v_n \xrightarrow[n \to +\infty]{} \alpha + \beta$.
+
+  \item \cas{Produit par un scalaire complexe :} Pour tout $n \in \N$ :
+  $$ |\lambda u_n - \lambda \alpha| = \big|\lambda (u_n - \alpha)\big| = |\lambda| \, |u_n - \alpha| $$
+  Or $|\lambda| \, |u_n - \alpha| \xrightarrow[n \to +\infty]{} |\lambda| \times 0 = 0$, donc par \lien{prop:majoration_ecart}{comparaison} $|\lambda u_n - \lambda \alpha| \xrightarrow[n \to +\infty]{} 0$, soit $\lambda u_n \xrightarrow[n \to +\infty]{} \lambda \alpha$.
+
+  \item \cas{Produit :} Comme dans le cas réel, pour tout $n \in \N$ :
+  $$ |u_n v_n - \alpha \beta| = \big|(u_n - \alpha) v_n + \alpha (v_n - \beta)\big| \le |u_n - \alpha| \, |v_n| + |\alpha| \, |v_n - \beta| $$
+  Or $v$ est convergente donc \lien{cor:conv_complexe_bornee}{bornée} par un réel $M \ge 0$, et alors :
+  $$ \forall n \in \N, \quad |u_n v_n - \alpha \beta| \le M |u_n - \alpha| + |\alpha| \, |v_n - \beta| $$
+  Comme $M |u_n - \alpha| + |\alpha| \, |v_n - \beta| \xrightarrow[n \to +\infty]{} 0$, par comparaison $|u_n v_n - \alpha \beta| \xrightarrow[n \to +\infty]{} 0$, c'est-à-dire $u_n v_n \xrightarrow[n \to +\infty]{} \alpha \beta$.
+
+  \item \cas{Inverse :} On suppose $u_n \xrightarrow[n \to +\infty]{} \alpha$ où $\alpha \neq 0$. D'après la \lien{prop:conv_module}{convergence du module}, $|u_n| \xrightarrow[n \to +\infty]{} |\alpha| > 0$. En particulier, par \lien{prop:minoration_limite}{minoration au voisinage de $+\infty$}, $|u_n|$ est minorée à partir d'un certain rang par $\frac{|\alpha|}{2} > 0$ :
+  $$ \exists n_0 \in \N, \quad \forall n \ge n_0, \quad |u_n| \ge \frac{|\alpha|}{2} > 0 $$
+  Alors pour tout $n \ge n_0$ :
+  $$ \left| \frac{1}{u_n} - \frac{1}{\alpha} \right| = \left| \frac{\alpha - u_n}{\alpha u_n} \right| = \frac{|u_n - \alpha|}{|\alpha| \, |u_n|} \le \frac{|u_n - \alpha|}{|\alpha|} \times \frac{2}{|\alpha|} = \frac{2}{|\alpha|^2} |u_n - \alpha| $$
+  Or $\frac{2}{|\alpha|^2} |u_n - \alpha| \xrightarrow[n \to +\infty]{} 0$, donc $\left|\frac{1}{u_n} - \frac{1}{\alpha}\right| \xrightarrow[n \to +\infty]{} 0$, c'est-à-dire $\frac{1}{u_n} \xrightarrow[n \to +\infty]{} \frac{1}{\alpha}$.
+
+  \item \cas{Quotient :} Résulte directement des points $3)$ et $4)$ en écrivant $\frac{v_n}{u_n} = v_n \times \frac{1}{u_n}$ pour $n \ge n_0$.
+\end{enumerate}
+\end{demonstration}
+
+\begin{proposition}[Convergence d'une suite géométrique complexe $(z^n)_{n \in \N}$]
+\label{prop:geom_complexe}
+Soit $z \in \C$. La suite géométrique $(z^n)_{n \in \N}$ \mot{converge} si et seulement si :
+$$ \cadre{|z| < 1 \quad \text{ou} \quad z = 1} $$
+Plus précisément :
+$$ \lim_{n \to +\infty} z^n = \begin{cases} 0 & \text{si } |z| < 1 \\ 1 & \text{si } z = 1 \end{cases} $$
+\end{proposition}
+
+\begin{demonstration}
+\begin{itemize}
+  \item \cas{Sens réciproque ($\Longleftarrow$) :} Si $z = 1$, alors $\forall n \in \N, \; z^n = 1 \xrightarrow[n \to +\infty]{} 1$. Si $|z| < 1$, on a déjà montré que $z^n \xrightarrow[n \to +\infty]{} 0$.
+
+  \item \cas{Sens direct ($\implies$) :} Supposons que $(z^n)_{n \in \N}$ converge vers un complexe $\lambda \in \C$.
+  \begin{itemize}
+    \item Si $|z| < 1$, la condition est satisfaite.
+    \item Supposons désormais $|z| \ge 1$. D'après la \lien{prop:conv_module}{convergence du module}, on a :
+    $$ |z^n| = |z|^n \xrightarrow[n \to +\infty]{} |\lambda| $$
+    On en déduit que $|z| \le 1$ (car d'après l'étude des \lien{prop:lim_geom}{suites géométriques réelles}, $|z| > 1 \implies |z|^n \xrightarrow[n \to +\infty]{} +\infty$, ce qui contredirait la convergence de $(|z|^n)_n$). Comme on a supposé $|z| \ge 1$, il en résulte que :
+    $$ |z| = 1 $$
+    Dès lors, $|z|^n = 1 \xrightarrow[n \to +\infty]{} 1$, donc $|\lambda| = 1$ (en particulier, $\lambda \neq 0$).
+
+    Par \lien{prop:conv_extraite_complexe}{extraction} (en prenant $\varphi(n) = n + 1$), on a aussi :
+    $$ z^{n+1} \xrightarrow[n \to +\infty]{} \lambda $$
+    Comme $\lambda \neq 0$ et $z^n \neq 0$ (puisque $|z| = 1$), on peut former le quotient et passer à la limite par \lien{prop:operations_limites_complexes}{opérations sur les limites} :
+    $$ z = \frac{z^{n+1}}{z^n} \xrightarrow[n \to +\infty]{} \frac{\lambda}{\lambda} = 1 $$
+    La suite constante égale à $z$ convergeant vers $1$, on obtient nécessairement $z = 1$.
+  \end{itemize}
+\end{itemize}
+Finalement, $(z^n)_{n \in \N}$ converge si et seulement si $|z| < 1$ ou $z = 1$.
+\end{demonstration}
+
+\begin{proposition}[Application : divergence des suites $(\cos(n))_{n \in \N}$ et $(\sin(n))_{n \in \N}$]
+\label{prop:div_cos_sin}
+Les deux suites réelles $(\cos(n))_{n \in \N}$ et $(\sin(n))_{n \in \N}$ \mot{divergent}.
+\end{proposition}
+
+\begin{demonstration}
+Pour tout $n \in \N$, on a $\mathrm{e}^{\mathrm{i}n} = \cos(n) + \mathrm{i}\sin(n) = (\mathrm{e}^{\mathrm{i}})^n$. Or $|\mathrm{e}^{\mathrm{i}}| = 1$ et $\mathrm{e}^{\mathrm{i}} = \cos(1) + \mathrm{i}\sin(1) \neq 1$ (puisque $1 \notin 2\pi\Z$). D'après la \lien{prop:geom_complexe}{caractérisation de la convergence des suites géométriques complexes}, la suite géométrique $(\mathrm{e}^{\mathrm{i}n})_{n \in \N}$ est \mot{divergente}.
+
+Donc l'une des deux suites au moins, $(\cos(n))_{n \in \N}$ ou $(\sin(n))_{n \in \N}$, diverge (cf. \lien{rem:div_complexe}{caractérisation de la divergence}).
+
+Montrons que la convergence de l'une implique la convergence de l'autre :
+\begin{itemize}
+  \item Supposons que $(\cos(n))_{n \in \N}$ converge vers un réel $\ell$. Alors par extraction, $\cos(n+1) \xrightarrow[n \to +\infty]{} \ell$. Or, pour tout $n \in \N$ :
+  $$ \cos(n+1) = \cos(n)\cos(1) - \sin(n)\sin(1) $$
+  Comme $\sin(1) \neq 0$, on peut isoler $\sin(n)$ :
+  $$ \sin(n) = \frac{\cos(n)\cos(1) - \cos(n+1)}{\sin(1)} \xrightarrow[n \to +\infty]{} \frac{\ell \cos(1) - \ell}{\sin(1)} $$
+  Ainsi les deux suites $(\cos(n))_{n \in \N}$ et $(\sin(n))_{n \in \N}$ convergeraient simultanément, ce qui est impossible. Donc $(\cos(n))_{n \in \N}$ diverge.
+
+  \item De même, supposons que $(\sin(n))_{n \in \N}$ converge vers un réel $\ell$. Alors $\sin(n+1) \xrightarrow[n \to +\infty]{} \ell$. Or, pour tout $n \in \N$ :
+  $$ \sin(n+1) = \sin(n)\cos(1) + \cos(n)\sin(1) $$
+  Comme $\sin(1) \neq 0$, on en déduit :
+  $$ \cos(n) = \frac{\sin(n+1) - \sin(n)\cos(1)}{\sin(1)} \xrightarrow[n \to +\infty]{} \frac{\ell - \ell \cos(1)}{\sin(1)} $$
+  Contradiction ! Donc $(\sin(n))_{n \in \N}$ diverge également.
+\end{itemize}
 \end{demonstration}
 
 \end{document}
