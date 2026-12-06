@@ -1,0 +1,694 @@
+\documentclass[11pt, a4paper]{article}
+
+% --- Encodage et Langue ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+
+% --- Mise en page et Espacements ---
+\usepackage[margin=2cm]{geometry}
+\usepackage{parskip}
+\setlength{\parskip}{0.75em}
+\renewcommand{\baselinestretch}{1.15}
+
+% --- Mathématiques et Symboles ---
+\usepackage{amsmath, amssymb, amsthm, mathrsfs}
+\usepackage{mathtools}
+\usepackage{esvect}
+
+% --- Couleurs et Boîtes ---
+\usepackage[dvipsnames, svgnames]{xcolor}
+\usepackage[most]{tcolorbox}
+
+% --- Graphiques et Tableaux ---
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{tkz-tab}
+\usepackage{enumitem}
+
+% --- Liens et En-têtes ---
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=MidnightBlue,
+    urlcolor=MidnightBlue,
+    pdftitle={Chapitre 15 : Suites u\_\{n+1\} = f(u\_n) - MPSI HX4},
+}
+
+% --- Définition de la Palette de Couleurs ---
+\definecolor{colTitre}{HTML}{1B365D}
+\definecolor{colDef}{HTML}{006666}
+\definecolor{colDefBg}{HTML}{F0F8F8}
+\definecolor{colThm}{HTML}{8B0000}
+\definecolor{colThmBg}{HTML}{FDF2F2}
+\definecolor{colProp}{HTML}{1E4D8C}
+\definecolor{colPropBg}{HTML}{F2F6FC}
+\definecolor{colMeth}{HTML}{5B2C6F}
+\definecolor{colMethBg}{HTML}{F8F4FA}
+\definecolor{colEx}{HTML}{2E6B3E}
+\definecolor{colExBg}{HTML}{F3F9F5}
+\definecolor{colRem}{HTML}{B35900}
+\definecolor{colRemBg}{HTML}{FFF8F0}
+
+% --- Définition des Environnements tcolorbox ---
+\tcbset{
+    commonstyle/.style={
+        enhanced,
+        breakable,
+        boxrule=0.8pt,
+        leftrule=3.5pt,
+        arc=2pt,
+        top=6pt, bottom=6pt, left=10pt, right=10pt,
+        before skip=12pt,
+        after skip=12pt,
+        fonttitle=\bfseries\sffamily
+    }
+}
+
+\newtcolorbox{definition}[1][]{
+    commonstyle,
+    colframe=colDef,
+    colback=colDefBg,
+    title={Définition \ifstrempty{#1}{}{--- #1}}
+}
+
+\newtcolorbox{theoreme}[1][]{
+    commonstyle,
+    colframe=colThm,
+    colback=colThmBg,
+    title={Théorème \ifstrempty{#1}{}{--- #1}}
+}
+
+\newtcolorbox{proposition}[1][]{
+    commonstyle,
+    colframe=colProp,
+    colback=colPropBg,
+    title={Proposition \ifstrempty{#1}{}{--- #1}}
+}
+
+\newtcolorbox{methode}[1][]{
+    commonstyle,
+    colframe=colMeth,
+    colback=colMethBg,
+    title={Méthode \ifstrempty{#1}{}{--- #1}}
+}
+
+\newtcolorbox{exemple}[1][]{
+    commonstyle,
+    colframe=colEx,
+    colback=colExBg,
+    title={Exemple \ifstrempty{#1}{}{--- #1}}
+}
+
+\newtcolorbox{remarque}[1][]{
+    commonstyle,
+    colframe=colRem,
+    colback=colRemBg,
+    title={Remarque / Attention \ifstrempty{#1}{}{--- #1}}
+}
+
+\newenvironment{preuve}{
+    \par\vspace{4pt}\noindent\textbf{\textit{Preuve.}}\;
+}{
+    \hfill$\square$\par\vspace{8pt}
+}
+
+% --- Commandes Raccourcis ---
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\cad}{\text{c'est-à-dire }}
+\newcommand{\tq}{\text{ tel que }}
+\newcommand{\Fix}{\operatorname{Fix}}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\arabic{subsection}}
+
+% --- En-têtes et Pieds de page ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{MPSI — HX4}}
+\fancyhead[R]{\small\textsc{Chapitre 15 : Suites $u_{n+1} = f(u_n)$}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- Titre du Chapitre ---
+\title{
+    \vspace{-1cm}
+    \rule{\linewidth}{1.5pt}\\[0.4cm]
+    {\Huge\bfseries\color{colTitre} Chapitre 15 : Suites $u_{n+1} = f(u_n)$}\\[0.2cm]
+    \rule{\linewidth}{1.5pt}
+}
+\author{\textsc{Cours de Mathématiques — HX4}}
+\date{}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{fancy}
+
+% ==============================================================================
+\section{Problème}
+% ==============================================================================
+
+\subsection{Définition et domaine de stabilité}
+
+\begin{definition}[Suite récurrente]
+Soit $f : D \to D$ une application où $D \subset \R$ et $D \neq \emptyset$.\\
+Si $a \in D$, la suite $(u_n)_{n \in \N}$ définie par :
+\[
+\begin{cases}
+u_0 = a \\
+\forall n \in \N, \quad u_{n+1} = f(u_n)
+\end{cases}
+\]
+est bien définie et ses termes appartiennent à $D$.\\
+On dit que $(u_n)_{n \in \N}$ est une \textbf{suite récurrente d'itératrice $f$}.
+\end{definition}
+
+Dans la plupart des cas, on donne une fonction $f : D \to \R$ sans assurer que $D$ est stable par $f$ (c'est-à-dire $f(D) \subset D$). Il faut alors s'assurer au préalable que $u_n$ est bien défini pour tout $n \in \N$.
+
+\begin{exemple}[Domaine de définition d'une suite récurrente]
+On considère la suite définie par :
+\[
+\begin{cases}
+u_0 = 3 \\
+\forall n \geq 0, \quad u_{n+1} = \ln(u_n)
+\end{cases}
+\]
+On calcule les premiers termes :
+\begin{itemize}
+    \item $u_1 = \ln(u_0) = \ln(3) > 0$
+    \item $u_2 = \ln(u_1) = \ln(\ln(3)) > 0$ \quad car $\ln(3) > 1$ (puisque $3 > e$)
+    \item $u_3 = \ln(u_2) = \ln(\ln(\ln(3))) \approx -2{,}36 < 0$
+\end{itemize}
+Comme $u_3 < 0$, $\ln(u_3)$ n'existe pas : \textbf{la suite n'est pas définie à partir du rang $4$}.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.35]
+    % Grille légère
+    \draw[very thin, color=gray!25] (-2.8,-2.2) grid (3.6,2.4);
+    
+    % Axes
+    \draw[->, thick] (-2.8,0) -- (3.7,0) node[right] {$x$};
+    \draw[->, thick] (0,-2.2) -- (0,2.5) node[above] {$y$};
+    
+    % Première bissectrice y = x
+    \draw[domain=-2.1:2.3, smooth, variable=\x, colProp, thick] plot ({\x}, {\x}) node[above left] {$y = x$};
+    
+    % Courbe y = ln(x)
+    \draw[domain=0.11:3.5, smooth, variable=\x, colThm, very thick] plot ({\x}, {ln(\x)}) node[right] {$y = \ln(x)$};
+    
+    % Construction en escalier
+    % u0 = 3
+    \filldraw[black] (3,0) circle (1.5pt) node[below] {$u_0 = 3$};
+    \draw[dashed, colEx, thick] (3,0) -- (3,1.0986);
+    \filldraw[colEx] (3,1.0986) circle (1.5pt) node[right] {$f(u_0) = u_1$};
+    
+    % Rabattement sur y = x -> u1 = ln(3) ~ 1.0986
+    \draw[dashed, colEx, thick] (3,1.0986) -- (1.0986,1.0986);
+    \draw[dotted, gray] (1.0986,1.0986) -- (1.0986,0);
+    \filldraw[black] (1.0986,0) circle (1.5pt) node[below] {$u_1$};
+    
+    % Montée vers y = ln(x) -> u2 = ln(ln(3)) ~ 0.094
+    \draw[dashed, colEx, thick] (1.0986,1.0986) -- (1.0986,0.094);
+    \draw[dashed, colEx, thick] (1.0986,0.094) -- (0.094,0.094);
+    \filldraw[black] (0.094,0) circle (1.3pt) node[below left] {$u_2$};
+    
+    % Descente vers y = ln(x) -> u3 ~ -2.36 (tronqué visuellement pour l'échelle)
+    \draw[dashed, colEx, thick] (0.094,0.094) -- (0.094,-1.8);
+    \draw[dashed, colEx, thick] (0.094,-1.8) -- (-1.8,-1.8);
+    \draw[dotted, gray] (-1.8,-1.8) -- (-1.8,0);
+    \filldraw[colThm] (-1.8,0) circle (1.5pt) node[above] {$u_3 < 0$};
+    
+    % Annotation d'arrêt
+    \node[colThm, font=\footnotesize, align=center, fill=white, inner sep=2pt] at (-1.5, 0.85) {Pas défini pour $u_4$\\(pas d'intersection avec $\ln$)};
+    \draw[->, colThm] (-1.8, 0.2) -- (-1.8, 0.55);
+    
+    % Repères
+    \node[below] at (2,0) {\footnotesize $2$};
+    \draw (2,-0.05) -- (2,0.05);
+\end{tikzpicture}
+\end{center}
+\end{exemple}
+
+Désormais, on supposera que $f(D) \subset D$ ($D$ est stable par $f$).
+
+\begin{methode}[Choix du domaine de stabilité $D$]
+En pratique, le but est de trouver un intervalle $D$ vérifiant $\forall x \in D,\; f(x) \in D$ (c'est-à-dire $f(D) \subset D$) pour garantir que la suite est bien définie :
+\begin{itemize}
+    \item \textbf{Si la condition initiale $u_0 = a$ est imposée :} on a intérêt à trouver un domaine de stabilité $D$ (tel que $f(D) \subset D$) contenant $a$ et \textbf{aussi petit que possible} (pour faciliter l'étude).
+    \item \textbf{Si la condition initiale $a$ n'est pas imposée :} on cherche un domaine de stabilité $D$ \textbf{aussi grand que possible} qui assure l'existence de $(u_n)_{n \in \N}$ quel que soit $a \in D$ (quitte à le restreindre ensuite pour étudier la suite selon la condition initiale).
+\end{itemize}
+\end{methode}
+
+\subsection{Expression explicite en fonction de $n$ (cas particuliers)}
+
+Parfois, on peut calculer directement $u_n$ en fonction de $n$.
+
+\begin{exemple}[Suites arithmético-géométriques]
+Une suite $(u_n)_{n \in \N}$ est dite \textbf{arithmético-géométrique} lorsqu'elle vérifie une relation de récurrence de la forme :
+\[
+\forall n \geq 0, \quad u_{n+1} = a u_n + b \quad \text{où } (a,b) \in \C^2.
+\]
+\textbf{Méthode :} Déterminer le point fixe.
+\begin{itemize}
+    \item \textbf{Si $a \neq 1$ :} on détermine $\ell \in \C$ tel que $\ell = a\ell + b$, ce qui définit $\ell = \dfrac{b}{1-a}$.\\
+    Alors, pour tout $n \in \N$ :
+    \[
+    u_{n+1} - \ell = a u_n + b - (a\ell + b) = a u_n - a\ell = a(u_n - \ell).
+    \]
+    Donc la suite $(u_n - \ell)_{n \in \N}$ est géométrique de raison $a$. D'où :
+    \[
+    \forall n \in \N, \quad u_n - \ell = a^n (u_0 - \ell) \iff u_n = \ell + a^n (u_0 - \ell).
+    \]
+    \begin{itemize}
+        \item Si $|a| < 1$, alors $a^n \xrightarrow[n \to +\infty]{} 0$, donc $u_n \xrightarrow[n \to +\infty]{} \ell$ (indépendamment de $u_0$).
+        \item Si $|a| > 1$, alors $|a^n| \xrightarrow[n \to +\infty]{} +\infty$. Sauf dans le cas où $u_0 = \ell$ (suite constante), on a $|u_n| \xrightarrow[n \to +\infty]{} +\infty$ (et ici $u_n \not\to \ell$). En effet, par la seconde forme de l'inégalité triangulaire :
+        \[
+        \bigl| |\ell| - |a^n (u_0 - \ell)| \bigr| \leq |\ell + a^n(u_0 - \ell)| = |u_n|.
+        \]
+    \end{itemize}
+    \item \textbf{Si $a = 1$ :} la suite est arithmétique ($u_{n+1} = u_n + b$), d'où $u_n = u_0 + nb$.
+\end{itemize}
+\end{exemple}
+
+Cependant, dans le cas général, on n'a pas de formule simple pour $u_n$.
+
+% ==============================================================================
+\newpage
+\section{Cas où $f$ est continue}
+% ==============================================================================
+
+\subsection{Rappels sur la limite et la continuité d'une fonction}
+
+\begin{definition}[Limite et continuité en un point]
+On dit qu'une fonction $f : \mathcal{D}_f \subset \R \to \R$ admet une limite $\ell \in \R$ en $a \in \R$ si :
+\begin{enumerate}
+    \item $a$ est adhérent à $\mathcal{D}_f$, \cad $\forall \varepsilon > 0, \; [a-\varepsilon, a+\varepsilon] \cap \mathcal{D}_f \neq \emptyset$ (par exemple, $1$ est adhérent à $]1, +\infty[$).
+    \item $\forall \varepsilon > 0, \; \exists \alpha > 0, \; \forall x \in \mathcal{D}_f, \quad |x - a| \leq \alpha \implies |f(x) - \ell| \leq \varepsilon$.
+\end{enumerate}
+La limite $\ell$ est alors unique et on note $\ell = \lim_{x \to a} f(x)$.
+
+On dit que $f$ est \textbf{continue en $a$} si $a \in \mathcal{D}_f$ et $\lim_{x \to a} f(x) = f(a)$, \cad :
+\[
+\forall \varepsilon > 0, \; \exists \alpha > 0, \; \forall x \in \mathcal{D}_f, \quad |x - a| \leq \alpha \implies |f(x) - f(a)| \leq \varepsilon.
+\]
+Si $I$ est un intervalle de $\R$ et $f : I \to \R$ est continue en tout point de $I$, on dit que $f$ est \textbf{continue sur $I$}.
+\end{definition}
+
+\begin{exemple}[Fonctions continues usuelles]
+Les fonctions polynomiales, rationnelles (sur leur ensemble de définition) et les fonctions usuelles sont continues sur chaque intervalle de leur domaine de définition.
+\end{exemple}
+
+\begin{theoreme}[Caractérisation séquentielle de la limite]
+Soit $f : I \to \R$ une fonction qui admet une limite $\ell$ en $a$ (où $a$ est adhérent à $I$), et $(u_n)_{n \in \N}$ une suite d'éléments de $I$ qui converge vers $a$.\\
+Alors la suite $(f(u_n))_{n \in \N}$ converge vers $\ell$, \cad :
+\[
+\lim_{n \to +\infty} f(u_n) = \lim_{x \to a} f(x) = \ell.
+\]
+\end{theoreme}
+
+\subsection{Application aux suites $u_{n+1} = f(u_n)$}
+
+\begin{theoreme}[Théorème du point fixe]
+Soit $I$ un intervalle \textbf{fermé} non vide et $f : I \to \R$ une fonction \textbf{continue} sur $I$.\\
+Soit $(u_n)_{n \in \N}$ une suite d'éléments de $I$ telle que $\forall n \in \N, \; u_{n+1} = f(u_n)$.\\
+Si la suite $(u_n)_{n \in \N}$ converge, alors sa limite $\ell$ appartient à $I$ et c'est un \textbf{point fixe} de $f$ :
+\[
+\ell \in I \quad \text{et} \quad f(\ell) = \ell.
+\]
+\end{theoreme}
+
+\begin{preuve}
+Les intervalles fermés non vides de $\R$ sont de la forme $I = [a,b]$ (avec $a \leq b$), $I = [a, +\infty[$, $I = ]-\infty, b]$ ou $I = \R$.\\
+Pour simplifier, traitons le cas où $I = [a,b]$ avec $a \leq b$ (les autres cas sont analogues).\\
+Supposons que $u_n \xrightarrow[n \to +\infty]{} \ell$.\\
+Or, pour tout $n \in \N$, $u_n \in I$, donc $a \leq u_n \leq b$. Par passage à la limite dans les inégalités larges, on obtient $a \leq \ell \leq b$, donc $\ell \in I$.\\
+Ainsi, $u_n \xrightarrow[n \to +\infty]{} \ell$, $\ell \in I$ et $f$ est continue en $\ell$ (car $f$ est continue sur $I$).\\
+Par le théorème de caractérisation séquentielle précédent, on a donc :
+\[
+f(u_n) \xrightarrow[n \to +\infty]{} f(\ell).
+\]
+Mais par définition de la suite, $f(u_n) = u_{n+1} \xrightarrow[n \to +\infty]{} \ell$.\\
+Par unicité de la limite, on conclut que $f(\ell) = \ell$ ($\ell$ est un point fixe de $f$).
+\end{preuve}
+
+\begin{remarque}[Importance des hypothèses : fermeture de $I$ et continuité de $f$]
+La conclusion est \textbf{fausse} si $f$ n'est pas continue en $\ell$ (ou si $I$ n'est pas fermé).
+
+\textbf{Contre-exemple :} On considère $f : [0,1] \to [0,1]$ définie par :
+\[
+f(x) = \begin{cases}
+\dfrac{x}{2} & \text{si } 0 \leq x \leq \dfrac{1}{2} \\[8pt]
+\dfrac{x}{2} + \dfrac{1}{4} & \text{si } \dfrac{1}{2} < x \leq 1
+\end{cases}
+\qquad \text{et} \qquad
+\begin{cases}
+u_0 = 1 \\
+\forall n \in \N, \quad u_{n+1} = f(u_n)
+\end{cases}
+\]
+On voit que pour tout $n \in \N$, $u_n \in \left]\frac{1}{2}, 1\right]$ et donc $u_{n+1} = \frac{1}{2} u_n + \frac{1}{4}$.\\
+$(u_n)_{n \in \N}$ est une suite arithmético-géométrique de raison $\frac{1}{2}$ qui converge vers $\ell = \frac{1}{2}$ (en effet, $\frac{1}{2}$ vérifie $\ell = \frac{1}{2}\ell + \frac{1}{4}$).\\
+Pourtant, $\ell = \frac{1}{2}$ \textbf{n'est pas un point fixe de $f$}, puisque $f\left(\frac{1}{2}\right) = \frac{1}{4} \neq \frac{1}{2}$. Cela s'explique par le fait que $f$ n'est pas continue en $\frac{1}{2}$.
+
+\begin{center}
+\begin{tikzpicture}[scale=5]
+    % Axes
+    \draw[->, thick] (-0.08,0) -- (1.12,0) node[right] {$x$};
+    \draw[->, thick] (0,-0.08) -- (0,1.12) node[above] {$y$};
+    
+    % Cadre [0,1]x[0,1]
+    \draw[very thin, gray!40] (0,0) grid[step=0.25] (1,1);
+    
+    % Première bissectrice y = x
+    \draw[colProp, thick] (0,0) -- (1,1) node[above right] {$y = x$};
+    
+    % Graphe de f :
+    % Morceau 1 : [0, 1/2] -> y = x/2
+    \draw[colThm, very thick] (0,0) -- (0.5,0.25);
+    \filldraw[colThm] (0.5,0.25) circle (0.35pt); % point plein en (1/2, 1/4)
+    
+    % Morceau 2 : ]1/2, 1] -> y = x/2 + 1/4
+    \draw[colThm, very thick] (0.5,0.5) -- (1,0.75) node[right] {$y = f(x)$};
+    \filldraw[fill=white, draw=colThm, thick] (0.5,0.5) circle (0.35pt); % point ouvert en (1/2, 1/2)
+    
+    % Escalier depuis u0 = 1
+    % u0 = 1 -> u1 = 0.75 -> u2 = 0.625 -> u3 = 0.5625
+    \draw[dashed, colEx, thick] (1,0) -- (1,0.75) -- (0.75,0.75) -- (0.75,0.625) -- (0.625,0.625) -- (0.625,0.5625) -- (0.5625,0.5625);
+    \draw[dotted, gray] (0.75,0.75) -- (0.75,0);
+    \draw[dotted, gray] (0.625,0.625) -- (0.625,0);
+    
+    % Points sur l'axe des abscisses
+    \filldraw[black] (1,0) circle (0.3pt) node[below] {\footnotesize $1 = u_0$};
+    \filldraw[black] (0.75,0) circle (0.3pt) node[below] {\footnotesize $u_1$};
+    \filldraw[black] (0.625,0) circle (0.3pt) node[below] {\footnotesize $u_2$};
+    \filldraw[colThm] (0.5,0) circle (0.35pt) node[below] {\footnotesize $\frac{1}{2} = \ell$};
+    
+    % Graduations
+    \node[below left] at (0,0) {\footnotesize $0$};
+    \node[left] at (0,0.25) {\footnotesize $\frac{1}{4}$};
+    \node[left] at (0,0.5) {\footnotesize $\frac{1}{2}$};
+    \node[left] at (0,0.75) {\footnotesize $\frac{3}{4}$};
+    \node[left] at (0,1) {\footnotesize $1$};
+\end{tikzpicture}
+\end{center}
+\end{remarque}
+
+% ==============================================================================
+\newpage
+\section{Cas où $f$ est croissante}
+% ==============================================================================
+
+C'est le cas le plus simple à étudier.
+
+\begin{proposition}[Monotonie de $(u_n)$ lorsque $f$ est croissante]
+Soit $I$ un intervalle de $\R$, et $f : I \to I$ une application \textbf{croissante} de $I$ dans lui-même.\\
+Pour tout $a \in I$, la suite $(u_n)_{n \in \N}$ définie par $\begin{cases} u_0 = a \\ \forall n \in \N, \; u_{n+1} = f(u_n) \end{cases}$ est \textbf{monotone}. Plus précisément :
+\begin{itemize}
+    \item Elle est \textbf{croissante} si $u_0 \leq f(u_0)$ (c'est-à-dire $u_0 \leq u_1$).
+    \item Elle est \textbf{décroissante} si $f(u_0) \leq u_0$ (c'est-à-dire $u_1 \leq u_0$).
+\end{itemize}
+\end{proposition}
+
+\begin{preuve}
+\textbf{1\textsuperscript{er} cas :} Supposons $u_0 \leq u_1 = f(u_0)$.\\
+Alors, par croissance de $f$, on a $f(u_0) \leq f(u_1)$, c'est-à-dire $u_1 \leq u_2$.\\
+Par une récurrence immédiate sur $n$ (en appliquant $f$ croissante à $u_n \leq u_{n+1}$), il vient :
+\[
+\forall n \in \N, \quad u_n \leq u_{n+1}.
+\]
+Donc $(u_n)_{n \in \N}$ est croissante.
+
+\textbf{2\textsuperscript{e} cas :} Supposons $u_0 \geq u_1$.\\
+On montre de même par récurrence que $\forall n \in \N, \; u_n \geq u_{n+1}$, donc $(u_n)_{n \in \N}$ est décroissante.
+\end{preuve}
+
+\begin{center}
+\begin{tikzpicture}[scale=4.5]
+    % Cadre et axes
+    \draw[->, thick] (-0.05,0) -- (1.08,0) node[right] {$x$};
+    \draw[->, thick] (0,-0.05) -- (0,1.08) node[above] {$y$};
+    \draw[very thin, gray!30] (0,0) rectangle (1,1);
+    
+    % Première bissectrice y = x
+    \draw[colProp, thick] (0,0) -- (1,1) node[above right] {$y = x$};
+    
+    % Fonction croissante concave y = sqrt(x) (ou similaire)
+    \draw[domain=0:1, smooth, variable=\x, colThm, very thick] plot ({\x}, {0.25 + 0.65*\x^(0.55)}) node[right] {$y = f(x)$};
+    
+    % Escalier croissant depuis u0 = 0.08
+    % f(x) = 0.25 + 0.65 * x^0.55
+    % u0 = 0.08 -> u1 = 0.412 -> u2 = 0.649 -> u3 = 0.763 -> u4 = 0.809
+    \draw[dashed, colEx, thick] (0.08,0) -- (0.08,0.412) -- (0.412,0.412) -- (0.412,0.649) -- (0.649,0.649) -- (0.649,0.763) -- (0.763,0.763);
+    \draw[dotted, gray] (0.412,0.412) -- (0.412,0);
+    \draw[dotted, gray] (0.649,0.649) -- (0.649,0);
+    \draw[dotted, gray] (0.763,0.763) -- (0.763,0);
+    
+    \filldraw[black] (0.08,0) circle (0.35pt) node[below] {\footnotesize $u_0$};
+    \filldraw[black] (0.412,0) circle (0.35pt) node[below] {\footnotesize $u_1$};
+    \filldraw[black] (0.649,0) circle (0.35pt) node[below] {\footnotesize $u_2$};
+    \filldraw[black] (0.763,0) circle (0.35pt) node[below] {\footnotesize $u_3$};
+\end{tikzpicture}
+\end{center}
+
+\begin{remarque}[Étude via le signe de $g(x) = f(x) - x$]
+En pratique, il faut étudier le signe de $g(x) = f(x) - x$ pour $x \in I$ (en posant $g : I \to \R, \; x \mapsto f(x) - x$) :
+\begin{itemize}
+    \item Si $g \geq 0$ sur $I$, \cad $\forall x \in I, \; f(x) \geq x$, alors en particulier pour $x = u_n$, on a $f(u_n) \geq u_n$, \cad $u_{n+1} \geq u_n$ pour tout $n \in \N$. Donc $(u_n)_{n \in \N}$ est \textbf{croissante}.
+    \item Si $g \leq 0$ sur $I$, \cad $\forall x \in I, \; f(x) \leq x$, alors par un argument similaire, $(u_n)_{n \in \N}$ est \textbf{décroissante}.
+\end{itemize}
+\textbf{Attention :} Dans ces deux cas où $g$ garde un signe constant sur tout $I$, \textbf{il n'est nullement supposé que $f$ soit croissante} pour justifier la monotonie de $(u_n)_{n \in \N}$ !
+\end{remarque}
+
+\begin{methode}[Étude pratique d'une suite récurrente $u_{n+1} = f(u_n)$]
+\begin{enumerate}
+    \item Tracer soigneusement le graphe de $f$, après l'étude de ses variations.
+    \item Tracer la première bissectrice ($y = x$).
+    \item Étudier le signe de $g(x) = f(x) - x$ ($g : I \to \R$).
+\end{enumerate}
+\textbf{Remarque :} L'étude de $g$, lorsque $f$ est continue, permet de déterminer les \textbf{points fixes} de $f$ :
+\[
+\Fix(f) = \{x \in I \mid f(x) = x\} = \mathcal{Z}(g) \quad \text{où } \mathcal{Z}(g) = \{x \in I \mid g(x) = 0\}.
+\]
+En effet, si $g$ change de signe sur l'intervalle $I$, alors par le Théorème des Valeurs Intermédiaires (TVI), $g$ s'annule sur $I$, donc $f$ possède au moins un point fixe.
+\end{methode}
+
+\begin{exemple}[Étude complète : $u_{n+1} = \frac{1}{2}(1 + u_n^2)$]
+On étudie la suite définie par :
+\[
+\begin{cases}
+u_0 = a \in \R \\
+\forall n \in \N, \quad u_{n+1} = \dfrac{1}{2}(1 + u_n^2)
+\end{cases}
+\]
+Changer $a$ en $-a$ modifie $u_0$, mais ne change pas $u_n$ pour $n \geq 1$ (puisque $u_1 = \frac{1}{2}(1 + a^2)$). On peut donc supposer $a \in \R^+$ et poser :
+\[
+f : \R^+ \to \R^+, \quad x \mapsto \frac{1}{2}(1 + x^2).
+\]
+Alors $\forall n \in \N, \; u_{n+1} = f(u_n)$. Ici, $f$ est \textbf{croissante et continue} sur l'intervalle $\R^+ = [0, +\infty[$.
+
+Posons $g : \R^+ \to \R, \; x \mapsto f(x) - x = \frac{1}{2}(1 + x^2) - x$.
+
+\begin{minipage}{0.52\textwidth}
+\begin{center}
+\begin{tikzpicture}
+   \tkzTabInit[lgt=1.8, espcl=2.5]{$x$/0.7, $f'(x)=x$/0.7, $f$/1.5}{$0$, $+\infty$}
+   \tkzTabLine{z, +, }
+   \tkzTabVar{-/$\frac{1}{2}$, +/$+\infty$}
+\end{tikzpicture}
+\end{center}
+\end{minipage}
+\hfill
+\begin{minipage}{0.44\textwidth}
+\begin{center}
+\begin{tikzpicture}[scale=1.15]
+    \draw[->, thick] (-0.3,0) -- (2.5,0) node[right] {$x$};
+    \draw[->, thick] (0,-0.3) -- (0,2.5) node[above] {$y$};
+    \draw[colProp, thick] (-0.2,-0.2) -- (2.3,2.3) node[right] {$y=x$};
+    \draw[domain=0:2.1, smooth, variable=\x, colThm, very thick] plot ({\x}, {0.5*(1+\x*\x)}) node[above] {$y=f(x)$};
+    \filldraw[black] (1,1) circle (1.5pt);
+    \draw[dotted, gray] (1,0) -- (1,1) -- (0,1);
+    \node[below] at (1,0) {\footnotesize $1$};
+    \node[left] at (0,0.5) {\footnotesize $\frac{1}{2}$};
+\end{tikzpicture}
+\end{center}
+\end{minipage}
+
+Calculons $g(x)$ :
+\[
+\forall x \in \R^+, \quad g(x) = f(x) - x = \frac{1}{2}(1 + x^2 - 2x) = \frac{(x-1)^2}{2} \geq 0.
+\]
+\begin{center}
+\begin{tikzpicture}
+   \tkzTabInit[lgt=1.5, espcl=2]{$x$/0.7, $g(x)$/0.8}{$0$, $1$, $+\infty$}
+   \tkzTabLine{, +, z, +, }
+\end{tikzpicture}
+\end{center}
+
+On en déduit deux résultats fondamentaux :
+\begin{enumerate}
+    \item $\forall x \in \R^+, \; f(x) \geq x$. Il en résulte que $\forall n \in \N, \; f(u_n) \geq u_n$, \cad $u_{n+1} \geq u_n$.\\
+    Donc \textbf{$(u_n)_{n \in \N}$ est croissante} (quel que soit $a \in \R^+$).
+    \item $f$ possède un unique point fixe sur $\R^+$, qui est $1$. Il en résulte (d'après le théorème du point fixe, car $\R^+$ est fermé et $f$ est continue) que \textbf{si $(u_n)_{n \in \N}$ converge, alors elle converge vers $1$}.
+\end{enumerate}
+
+Disjonction de cas selon la valeur de $a \in \R^+$ :
+\begin{itemize}
+    \item \textbf{1\textsuperscript{er} cas : $0 \leq a \leq 1$.}\\
+    On voit que $f([0,1]) = \left[\frac{1}{2}, 1\right] \subset [0,1]$. Donc $[0,1]$ est stable par $f$.\\
+    Comme $u_0 = a \in [0,1]$, par une récurrence immédiate, $\forall n \in \N, \; u_n \in [0,1]$.\\
+    Ainsi, $(u_n)_{n \in \N}$ est croissante et majorée par $1$, donc elle converge. Sa limite $\ell$ étant un point fixe de $f$, on a $\ell = 1$.\\
+    \textbf{Conclusion :} $\lim_{n \to +\infty} u_n = 1$.
+    
+    \item \textbf{2\textsuperscript{e} cas : $a > 1$.}\\
+    On voit que $f([1, +\infty[) = [1, +\infty[$. Donc par récurrence immédiate, $\forall n \in \N, \; u_n \geq 1$.\\
+    De plus, comme $(u_n)$ est croissante, on a $\forall n \in \N, \; u_n \geq u_0 = a > 1$.\\
+    Si $(u_n)_{n \in \N}$ convergeait, sa limite $\ell$ vérifierait $\ell \geq a > 1$. Or si elle convergeait, ce serait vers un point fixe de $f$, donc $\ell = 1$ : contradiction !\\
+    Donc $(u_n)_{n \in \N}$ est divergente. Comme elle est croissante, elle diverge vers $+\infty$ :
+    \[
+    \lim_{n \to +\infty} u_n = +\infty.
+    \]
+\end{itemize}
+\end{exemple}
+
+\begin{remarque}[Découpage en sous-intervalles stables]
+Les points fixes de $f$ permettent de délimiter des sous-intervalles de $I$ stables par $f$.\\
+\textbf{Exemple :} Supposons que $\ell_1$ et $\ell_2$ soient deux points fixes de $f$ tels que $\ell_1 < \ell_2$ et que $f$ soit \textbf{croissante} (et continue) sur $[\ell_1, \ell_2]$. Alors :
+\[
+f([\ell_1, \ell_2]) = [f(\ell_1), f(\ell_2)] = [\ell_1, \ell_2].
+\]
+\end{remarque}
+
+% ==============================================================================
+\newpage
+\section{Cas où $f$ est décroissante}
+% ==============================================================================
+
+Ce cas est plus délicat car la suite $(u_n)_{n \in \N}$ n'est plus monotone (elle oscille autour du point fixe).
+
+\begin{proposition}[Monotonie des suites extraites $(u_{2n})$ et $(u_{2n+1})$]
+Soit $I$ un intervalle de $\R$, $a \in I$ et $f : I \to I$ une application \textbf{décroissante}.\\
+Soit $(u_n)_{n \in \N}$ la suite telle que $\begin{cases} u_0 = a \\ \forall n \in \N, \; u_{n+1} = f(u_n) \end{cases}$.
+\begin{itemize}
+    \item Si $u_0 \leq u_2$, alors $(u_{2n})_{n \in \N}$ est \textbf{croissante} et $(u_{2n+1})_{n \in \N}$ est \textbf{décroissante}.
+    \item Si $u_2 \leq u_0$, alors $(u_{2n})_{n \in \N}$ est \textbf{décroissante} et $(u_{2n+1})_{n \in \N}$ est \textbf{croissante}.
+\end{itemize}
+\end{proposition}
+
+\begin{preuve}
+La fonction composée $f \circ f : I \to I$ est \textbf{croissante} (comme composée de deux fonctions décroissantes).\\
+Supposons que $u_0 \leq u_2$. On a $u_0 \leq u_2 \implies (f \circ f)(u_0) \leq (f \circ f)(u_2)$, \cad $u_2 \leq u_4$.\\
+Par une récurrence immédiate sur $n$, on obtient :
+\[
+\forall n \in \N, \quad u_{2n} \leq u_{2n+2},
+\]
+donc la suite extraite $(u_{2n})_{n \in \N}$ est croissante.\\
+De plus, par décroissance de $f$, $u_0 \leq u_2 \implies f(u_0) \geq f(u_2)$, \cad $u_1 \geq u_3$.\\
+Comme $f \circ f$ est croissante, par récurrence immédiate :
+\[
+\forall n \in \N, \quad u_{2n+1} \geq u_{2n+3},
+\]
+donc la suite extraite $(u_{2n+1})_{n \in \N}$ est décroissante.\\
+Le second cas ($u_2 \leq u_0$) se traite de manière symétrique.
+\end{preuve}
+
+\begin{remarque}[Convergence des suites extraites et points fixes de $f \circ f$]
+Lorsque $f$ est \textbf{continue} sur un intervalle $I$ \textbf{fermé} et que $(u_{2n})_{n \in \N}$ et $(u_{2n+1})_{n \in \N}$ sont convergentes (c'est automatiquement le cas si $I$ est fermé borné, car les deux suites extraites sont monotones et bornées), alors elles convergent vers des \textbf{points fixes de $f \circ f$} (puisque $u_{2(n+1)} = (f \circ f)(u_{2n})$ et $u_{2(n+1)+1} = (f \circ f)(u_{2n+1})$).
+
+Dans ce cas, notons $\alpha = \lim_{n \to +\infty} u_{2n}$ et $\beta = \lim_{n \to +\infty} u_{2n+1}$.\\
+On a donc $\alpha, \beta \in \Fix(f \circ f)$.\\
+On a alors l'équivalence fondamentale :
+\[
+\alpha = \beta \iff \alpha, \beta \in \Fix(f).
+\]
+(En particulier, si $f \circ f$ n'a qu'un seul point fixe, alors $\alpha = \beta$ et $(u_n)_{n \in \N}$ converge.)
+\end{remarque}
+
+\begin{preuve}[de l'équivalence $\alpha = \beta \iff \alpha, \beta \in \Fix(f)$]
+\begin{itemize}
+    \item[$(\Leftarrow)$] Supposons $\alpha, \beta \in \Fix(f)$. On a $\forall n \in \N, \; u_{2n+1} = f(u_{2n})$.\\
+    Or $u_{2n+1} \xrightarrow[n \to +\infty]{} \beta$ et, par continuité de $f$, $f(u_{2n}) \xrightarrow[n \to +\infty]{} f(\alpha)$.\\
+    Donc par unicité de la limite, $\beta = f(\alpha) = \alpha$ (car $\alpha \in \Fix(f)$).
+    \item[$(\Rightarrow)$] Réciproquement, le raisonnement ci-dessus montre qu'on a toujours $\beta = f(\alpha)$.\\
+    Donc si $\alpha = \beta$, alors $f(\alpha) = \alpha$, d'où $\alpha \in \Fix(f)$ (et $\beta = \alpha \in \Fix(f)$).
+\end{itemize}
+On note qu'on a toujours $\Fix(f) \subset \Fix(f \circ f)$, l'inclusion pouvant être stricte.
+\end{preuve}
+
+\textbf{Les deux cas possibles lorsque $I$ est fermé borné et $f : I \to I$ continue décroissante :}
+
+\begin{center}
+\begin{minipage}{0.48\textwidth}
+\centering
+\textbf{Colimaçon convergent} ($\alpha = \beta \in \Fix(f)$)\\[6pt]
+\begin{tikzpicture}[scale=3.8]
+    \draw[->, thick] (-0.05,0) -- (1.08,0) node[right] {\footnotesize $x$};
+    \draw[->, thick] (0,-0.05) -- (0,1.08) node[above] {\footnotesize $y$};
+    \draw[very thin, gray!30] (0,0) rectangle (1,1);
+    \draw[colProp, thick] (0,0) -- (1,1);
+    
+    % Fonction décroissante de pente faible en valeur absolue : f(x) = 0.7 - 0.5*x
+    \draw[domain=0:1, smooth, variable=\x, colThm, very thick] plot ({\x}, {0.7 - 0.5*\x});
+    
+    % Colimaçon depuis u0 = 0.12
+    % u0=0.12 -> u1=0.64 -> u2=0.38 -> u3=0.51 -> u4=0.445 -> u5=0.4775
+    \draw[dashed, colEx, thick] (0.12,0) -- (0.12,0.64) -- (0.64,0.64) -- (0.64,0.38) -- (0.38,0.38) -- (0.38,0.51) -- (0.51,0.51) -- (0.51,0.445) -- (0.445,0.445);
+    \draw[dotted, gray] (0.64,0.64) -- (0.64,0);
+    \draw[dotted, gray] (0.38,0.38) -- (0.38,0);
+    
+    \filldraw[black] (0.12,0) circle (0.35pt) node[below] {\footnotesize $u_0$};
+    \filldraw[black] (0.38,0) circle (0.35pt) node[below] {\footnotesize $u_2$};
+    \filldraw[black] (0.64,0) circle (0.35pt) node[below] {\footnotesize $u_1$};
+    \filldraw[colThm] (0.4667,0.4667) circle (0.4pt);
+\end{tikzpicture}
+\par\footnotesize $(u_{2n}) \nearrow$ et $(u_{2n+1}) \searrow$ vers l'unique point fixe $\ell$.
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+\centering
+\textbf{Colimaçon divergent} ($\alpha \neq \beta$, cycle d'ordre 2)\\[6pt]
+\begin{tikzpicture}[scale=3.8]
+    \draw[->, thick] (-0.05,0) -- (1.08,0) node[right] {\footnotesize $x$};
+    \draw[->, thick] (0,-0.05) -- (0,1.08) node[above] {\footnotesize $y$};
+    \draw[very thin, gray!30] (0,0) rectangle (1,1);
+    \draw[colProp, thick] (0,0) -- (1,1);
+    
+    % Fonction décroissante raide autour du point fixe : f(x) = 0.5 - 0.42*tanh(6*(x-0.5))
+    \draw[domain=0:1, smooth, variable=\x, colThm, very thick] plot ({\x}, {0.5 - 0.42*tanh(6*(\x-0.5))});
+    
+    % Cycle limite autour de alpha ~ 0.082 et beta ~ 0.918, départ u0 = 0.35
+    \draw[dashed, colEx, thick] (0.35,0) -- (0.35,0.803) -- (0.803,0.803) -- (0.803,0.102) -- (0.102,0.102) -- (0.102,0.913) -- (0.913,0.913) -- (0.913,0.086) -- (0.086,0.086) -- (0.086,0.914);
+    
+    \filldraw[black] (0.35,0) circle (0.35pt) node[below] {\footnotesize $u_0$};
+    \filldraw[colThm] (0.086,0) circle (0.35pt) node[below] {\footnotesize $\alpha$};
+    \filldraw[colThm] (0.914,0) circle (0.35pt) node[below] {\footnotesize $\beta$};
+\end{tikzpicture}
+\par\footnotesize $(u_{2n})$ et $(u_{2n+1})$ convergent vers deux limites distinctes $\alpha \neq \beta$.
+\end{minipage}
+\end{center}
+
+\begin{methode}[Étude pratique quand $f : I \to I$ est décroissante]
+\begin{enumerate}
+    \item Étudier le signe de $g(x) = f(x) - x$ (pour trouver $\Fix(f) = \mathcal{Z}(g)$).
+    \item Étudier le signe de $h(x) = f(f(x)) - x$ (pour trouver $\Fix(f \circ f) = \mathcal{Z}(h)$).\\
+    On note que $\mathcal{Z}(g) \subset \mathcal{Z}(h)$.
+    \item En déduire la monotonie des suites $(u_{2n})_{n \in \N}$ et $(u_{2n+1})_{n \in \N}$ en discutant selon le signe de $h(u_0) = u_2 - u_0$.
+\end{enumerate}
+\end{methode}
+
+\begin{exemple}[Application de la méthode]
+Étudier la suite récurrente définie par :
+\[
+\begin{cases}
+u_0 = a \in [0,1] \\
+\forall n \in \N, \quad u_{n+1} = (1 - u_n)^2
+\end{cases}
+\]
+\textit{(À traiter en exercice d'application avec $f : [0,1] \to [0,1], \; x \mapsto (1-x)^2$.)}
+\end{exemple}
+
+\end{document}
