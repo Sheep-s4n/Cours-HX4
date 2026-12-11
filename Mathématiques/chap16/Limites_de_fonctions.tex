@@ -1,0 +1,1298 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[french, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{amsmath, amssymb}
+\usepackage[normalem]{ulem}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{decorations.pathreplacing}
+\tcbuselibrary{skins, breakable}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{mathrsfs}
+\usepackage[
+  colorlinks=true,
+  linkcolor=bleu,
+  urlcolor=bleu,
+  citecolor=vert,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=2
+]{hyperref}
+
+%==================================================================
+% COULEURS
+%==================================================================
+\definecolor{brun}{RGB}{140,90,15}
+\definecolor{bordeaux}{RGB}{150,30,45}
+\definecolor{bleu}{RGB}{40,100,170}
+\definecolor{bleuclair}{RGB}{228,239,250}
+\definecolor{vert}{RGB}{30,120,80}
+\definecolor{orange}{RGB}{205,100,20}
+\definecolor{violet}{RGB}{110,60,150}
+\definecolor{grisbleu}{RGB}{55,85,115}
+
+%==================================================================
+% STYLE DES LIENS INTERNES CLIQUABLES
+%==================================================================
+\let\oldhyperref\hyperref
+\renewcommand{\hyperref}[2][]{%
+  \oldhyperref[#1]{\textcolor{bleu}{\dotuline{#2}}}%
+}
+\newcommand{\lien}[2]{\hyperref[#1]{#2}}
+
+%==================================================================
+% RACCOURCIS MATHÉMATIQUES
+%==================================================================
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\D}{\mathcal{D}}
+\DeclareMathOperator{\sgn}{signe}
+
+% Formule mise en valeur
+\newcommand{\cadre}[1]{%
+  \tcbox[on line,enhanced,colback=white,colframe=brun,arc=3pt,boxrule=0.7pt,
+         boxsep=3pt,left=2pt,right=2pt,top=1pt,bottom=1pt]{$\displaystyle #1$}}
+
+% Mot ou expression mis en valeur dans le texte
+\newcommand{\mot}[1]{\textcolor{bordeaux}{\textbf{#1}}}
+\newcommand{\cas}[1]{\textbf{\textcolor{orange}{#1}}}
+
+%==================================================================
+% PAGE, EN-TÊTE, TITRES
+%==================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{brun}{Mathématiques — MPSI HX4}}
+\fancyhead[R]{\small\textcolor{brun}{Chapitre 16 : Limites de fonctions}}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{15pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{brun}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\renewcommand{\labelitemi}{\textcolor{bleu}{\textbullet}}
+
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\titleformat{\section}{\Large\scshape\color{bordeaux}}{\thesection\ —\ }{0pt}{}[{\color{bordeaux}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\large\scshape\color{brun}}{\thesubsection.\ }{0pt}{}
+\titlespacing*{\section}{0pt}{18pt}{9pt}
+\titlespacing*{\subsection}{0pt}{14pt}{7pt}
+
+%==================================================================
+% BLOCS COLORÉS
+%==================================================================
+\newcommand{\titrebloc}[2]{\textsc{#1}\ifx\relax#2\relax\else\ \textsc{(#2)}\fi}
+\newcommand{\titreblocnum}[2]{\textsc{#1}\ifx\relax#2\relax\else~#2\fi}
+
+\tcbset{
+  bloc/.style={enhanced,breakable,arc=3pt,boxrule=0.8pt,
+    left=8pt,right=8pt,top=7pt,bottom=7pt,
+    fonttitle=\small,attach title to upper={\ \ },
+    before skip=12pt,after skip=12pt},
+  marge/.style={enhanced,breakable,frame hidden,arc=2pt,
+    left=10pt,right=6pt,top=6pt,bottom=6pt,
+    fonttitle=\small,attach title to upper={\ \ },
+    before skip=10pt,after skip=10pt}
+}
+
+\newtcolorbox{definition}[1][]{bloc, colback=brun!7,colframe=brun,coltitle=brun,colbacktitle=brun!7, title={\titrebloc{Définition}{#1}}}
+\newtcolorbox{proposition}[1][]{bloc, colback=bordeaux!5,colframe=bordeaux,coltitle=bordeaux,colbacktitle=bordeaux!5, title={\titrebloc{Proposition}{#1}}}
+\newtcolorbox{theoreme}[1][]{bloc, colback=bordeaux!8,colframe=bordeaux,boxrule=1.4pt, coltitle=bordeaux,colbacktitle=bordeaux!8, title={\titrebloc{Théorème}{#1}}}
+\newtcolorbox{demonstration}{marge, colback=bleuclair,borderline west={2.5pt}{0pt}{bleu}, before upper={\textcolor{bleu}{\small\scshape Démonstration.}\ }, after upper={\par\nopagebreak\hfill\textcolor{bleu}{$\blacksquare$}}}
+\newtcolorbox{remarque}[1][]{marge, colback=vert!6,borderline west={2.5pt}{0pt}{vert}, coltitle=vert!70!black,colbacktitle=vert!6, title={\titreblocnum{Remarque}{#1}}}
+\newtcolorbox{exemples}[1][Exemples]{marge, colback=orange!6,borderline west={2.5pt}{0pt}{orange}, coltitle=orange!85!black,colbacktitle=orange!6, title={\textsc{#1}}}
+\newtcolorbox{lemme}[1][]{bloc, colback=bleu!5,colframe=bleu,coltitle=bleu,colbacktitle=bleu!5, title={\titrebloc{Lemme}{#1}}}
+\newtcolorbox{corollaire}[1][]{bloc, colback=orange!5,colframe=orange,coltitle=orange,colbacktitle=orange!5, title={\titrebloc{Corollaire}{#1}}}
+\newtcolorbox{exercice}[1][]{bloc, colback=vert!5,colframe=vert,coltitle=vert!80!black,colbacktitle=vert!5, title={\titrebloc{Exercice}{#1}}}
+
+\begin{document}
+
+%==================================================================
+% TITRE DU CHAPITRE ET SOMMAIRE
+%==================================================================
+\begin{center}
+  {\LARGE\bfseries\scshape\color{bordeaux} Chapitre 16 — Limites, continuité ponctuelle}\\[6pt]
+  {\color{brun}\rule{0.65\textwidth}{1pt}}
+\end{center}
+
+\vspace{4pt}
+\tableofcontents
+\vspace{8pt}
+
+%==================================================================
+% I - DÉFINITIONS — PROPRIÉTÉS
+%==================================================================
+\newpage
+\section{Définitions — Propriétés}
+\label{sec:definitions_proprietes}
+
+\subsection{Fonctions définies au voisinage de $a \in \overline{\R}$}
+\label{subsec:voisinage}
+
+\begin{definition}[Fonction définie au voisinage de $a \in \R$]
+\label{def:voisinage_reel}
+Étant donné un réel $a \in \R$, on dit que la fonction $f$ est \mot{définie au voisinage de $a$} s'il existe $h > 0$ tel que $\D_f \cap \big([a - h, a + h] \setminus \{a\}\big)$ soit l'un des ensembles suivants :
+\begin{itemize}
+  \item $[a - h, a[$ (voisinage à gauche de $a$),
+  \item $]a, a + h]$ (voisinage à droite de $a$),
+  \item $]a - h, a + h[ \setminus \{a\}$ (voisinage épointé bilatéral de $a$).
+\end{itemize}
+\end{definition}
+
+\begin{remarque}[Interprétation géométrique]
+Dire que $f$ est définie au voisinage de $a \in \R$ signifie qu'il existe $h > 0$ tel que $[a - h, a[ \subset \D_f$ ou $]a, a + h] \subset \D_f$ (autrement dit, $f$ est définie au moins d'un côté de $a$, sans nécessairement être définie en $a$).
+\end{remarque}
+
+\begin{exemples}[Fonctions définies ou non au voisinage de $0$]
+Les fonctions suivantes sont définies au voisinage de $0$ :
+\begin{itemize}
+  \item $x \in \,]-1, +\infty[ \longmapsto \frac{1}{1 + x} \in \R$,
+  \item $x \in \R^* \longmapsto \frac{\sin(x)}{x} \in \R$,
+  \item $x \in \R_+ \longmapsto \sqrt{x} \in \R$.
+\end{itemize}
+En revanche, les fonctions $x \longmapsto \sqrt{x - 1}$ et $x \longmapsto \frac{1}{\sin\left(\frac{1}{x}\right)}$ ne sont \mot{pas définies au voisinage de $0$} (en effet, $\sin\left(\frac{1}{x}\right) = 0 \iff \exists k \in \Z^*, \; x = \frac{1}{k\pi}$, et ces points d'annulation s'accumulent en $0$).
+\end{exemples}
+
+\begin{definition}[Fonction définie au voisinage de $+\infty$ ou de $-\infty$]
+\label{def:voisinage_infini}
+\begin{itemize}
+  \item Une fonction $f$ est \mot{définie au voisinage de $+\infty$} s'il existe $A \in \R$ tel que $[A, +\infty[ \subset \D_f$.
+  \item Une fonction $f$ est \mot{définie au voisinage de $-\infty$} s'il existe $A \in \R$ tel que $]-\infty, A] \subset \D_f$.
+\end{itemize}
+\end{definition}
+
+\begin{exemples}[Fonctions définies au voisinage de $\pm\infty$]
+\begin{itemize}
+  \item La fonction $x \in \R_+ \longmapsto \sqrt{x} \in \R$ est définie au voisinage de $+\infty$.
+  \item Toute fonction rationnelle $f : \R \setminus \mathcal{Z}(Q) \longrightarrow \R, \; x \longmapsto \frac{P(x)}{Q(x)}$ (où $P, Q \in \R[X]$, $Q \neq 0$ et $\mathcal{Z}(Q) = \{x \in \R \mid Q(x) = 0\}$ est fini car $Q \neq 0$) est définie au voisinage de $+\infty$ et de $-\infty$.
+\end{itemize}
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Limites finies}
+\label{subsec:limites_finies_def}
+
+\begin{definition}[Limite finie en $a \in \R$]
+\label{def:limite_finie_a}
+Soient $a \in \R$ et $\ell \in \R$. On dit que la fonction $f$ admet le réel $\ell$ pour \mot{limite en $a$} si $f$ est définie au voisinage de $a$ et vérifie :
+$$ \forall \varepsilon > 0, \quad \exists \eta > 0, \quad \forall x \in \D_f, \quad |x - a| \le \eta \implies |f(x) - \ell| \le \varepsilon $$
+Le réel $\ell$ est alors \mot{unique}. On note :
+$$ \ell = \lim_{a} f, \qquad \ell = \lim_{x \to a} f(x) \qquad \text{ou} \qquad f(x) \xrightarrow[x \to a]{} \ell $$
+On dit aussi que $f$ \mot{converge vers $\ell$ en $a$}.
+\end{definition}
+
+\begin{remarque}[Rôle du voisinage et caractérisation par différence]
+\begin{itemize}
+  \item L'hypothèse « $f$ est définie au voisinage de $a$ » garantit que l'implication $|x - a| \le \eta \implies |f(x) - \ell| \le \varepsilon$ n'est pas vide (plus généralement, il suffit que $a$ soit adhérent à $\D_f$).
+  \item On a l'équivalence :
+  $$ f(x) \xrightarrow[x \to a]{} \ell \iff f(x) - \ell \xrightarrow[x \to a]{} 0 $$
+\end{itemize}
+\end{remarque}
+
+\begin{definition}[Limite finie en $+\infty$ et en $-\infty$]
+\label{def:limite_finie_infini}
+Soit $\ell \in \R$.
+\begin{itemize}
+  \item On dit que la fonction $f$ admet le réel $\ell$ pour \mot{limite en $+\infty$} si $f$ est définie au voisinage de $+\infty$ et vérifie :
+  $$ \forall \varepsilon > 0, \quad \exists A \in \R, \quad \forall x \in \D_f, \quad x \ge A \implies |f(x) - \ell| \le \varepsilon $$
+  Le réel $\ell$ est alors unique ; on l'appelle \mot{limite de $f$ en $+\infty$} et on note $\ell = \lim\limits_{+\infty} f$, $\ell = \lim\limits_{x \to +\infty} f(x)$ ou $f(x) \xrightarrow[x \to +\infty]{} \ell$.
+  \item De même, $f$ admet $\ell$ pour \mot{limite en $-\infty$} si $f$ est définie au voisinage de $-\infty$ et vérifie :
+  $$ \forall \varepsilon > 0, \quad \exists A \in \R, \quad \forall x \in \D_f, \quad x \le A \implies |f(x) - \ell| \le \varepsilon $$
+\end{itemize}
+\end{definition}
+
+\begin{proposition}[Unicité de la limite]
+\label{prop:unicite_limite_fonc}
+Si une fonction $f$ admet une limite $\ell \in \overline{\R}$ en $a \in \overline{\R}$, alors cette limite est \mot{unique}.
+\end{proposition}
+
+\begin{demonstration}
+Rédigeons la preuve de l'unicité dans le cas où $a \in \R$ et où $f$ admet deux limites finies $\ell_1, \ell_2 \in \R$ en $a$ : supposons que $f(x) \xrightarrow[x \to a]{} \ell_1$ et $f(x) \xrightarrow[x \to a]{} \ell_2$.
+
+Soit $\varepsilon > 0$. Il existe $\eta_1 > 0$ et $\eta_2 > 0$ tels que :
+\begin{align*}
+\forall x \in \D_f, \quad |x - a| \le \eta_1 &\implies |f(x) - \ell_1| \le \frac{\varepsilon}{2} \\
+\forall x \in \D_f, \quad |x - a| \le \eta_2 &\implies |f(x) - \ell_2| \le \frac{\varepsilon}{2}
+\end{align*}
+Posons $\eta = \min(\eta_1, \eta_2) > 0$. Alors, pour tout $x \in \D_f$ tel que $|x - a| \le \eta$, on a simultanément $|f(x) - \ell_1| \le \frac{\varepsilon}{2}$ et $|f(x) - \ell_2| \le \frac{\varepsilon}{2}$.
+
+Puisque $f$ est définie au voisinage de $a$, il existe $x_0 \in \D_f$ tel que $|x_0 - a| \le \eta$. Choisissons un tel élément $x_0$. Par l'inégalité triangulaire :
+$$ |\ell_1 - \ell_2| \le |\ell_1 - f(x_0)| + |f(x_0) - \ell_2| \le \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon $$
+On a donc $|\ell_1 - \ell_2| \le \varepsilon$ pour tout $\varepsilon > 0$, d'où $|\ell_1 - \ell_2| = 0$, soit $\ell_1 = \ell_2$. (Dans le cas où $a = +\infty$ ou $a = -\infty$, la preuve est similaire.)
+\end{demonstration}
+
+\begin{proposition}[Continuité en un point $a \in \R$]
+\label{prop:def_continuite}
+Si $f$ est une fonction définie en $a \in \R$ qui admet une limite finie en $a$, alors celle-ci est égale à $f(a)$. On dit alors que $f$ est \mot{continue en $a$}.
+\end{proposition}
+
+\begin{demonstration}
+Notons $\ell = \lim\limits_{a} f$. Alors :
+$$ \forall \varepsilon > 0, \quad \exists \eta > 0, \quad \forall x \in \D_f, \quad |x - a| \le \eta \implies |f(x) - \ell| \le \varepsilon $$
+Or $a \in \D_f$ et $|a - a| = 0 \le \eta$, donc $|f(a) - \ell| \le \varepsilon$. Ceci étant vrai pour tout $\varepsilon > 0$, il vient $|f(a) - \ell| = 0$, donc $f(a) = \ell$.
+\end{demonstration}
+
+\begin{remarque}[Caractérisation quantifiée de la continuité en $a$]
+Si $a \in \D_f$ et $f$ est définie au voisinage de $a$, alors $f$ est continue en $a$ si et seulement si $\lim\limits_{x \to a} f(x) = f(a)$, c'est-à-dire :
+$$ \forall \varepsilon > 0, \quad \exists \eta > 0, \quad \forall x \in \D_f, \quad |x - a| \le \eta \implies |f(x) - f(a)| \le \varepsilon $$
+\end{remarque}
+
+\begin{exemples}[Fonctions constantes et fonctions affines]
+\begin{enumerate}
+  \item Une fonction constante égale à $c \in \R$ admet $c$ pour limite en tout point $a \in \overline{\R}$ (et est donc continue en tout point $a \in \R$).
+  \item L'application identité $\mathrm{id}_{\R} : \R \to \R, \; x \mapsto x$, et plus généralement toute fonction affine $x \in \R \longmapsto ax + b \in \R$ (avec $a, b \in \R$), est continue en tout point de $\R$.
+\end{enumerate}
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Propriétés des limites finies}
+\label{subsec:proprietes_limites_finies}
+
+\begin{proposition}[Convergence par comparaison]
+\label{prop:conv_comparaison_0}
+Soit $f$ une fonction définie au voisinage de $a \in \overline{\R}$ et $\ell \in \R$. On suppose qu'il existe une fonction $g$ définie sur $\D_f$ telle que $|f - \ell| \le g$ et $\lim\limits_{a} g = 0$. Alors :
+$$ \lim_{a} f = \ell $$
+\end{proposition}
+
+\begin{demonstration}
+Rédigeons la preuve dans le cas où $a \in \R$. Soit $\varepsilon > 0$. Comme $\lim\limits_{a} g = 0$, il existe $\eta > 0$ tel que :
+$$ \forall x \in \D_g = \D_f, \quad |x - a| \le \eta \implies |g(x)| \le \varepsilon $$
+Or, pour tout $x \in \D_f$, on a $0 \le |f(x) - \ell| \le g(x) = |g(x)|$. Donc :
+$$ \forall x \in \D_f, \quad |x - a| \le \eta \implies |f(x) - \ell| \le g(x) \le \varepsilon $$
+Ainsi $\lim\limits_{a} f = \ell$.
+\end{demonstration}
+
+\begin{exemples}[Convergence de $x \mapsto x\sin(1/x)$ en $0$ et continuité de $x \mapsto x^3$ sur $\R$]
+\begin{enumerate}
+  \item Soit $f : \R^* \to \R, \; x \longmapsto x \sin\left(\frac{1}{x}\right)$. Pour tout $x \in \R^*$, $|f(x)| \le |x|$. En posant $g : \R^* \to \R, \; x \longmapsto |x|$, on a $\lim\limits_{x \to 0} |x| = 0$, donc $\lim\limits_{0} f = 0$.
+
+  \begin{center}
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=12cm, height=6.4cm,
+      axis lines=middle,
+      axis line style={->, thick},
+      xlabel={$x$}, ylabel={$y$},
+      xlabel style={below right},
+      ylabel style={above left},
+      xmin=-0.42, xmax=0.42,
+      ymin=-0.46, ymax=0.46,
+      xtick={-0.3, -0.15, 0.15, 0.3},
+      ytick={-0.3, -0.15, 0.15, 0.3},
+      tick label style={font=\footnotesize},
+      grid=both,
+      major grid style={gray!25},
+      minor tick num=1,
+      minor grid style={gray!10},
+      legend pos=north east,
+      legend style={font=\footnotesize, fill=white, fill opacity=0.9, draw=gray!50},
+      clip=false
+    ]
+      % Zone d'encadrement entre -|x| et |x|
+      \addplot[domain=-0.40:0.40, samples=100, bordeaux, dashed, thick] {abs(x)};
+      \addlegendentry{$y = |x|$ (majorant)}
+
+      \addplot[domain=-0.40:0.40, samples=100, vert, dashed, thick] {-abs(x)};
+      \addlegendentry{$y = -|x|$ (minorant)}
+
+      % Courbe de f(x) = x sin(1/x) avec haute densité d'échantillons près de 0
+      \addplot[domain=-0.40:-0.08, samples=250, bleu, very thick] {x*sin(deg(1/x))};
+      \addlegendentry{$f(x) = x\sin\left(\frac{1}{x}\right)$}
+      \addplot[domain=-0.08:-0.005, samples=600, bleu, very thick, forget plot] {x*sin(deg(1/x))};
+      \addplot[domain=0.005:0.08, samples=600, bleu, very thick, forget plot] {x*sin(deg(1/x))};
+      \addplot[domain=0.08:0.40, samples=250, bleu, very thick, forget plot] {x*sin(deg(1/x))};
+
+      % Point exclu en (0,0) et annotation de la limite
+      \addplot[only marks, mark=o, mark size=2.6pt, bleu, thick, fill=white] coordinates {(0, 0)};
+      \node[anchor=north, font=\footnotesize, bleu] at (axis cs:0, -0.04) {$\lim\limits_{x \to 0} f(x) = 0$};
+    \end{axis}
+  \end{tikzpicture}
+  \end{center}
+
+  \item Soit $f : \R \to \R, \; x \longmapsto x^3$ et soit $a \in \R$. Pour tout $x \in \R$ :
+  $$ |f(x) - f(a)| = |x^3 - a^3| = |x - a| \, |x^2 + ax + a^2| \le |x - a|\big(|x|^2 + |a|\,|x| + a^2\big) $$
+  Supposons $|x - a| \le 1$. Alors $|x| \le |x - a| + |a| \le 1 + |a|$. Posons alors :
+  $$ M = (1 + |a|)^2 + |a|(1 + |a|) + a^2 $$
+  On a donc $\forall x \in \R, \; |x - a| \le 1 \implies |f(x) - f(a)| \le M|x - a|$. Autrement dit, la restriction $\tilde{f} = f_{|[a - 1, a + 1]}$ vérifie $|\tilde{f}(x) - \tilde{f}(a)| \le M|x - a|$ pour tout $x \in \D_{\tilde{f}}$, d'où $\lim\limits_{a} \tilde{f} = f(a)$. Par le \lien{subsec:caractere_local}{caractère local de la limite}, on en déduit :
+  $$ \lim_{a} f = \lim_{a} \tilde{f} = f(a) $$
+  Donc $f$ est continue en tout point $a \in \R$.
+\end{enumerate}
+\end{exemples}
+
+\begin{proposition}[Limite de la valeur absolue]
+\label{prop:limite_val_abs}
+Si $\lim\limits_{a} f = \ell$ (avec $a \in \overline{\R}$ et $\ell \in \R$), alors :
+$$ \lim_{a} |f| = |\ell| $$
+\end{proposition}
+
+\begin{demonstration}
+Conséquence directe de la seconde inégalité triangulaire :
+$$ \forall x \in \D_f, \quad \big||f(x)| - |\ell|\big| \le |f(x) - \ell| $$
+et du fait que $\lim\limits_{x \to a} |f(x) - \ell| = 0$ (par la \lien{prop:conv_comparaison_0}{proposition de convergence par comparaison}).
+\end{demonstration}
+
+\begin{corollaire}[Continuité de $|f|$]
+\label{cor:continuite_val_abs}
+Si $f$ est continue en $a \in \R$, alors $|f|$ est aussi continue en $a$.
+\end{corollaire}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Propriétés vraies au voisinage d'un point}
+\label{subsec:proprietes_voisinage}
+
+\begin{definition}[Propriété vraie au voisinage de $a \in \overline{\R}$]
+\label{def:prop_voisinage}
+On dit qu'une propriété portant sur une fonction $f$ est \mot{vraie au voisinage de $a$} (où $a \in \overline{\R}$) si $f$ est définie au voisinage de $a$ et si cette propriété est satisfaite par la restriction de $f$ à l'intersection de $\D_f$ avec un intervalle du type :
+\begin{itemize}
+  \item $[a - h, a + h]$ où $h > 0$, si $a \in \R$,
+  \item $[A, +\infty[$ où $A \in \R$, si $a = +\infty$,
+  \item $]-\infty, A]$ où $A \in \R$, si $a = -\infty$.
+\end{itemize}
+\end{definition}
+
+\begin{exemples}[Fonction bornée ou strictement positive au voisinage de $a$]
+\begin{itemize}
+  \item $f$ est \mot{bornée au voisinage de $a$} ($a \in \R$) si :
+  $$ \exists h > 0, \quad \exists M \ge 0, \quad \forall x \in \D_f, \quad |x - a| \le h \implies |f(x)| \le M $$
+  \item $f$ est \mot{strictement positive au voisinage de $a$} ($a \in \R$) si :
+  $$ \exists h > 0, \quad \forall x \in \D_f, \quad |x - a| \le h \implies f(x) > 0 $$
+  Par exemple, la fonction $f : \R \to \R, \; x \longmapsto x(x - 1)$ est strictement positive au voisinage de $a = 2$ (car $f(x) > 0$ sur $]1, +\infty[$).
+\end{itemize}
+\end{exemples}
+
+\begin{proposition}[Toute fonction admettant une limite finie est bornée au voisinage]
+\label{prop:lim_finie_bornee_vois}
+Une fonction qui admet une limite finie en $a \in \overline{\R}$ est \mot{bornée au voisinage de $a$}. (Alors qu'une suite qui converge est bornée sur tout $\N$.)
+\end{proposition}
+
+\begin{demonstration}
+Rédigeons la preuve pour $a \in \R$. Posons $\ell = \lim\limits_{a} f \in \R$.
+
+Pour $\varepsilon = 1 > 0$, il existe $\eta > 0$ tel que :
+$$ \forall x \in \D_f, \quad |x - a| \le \eta \implies |f(x) - \ell| \le 1 $$
+Or, par l'inégalité triangulaire :
+$$ |f(x)| = \big|(f(x) - \ell) + \ell\big| \le |f(x) - \ell| + |\ell| $$
+Donc :
+$$ \forall x \in \D_f, \quad |x - a| \le \eta \implies |f(x)| \le 1 + |\ell| $$
+Ainsi $f$ est bornée au voisinage de $a$ (par $M = 1 + |\ell|$).
+\end{demonstration}
+
+\begin{remarque}[Différence fondamentale avec les suites]
+\textbf{N.B. :} À la différence des suites convergentes, une fonction $f$ admettant une limite finie en $a$ peut ne pas être bornée sur tout son domaine $\D_f$ (par exemple $x \mapsto \frac{1}{x}$ admet une limite finie en $1$, mais n'est pas bornée sur $\R^*$).
+\end{remarque}
+
+\begin{proposition}[Encadrement local autour d'une limite finie]
+\label{prop:encadrement_local}
+Soit $f$ une fonction qui admet une limite finie $\ell$ en $a \in \overline{\R}$.
+\begin{itemize}
+  \item Alors pour tout $m < \ell$, $f$ est \mot{minorée par $m$ au voisinage de $a$}.
+  \item Pour tout $M > \ell$, $f$ est \mot{majorée par $M$ au voisinage de $a$}.
+\end{itemize}
+\end{proposition}
+
+\begin{demonstration}
+Rédigeons la preuve dans le cas où $a = +\infty$ :
+\begin{itemize}
+  \item Soit $m < \ell$. Posons $\varepsilon = \ell - m > 0$. Comme $\lim\limits_{+\infty} f = \ell$, il existe $A \in \R$ tel que :
+  $$ \forall x \in \D_f, \quad x \ge A \implies |f(x) - \ell| \le \varepsilon \implies -\varepsilon \le f(x) - \ell \le \varepsilon \implies f(x) \ge \ell - \varepsilon = m $$
+  Donc $f_{|\D_f \cap [A, +\infty[}$ est minorée par $m$, c'est-à-dire que $f$ est minorée par $m$ au voisinage de $+\infty$.
+  \item De même, si $M > \ell$, posons $\varepsilon = M - \ell > 0$. Il existe $B \in \R$ tel que :
+  $$ \forall x \in \D_f, \quad x \ge B \implies |f(x) - \ell| \le \varepsilon \implies f(x) - \ell \le \varepsilon \implies f(x) \le \varepsilon + \ell = M $$
+  Donc $f_{|\D_f \cap [B, +\infty[}$ est majorée par $M$, c'est-à-dire que $f$ est majorée par $M$ au voisinage de $+\infty$.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.0]
+  \draw[->, thick] (0,0) -- (6.5,0);
+  \draw[bleu, very thick] (1.2,-0.12) -- (1.2,0.12) node[below=4pt] {$m$};
+  \draw[bordeaux, very thick] (3.2,-0.12) -- (3.2,0.12) node[below=4pt] {$\ell$};
+  \draw[vert, very thick] (5.2,-0.12) -- (5.2,0.12) node[below=4pt] {$M$};
+  \draw[decorate, decoration={brace, amplitude=5pt}, bleu, thick] (1.2,0.22) -- (3.2,0.22) node[midway, above=5pt] {$\varepsilon = \ell - m$};
+  \draw[decorate, decoration={brace, amplitude=5pt}, vert, thick] (3.2,0.22) -- (5.2,0.22) node[midway, above=5pt] {$\varepsilon = M - \ell$};
+\end{tikzpicture}
+\end{center}
+\end{demonstration}
+
+\begin{corollaire}[Minoration stricte et non-annulation au voisinage]
+\label{cor:minoration_non_annulation}
+\begin{enumerate}
+  \item Une fonction $f$ admettant une limite $\ell > 0$ en $a \in \overline{\R}$ est \mot{minorée au voisinage de $a$ par un réel strictement positif} (prendre par exemple $m = \frac{\ell}{2}$, qui vérifie $0 < m < \ell$).
+  \item Si $f$ admet en $a$ une limite $\ell \neq 0$, alors $|f|$ est \mot{minorée au voisinage de $a$ par un réel strictement positif} (car $\lim\limits_{a} |f| = |\ell| > 0$).
+\end{enumerate}
+\end{corollaire}
+
+\begin{remarque}[Conséquence sur le signe et l'annulation]
+En particulier, si $f$ admet une limite $\ell$ non nulle en $a$, alors $f$ \mot{ne s'annule pas au voisinage de $a$}.
+
+En particulier, si $f$ est continue en $a$ (lorsque $a \in \R$) et $f(a) \neq 0$, alors $f$ ne s'annule pas au voisinage de $a$ ; plus précisément, si $f(a) > 0$, alors $f$ est strictement positive au voisinage de $a$.
+\end{remarque}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Prolongement par continuité}
+\label{subsec:prolongement_continuite}
+
+\begin{definition}[Prolongement par continuité en $a \in \R$]
+\label{def:prolongement_continuite}
+Soient $a \in \R$, et $f$ une application définie au voisinage de $a$, mais \mot{pas en $a$}, qui admet une limite finie $\ell$ en $a$. Alors la fonction $g$ définie sur $\D_f \cup \{a\}$ par :
+$$ g(x) = \begin{cases} \ell & \text{si } x = a \\ f(x) & \text{si } x \neq a \end{cases} $$
+est continue en $a$. Cette fonction $g$ est appelée le \mot{prolongement par continuité en $a$} de la fonction $f$.
+\end{definition}
+
+\begin{demonstration}
+Immédiat en appliquant les définitions de limite en $a$ et de continuité en $a$.
+\end{demonstration}
+
+\begin{exemples}[Prolongements par continuité en $0$]
+\begin{enumerate}
+  \item Soit $f : \R^* \to \R, \; x \longmapsto \frac{\sin(x)}{x}$. On sait que $\lim\limits_{x \to 0} \frac{\sin(x)}{x} = 1$. Donc la fonction $\tilde{f} : \R \to \R$ définie par :
+  $$ \tilde{f}(x) = \begin{cases} 1 & \text{si } x = 0 \\ f(x) & \text{si } x \neq 0 \end{cases} $$
+  est le prolongement par continuité de $f$ en $0$.
+
+  \item Soit $f : \R^* \to \R, \; x \longmapsto \mathrm{e}^{-\frac{1}{|x|}}$. On sait que $\lim\limits_{x \to 0} \mathrm{e}^{-\frac{1}{|x|}} = 0$, d'où le prolongement par continuité de $f$ en $0$ :
+  $$ \tilde{f} : x \in \R \longmapsto \begin{cases} \mathrm{e}^{-\frac{1}{|x|}} & \text{si } x \neq 0 \\ 0 & \text{si } x = 0 \end{cases} $$
+
+  \item La fonction $f : \R_+^* \to \R, \; x \longmapsto \mathrm{e}^{-\frac{1}{x}}$ se prolonge par continuité en $0$ (par la valeur $0$), mais $g : \R^* \to \R, \; x \longmapsto \mathrm{e}^{-\frac{1}{x}}$ ne se prolonge pas par continuité en $0$ (car $\lim\limits_{\substack{x \to 0 \\ x < 0}} \mathrm{e}^{-\frac{1}{x}} = +\infty$).
+\end{enumerate}
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Limites infinies}
+\label{subsec:limites_infinies_def}
+
+\begin{definition}[Limite égale à $+\infty$ ou $-\infty$]
+\label{def:limite_infinie}
+Une fonction $f$ \mot{tend vers $+\infty$ en $a \in \overline{\R}$} si elle est définie au voisinage de $a$ et vérifie :
+\begin{itemize}
+  \item Pour $a \in \R$ : $\forall A \in \R, \quad \exists \eta > 0, \quad \forall x \in \D_f, \quad |x - a| \le \eta \implies f(x) \ge A$.
+  \item Pour $a = +\infty$ : $\forall A \in \R, \quad \exists B \in \R, \quad \forall x \in \D_f, \quad x \ge B \implies f(x) \ge A$.
+  \item Pour $a = -\infty$ : $\forall A \in \R, \quad \exists B \in \R, \quad \forall x \in \D_f, \quad x \le B \implies f(x) \ge A$.
+\end{itemize}
+On dit aussi que $f$ admet $+\infty$ pour limite en $a$, et on écrit $\lim\limits_{a} f = +\infty$, $\lim\limits_{x \to a} f(x) = +\infty$ ou $f(x) \xrightarrow[x \to a]{} +\infty$.
+
+De même, on dit que $f$ \mot{tend vers $-\infty$ en $a \in \overline{\R}$} si $-f$ tend vers $+\infty$ en $a$. On note $\lim\limits_{a} f = -\infty$, $\lim\limits_{x \to a} f(x) = -\infty$ ou $f(x) \xrightarrow[x \to a]{} -\infty$.
+\end{definition}
+
+\begin{remarque}[Quantificateurs et domaine de définition]
+\begin{itemize}
+  \item Les assertions « $\forall A \in \R, \; \exists \eta > 0, \dots$ » et « $\forall A \in \R_+^*, \; \exists \eta > 0, \dots$ » sont équivalentes.
+  \item Une fonction qui tend vers $+\infty$ en $a$ (lorsque $a \in \R$) \mot{ne peut pas être définie en $a$}. En effet, $f$ vérifie $\forall A \in \R, \; \exists \eta > 0, \; \forall x \in \D_f, \; |x - a| \le \eta \implies f(x) \ge A$ ; si l'on avait $a \in \D_f$, on aurait $0 = |a - a| \le \eta$ et donc $f(a) \ge A$ pour tout $A \in \R$, ce qui est absurde.
+\end{itemize}
+\end{remarque}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Caractère local de la limite}
+\label{subsec:caractere_local}
+
+\begin{definition}[Fonctions qui coïncident au voisinage de $a \in \overline{\R}$]
+\label{def:coincident_voisinage}
+Soient $a \in \overline{\R}$, et $f, g$ deux fonctions définies au voisinage de $a$. On dit que $f$ et $g$ \mot{coïncident au voisinage de $a$} si :
+\begin{itemize}
+  \item \cas{Cas où $a \in \R$ :} Il existe $h > 0$ tel que $\D_f \cap [a - h, a + h] = \D_g \cap [a - h, a + h]$ et :
+  $$ \forall x \in \D_f \cap [a - h, a + h], \quad f(x) = g(x) $$
+  \item \cas{Cas où $a = +\infty$ :} Il existe $A \in \R$ tel que $[A, +\infty[ \subset \D_f \cap \D_g$ et $\forall x \ge A, \; f(x) = g(x)$.
+  \item \cas{Cas où $a = -\infty$ :} Il existe $A \in \R$ tel que $]-\infty, A] \subset \D_f \cap \D_g$ et $\forall x \le A, \; f(x) = g(x)$.
+\end{itemize}
+\end{definition}
+
+\begin{exemples}[Comparaison de $x \mapsto x$ et $x \mapsto |x|$ selon le point $a$]
+Considérons $f : \R \to \R, \; x \mapsto x$ et $g : \R \to \R, \; x \mapsto |x|$ :
+\begin{itemize}
+  \item Si $a > 0$, $f$ et $g$ coïncident au voisinage de $a$ (sur $[a - h, a + h]$ avec $0 < h < a$).
+  \item Si $a = 0$, $f$ et $g$ \mot{ne coïncident pas} au voisinage de $0$, car pour tout $h > 0$, $f$ et $g$ diffèrent sur $[-h, 0[$.
+  \item Si $a < 0$, $f$ et $g$ \mot{ne coïncident pas} au voisinage de $a$ (car $f(a) = a \neq |a| = g(a)$).
+\end{itemize}
+\end{exemples}
+
+\begin{proposition}[Caractère local de la limite]
+\label{prop:caractere_local_limite}
+Si $f$ et $g$ sont deux fonctions qui coïncident au voisinage de $a \in \overline{\R}$, alors $f$ admet $\ell \in \overline{\R}$ pour limite en $a$ si et seulement si $g$ admet $\ell$ pour limite en $a$.
+\end{proposition}
+
+\begin{demonstration}
+Par exemple, dans le cas où $a \in \R$ et $\ell \in \R$, puisque $f$ et $g$ coïncident au voisinage de $a$, il existe $h > 0$ tel que $\D_f \cap [a - h, a + h] = \D_g \cap [a - h, a + h]$ et :
+$$ \forall x \in \D_f \cap [a - h, a + h], \quad f(x) = g(x) $$
+Supposons que $f(x) \xrightarrow[x \to a]{} \ell$. Soit $\varepsilon > 0$. Il existe $\eta_0 > 0$ tel que :
+$$ \forall x \in \D_f, \quad |x - a| \le \eta_0 \implies |f(x) - \ell| \le \varepsilon $$
+Posons $\eta = \min(\eta_0, h) > 0$. Alors, pour tout $x \in \D_g$ tel que $|x - a| \le \eta$, on a $x \in \D_g \cap [a - h, a + h] = \D_f \cap [a - h, a + h]$, donc $g(x) = f(x)$ et $|f(x) - \ell| \le \varepsilon$, d'où :
+$$ \forall x \in \D_g, \quad |x - a| \le \eta \implies |g(x) - \ell| \le \varepsilon $$
+Ainsi, $\forall \varepsilon > 0, \; \exists \eta > 0, \; \forall x \in \D_g, \; |x - a| \le \eta \implies |g(x) - \ell| \le \varepsilon$, c'est-à-dire :
+$$ \lim_{x \to a} g(x) = \ell $$
+(La réciproque se démontre exactement de la même manière en échangeant les rôles de $f$ et $g$.)
+\end{demonstration}
+
+\begin{proposition}[Comparaison à une fonction de référence]
+\label{prop:comparaison_ref}
+Soient $f$ et $g$ deux fonctions définies au voisinage de $a \in \overline{\R}$ et $\ell \in \R$ :
+\begin{itemize}
+  \item Si $\lim\limits_{x \to a} g(x) = 0$ et $|f - \ell|$ est majorée par $g$ au voisinage de $a$, alors :
+  $$ \lim_{x \to a} f(x) = \ell $$
+  \item Si $\lim\limits_{x \to a} g(x) = +\infty$ et $f$ est minorée par $g$ au voisinage de $a$, alors :
+  $$ \lim_{x \to a} f(x) = +\infty $$
+  \item Si $\lim\limits_{x \to a} g(x) = -\infty$ et $f$ est majorée par $g$ au voisinage de $a$, alors :
+  $$ \lim_{x \to a} f(x) = -\infty $$
+\end{itemize}
+\end{proposition}
+
+\begin{demonstration}
+Ces trois résultats découlent directement de la convergence par comparaison (théorème des gendarmes et passage à la limite dans les inégalités) combinée au caractère local de la limite (démonstration similaire au cas des suites).
+\end{demonstration}
+
+\begin{remarque}[Vocabulaire : fonction majorée par une fonction vs majorant réel]
+\textbf{Attention :} Si $f$ et $g$ sont deux fonctions définies sur un même domaine $\D$, on dit que \mot{$f$ est majorée par $g$} si $\forall x \in \D, \; f(x) \le g(x)$.
+
+En revanche, un \mot{majorant} de $f$ est un réel $M \in \R$ (tel que $\forall x \in \D, \; f(x) \le M$), et non une fonction.
+\end{remarque}
+
+%==================================================================
+% II - OPÉRATIONS SUR LES LIMITES
+%==================================================================
+\newpage
+\section{Opérations sur les limites}
+\label{sec:operations_limites}
+
+\subsection{Limites finies}
+\label{subsec:limites_finies}
+
+\begin{proposition}[Produit d'une fonction tendant vers $0$ par une fonction bornée]
+\label{prop:zero_fois_bornee_fonc}
+Soient $f$ et $g$ deux fonctions définies au voisinage de $a \in \overline{\R}$. Si $g$ est \mot{bornée au voisinage de $a$} et $\lim\limits_{x \to a} f(x) = 0$, alors :
+$$ \lim_{x \to a} (fg)(x) = 0 $$
+\end{proposition}
+
+\begin{demonstration}
+Traitons le cas où $a \in \R$. On note $\D$ le domaine de définition commun de $f$ et $g$ au voisinage de $a$.
+
+Comme $g$ est bornée au voisinage de $a$, il existe $h > 0$ et $M \in \R_+^*$ tels que :
+$$ \forall x \in \D \cap [a - h, a + h], \quad |g(x)| \le M $$
+Soit $\varepsilon > 0$. Comme $\lim\limits_{x \to a} f(x) = 0$ et $\frac{\varepsilon}{M} > 0$, il existe $\eta_0 > 0$ tel que :
+$$ \forall x \in \D, \quad |x - a| \le \eta_0 \implies |f(x)| \le \frac{\varepsilon}{M} $$
+Posons $\eta = \min(h, \eta_0) > 0$. Alors, pour tout $x \in \D$ tel que $|x - a| \le \eta$, on a simultanément $|f(x)| \le \frac{\varepsilon}{M}$ et $|g(x)| \le M$, d'où :
+$$ |f(x) g(x)| = |f(x)| \, |g(x)| \le \frac{\varepsilon}{M} \cdot M = \varepsilon $$
+Ainsi, $\forall \varepsilon > 0, \; \exists \eta > 0, \; \forall x \in \D, \; |x - a| \le \eta \implies |f(x)g(x)| \le \varepsilon$, c'est-à-dire :
+$$ \lim_{x \to a} (fg)(x) = 0 $$
+\end{demonstration}
+
+\begin{theoreme}[Opérations algébriques sur les limites finies]
+\label{thm:op_limites_finies_fonc}
+Soient $f$ et $g$ deux fonctions définies au voisinage de $a \in \overline{\R}$ telles que $\lim\limits_{x \to a} f(x) = \ell \in \R$ et $\lim\limits_{x \to a} g(x) = m \in \R$. Alors :
+\begin{enumerate}
+  \item $\lim\limits_{x \to a} (f + g)(x) = \ell + m$.
+  \item Pour tout $\lambda \in \R$, $\lim\limits_{x \to a} (\lambda f)(x) = \lambda \ell$.
+  \item $\lim\limits_{x \to a} (fg)(x) = \ell m$.
+  \item Si $\ell \neq 0$, alors $f$ ne s'annule pas au voisinage de $a$ et :
+  $$ \lim_{x \to a} \frac{1}{f(x)} = \frac{1}{\ell} $$
+  \item[\textit{4 bis)}] Sous les hypothèses du point $4)$ ($\ell \neq 0$), la fonction quotient $\frac{g}{f}$ est définie au voisinage de $a$ et :
+  $$ \lim_{x \to a} \frac{g(x)}{f(x)} = \frac{m}{\ell} $$
+\end{enumerate}
+\end{theoreme}
+
+\begin{demonstration}
+Rédigeons la démonstration dans le cas où $a \in \R$, en notant $\D$ un voisinage commun de $a$ dans $\D_f \cap \D_g$ :
+\begin{enumerate}
+  \item \cas{Somme :} Par l'inégalité triangulaire, pour tout $x \in \D$ :
+  $$ \big|(f + g)(x) - (\ell + m)\big| = \big|(f(x) - \ell) + (g(x) - m)\big| \le |f(x) - \ell| + |g(x) - m| $$
+  Soit $\varepsilon > 0$. Il existe $\eta_1 > 0$ et $\eta_2 > 0$ tels que :
+  \begin{align*}
+  \forall x \in \D, \quad |x - a| \le \eta_1 &\implies |f(x) - \ell| \le \frac{\varepsilon}{2} \\
+  \forall x \in \D, \quad |x - a| \le \eta_2 &\implies |g(x) - m| \le \frac{\varepsilon}{2}
+  \end{align*}
+  Posons $\eta = \min(\eta_1, \eta_2) > 0$. Alors, pour tout $x \in \D$ tel que $|x - a| \le \eta$ :
+  $$ \big|(f + g)(x) - (\ell + m)\big| \le |f(x) - \ell| + |g(x) - m| \le \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon $$
+  Donc $\lim\limits_{x \to a} (f + g)(x) = \ell + m$.
+
+  \item \cas{Produit par un scalaire :} Pour tout $x \in \D$, on a :
+  $$ |\lambda f(x) - \lambda \ell| = |\lambda| \, |f(x) - \ell| $$
+  La fonction constante égale à $|\lambda|$ est bornée au voisinage de $a$, et $\lim\limits_{x \to a} |f(x) - \ell| = 0$. D'après la \lien{prop:zero_fois_bornee_fonc}{proposition préliminaire}, $|\lambda| \, |f(x) - \ell| \xrightarrow[x \to a]{} 0$, c'est-à-dire $|\lambda f(x) - \lambda \ell| \xrightarrow[x \to a]{} 0$, soit :
+  $$ \lim_{x \to a} (\lambda f)(x) = \lambda \ell $$
+
+  \item \cas{Produit :} Pour tout $x \in \D$, par l'inégalité triangulaire :
+  $$ |f(x)g(x) - \ell m| = \big|(f(x) - \ell)g(x) + \ell(g(x) - m)\big| \le |f(x) - \ell| \, |g(x)| + |\ell| \, |g(x) - m| $$
+  Comme $g$ converge en $a$, $g$ est bornée au voisinage de $a$, donc $|g|$ l'est également. Puisque $\lim\limits_{x \to a} |f(x) - \ell| = 0$, la \lien{prop:zero_fois_bornee_fonc}{proposition préliminaire} donne :
+  $$ |f(x) - \ell| \, |g(x)| \xrightarrow[x \to a]{} 0 $$
+  D'après le point $2)$, on a aussi $|\ell| \, |g(x) - m| \xrightarrow[x \to a]{} 0$. Ainsi, par le point $1)$ :
+  $$ |f(x) - \ell| \, |g(x)| + |\ell| \, |g(x) - m| \xrightarrow[x \to a]{} 0 $$
+  Par comparaison, $|f(x)g(x) - \ell m| \xrightarrow[x \to a]{} 0$, donc $\lim\limits_{x \to a} f(x)g(x) = \ell m$.
+
+  \item \cas{Inverse :} Supposons $\ell \neq 0$. On a alors $|f(x)| \xrightarrow[x \to a]{} |\ell| > 0$, donc $|f|$ est minorée au voisinage de $a$ par $\frac{|\ell|}{2} > 0$ : il existe $h > 0$ tel que :
+  $$ \forall x \in \D_f \cap [a - h, a + h], \quad |f(x)| \ge \frac{|\ell|}{2} > 0 $$
+  En particulier, $f$ ne s'annule pas sur $\D_f \cap [a - h, a + h]$, et pour tout $x \in \D_f \cap [a - h, a + h]$ :
+  $$ \left| \frac{1}{f(x)} - \frac{1}{\ell} \right| = \frac{|\ell - f(x)|}{|f(x)| \, |\ell|} \le \frac{|f(x) - \ell|}{\frac{|\ell|}{2} \cdot |\ell|} = \frac{2}{\ell^2} |f(x) - \ell| $$
+  Or $\frac{2}{\ell^2} |f(x) - \ell| \xrightarrow[x \to a]{} 0$, donc par comparaison, la restriction de $\frac{1}{f}$ à $\D_f \cap [a - h, a + h]$ tend vers $\frac{1}{\ell}$ en $a$. Compte tenu du caractère local de la limite, on en déduit que :
+  $$ \lim_{x \to a} \frac{1}{f(x)} = \frac{1}{\ell} $$
+
+  \item[\textit{4 bis)}] \cas{Quotient :} Résulte immédiatement des points $3)$ et $4)$ en écrivant $\frac{g}{f} = g \times \frac{1}{f}$ au voisinage de $a$.
+\end{enumerate}
+\end{demonstration}
+
+\begin{corollaire}[Continuité et opérations algébriques]
+\label{cor:continuite_op}
+Soient $f$ et $g$ deux fonctions continues en $a \in \R$. Alors :
+\begin{itemize}
+  \item Pour tous réels $\lambda$ et $\mu$, $\lambda f + \mu g$ est continue en $a$.
+  \item $fg$ est continue en $a$.
+  \item Si $f(a) \neq 0$, alors $\frac{1}{f}$ est définie au voisinage de $a$ et continue en $a$.
+\end{itemize}
+\end{corollaire}
+
+\begin{exemples}[Fonctions polynomiales et rationnelles]
+Les fonctions polynomiales sont continues en tout point $a \in \R$, car ce sont des combinaisons linéaires de puissances de $\mathrm{id}_{\R}$ (et $\mathrm{id}_{\R}$ est continue en tout point de $\R$).
+
+Par quotient, les fonctions rationnelles sont continues en tout point de leur domaine de définition.
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Limites infinies}
+\label{subsec:limites_infinies_fonc}
+
+\begin{proposition}[Somme et produit avec une limite égale à $+\infty$]
+\label{prop:lim_infinies_op}
+Soient $a \in \overline{\R}$, et $f$ et $g$ deux fonctions définies au voisinage de $a$ telles que $\lim\limits_{x \to a} f(x) = +\infty$.
+\begin{enumerate}
+  \item Si $g$ est \mot{minorée au voisinage de $a$} (en particulier, si $g$ admet une limite finie en $a$), alors :
+  $$ \lim_{x \to a} (f + g)(x) = +\infty $$
+  \item Si $g$ est \mot{minorée au voisinage de $a$ par un réel strictement positif} (en particulier, si $g$ admet une limite strictement positive en $a$, éventuellement égale à $+\infty$), alors :
+  $$ \lim_{x \to a} (fg)(x) = +\infty $$
+\end{enumerate}
+\end{proposition}
+
+\begin{demonstration}
+Rédigeons la preuve dans le cas où $a \in \R$, en notant $\D$ un voisinage commun de $a$ dans $\D_f \cap \D_g$ :
+\begin{enumerate}
+  \item Comme $g$ est minorée au voisinage de $a$, il existe $h > 0$ et $m \in \R$ tels que :
+  $$ \forall x \in \D \cap [a - h, a + h], \quad g(x) \ge m $$
+  Soit $A \in \R$. Comme $\lim\limits_{x \to a} f(x) = +\infty$, il existe $\eta_0 > 0$ tel que :
+  $$ \forall x \in \D, \quad |x - a| \le \eta_0 \implies f(x) \ge A - m $$
+  Posons $\eta = \min(h, \eta_0) > 0$. Alors, pour tout $x \in \D$ tel que $|x - a| \le \eta$, on a $f(x) \ge A - m$ et $g(x) \ge m$, d'où :
+  $$ f(x) + g(x) \ge (A - m) + m = A $$
+  On a donc $\forall A \in \R, \; \exists \eta > 0, \; \forall x \in \D, \; |x - a| \le \eta \implies f(x) + g(x) \ge A$, c'est-à-dire :
+  $$ \lim_{x \to a} \big(f(x) + g(x)\big) = +\infty $$
+
+  \item On suppose $g$ minorée au voisinage de $a$ par un réel $m > 0$ : il existe $h > 0$ tel que :
+  $$ \forall x \in \D \cap [a - h, a + h], \quad g(x) \ge m > 0 $$
+  Soit $A \in \R_+^*$. Comme $\lim\limits_{x \to a} f(x) = +\infty$, il existe $\eta_0 > 0$ tel que :
+  $$ \forall x \in \D, \quad |x - a| \le \eta_0 \implies f(x) \ge \frac{A}{m} > 0 $$
+  Posons $\eta = \min(h, \eta_0) > 0$. Alors, pour tout $x \in \D$ tel que $|x - a| \le \eta$, on a $f(x) \ge \frac{A}{m} > 0$ et $g(x) \ge m > 0$, d'où par produit d'inégalités entre réels positifs :
+  $$ f(x) g(x) \ge \frac{A}{m} \cdot m = A $$
+  Donc $\forall A \in \R_+^*, \; \exists \eta > 0, \; \forall x \in \D, \; |x - a| \le \eta \implies f(x) g(x) \ge A$, ce qui entraîne :
+  $$ \lim_{x \to a} f(x) g(x) = +\infty $$
+\end{enumerate}
+\end{demonstration}
+
+\begin{remarque}[Piège sur la condition de minoration dans $2)$]
+\textbf{Attention :} Dans le point $2)$, il ne suffit pas que $g(x) > 0$ au voisinage de $a$.
+\end{remarque}
+
+\begin{exemples}[Contre-exemple à $g(x) > 0$]
+Soient $f(x) = \frac{1}{x}$ et $g(x) = x$ définies sur $\D = \,]0, +\infty[$, au voisinage de $a = 0$. On a :
+$$ \lim_{x \to 0} f(x) = +\infty \qquad \text{et} \qquad \forall x \in \D, \quad g(x) > 0 $$
+Pourtant, pour tout $x \in \D$, $f(x) g(x) = 1$, donc :
+$$ \lim_{x \to 0} f(x) g(x) = 1 \neq +\infty $$
+\end{exemples}
+
+\begin{proposition}[Limite de l'inverse]
+\label{prop:limite_inverse_fonc}
+Soit $f$ une fonction définie au voisinage de $a \in \overline{\R}$ :
+\begin{enumerate}
+  \item Si $\lim\limits_{x \to a} f(x) = +\infty$, alors $f$ ne s'annule pas au voisinage de $a$ et :
+  $$ \lim_{x \to a} \frac{1}{f(x)} = 0 $$
+  \item Si la restriction de $f$ à $\D_f \setminus \{a\}$ est strictement positive au voisinage de $a$ et $\lim\limits_{x \to a} f(x) = 0$, alors :
+  $$ \lim_{x \to a} \frac{1}{f(x)} = +\infty $$
+\end{enumerate}
+\end{proposition}
+
+\begin{demonstration}
+En exercice (cf. démonstration analogue pour les suites).
+\end{demonstration}
+
+\begin{remarque}[Notations $0^+$, $0^-$ et limites de quotients]
+\begin{enumerate}
+  \item Si la restriction de $f$ à $\D_f \setminus \{a\}$ est strictement positive au voisinage de $a$ et que $\lim\limits_{x \to a} f(x) = 0$, on note $\lim\limits_{x \to a} f(x) = 0^+$. On introduit de même la notation $\lim\limits_{x \to a} f(x) = 0^-$ lorsque $f$ est strictement négative sur $\D_f \setminus \{a\}$ au voisinage de $a$.
+  \item En combinant ces résultats sur la limite de l'inverse avec ceux relatifs à la limite d'un produit, on obtient : si $f$ et $g$ admettent en $a$ des limites $\ell \in \overline{\R}$ et $m \in \overline{\R}$ respectivement, alors $\frac{f}{g}$ admet $\frac{\ell}{m}$ pour limite en $a$ dès qu'il n'y a pas de forme indéterminée du type $\frac{0}{0}$ ou $\frac{\pm\infty}{\pm\infty}$.
+\end{enumerate}
+\end{remarque}
+
+\begin{exemples}[Limites des fonctions polynomiales et rationnelles en $\pm\infty$]
+Pour tout $n \in \N^*$ :
+$$ \lim_{x \to +\infty} x^n = +\infty \qquad \text{et} \qquad \lim_{x \to -\infty} x^n = \begin{cases} +\infty & \text{si } n \text{ est pair} \\ -\infty & \text{si } n \text{ est impair} \end{cases} $$
+Soient $P(x) = a_n x^n + a_{n-1} x^{n-1} + \dots + a_1 x + a_0$ (avec $a_n \neq 0$) et $Q(x) = b_p x^p + b_{p-1} x^{p-1} + \dots + b_1 x + b_0$ (avec $b_p \neq 0$) deux fonctions polynomiales. Alors la fonction rationnelle $x \mapsto \frac{P(x)}{Q(x)}$ est définie au voisinage de $+\infty$ et de $-\infty$, et l'on peut factoriser par les monômes dominants :
+$$ \frac{P(x)}{Q(x)} = \frac{a_n x^n}{b_p x^p} \cdot \frac{1 + \frac{a_{n-1}}{a_n x} + \dots + \frac{a_0}{a_n x^n}}{1 + \frac{b_{p-1}}{b_p x} + \dots + \frac{b_0}{b_p x^p}} = \frac{a_n}{b_p} x^{n - p} \varphi(x) $$
+où $\lim\limits_{x \to \pm\infty} \varphi(x) = 1$. D'où :
+$$ \lim_{x \to +\infty} \frac{P(x)}{Q(x)} = \lim_{x \to +\infty} \frac{a_n x^n}{b_p x^p} = \begin{cases} \sgn\left(\frac{a_n}{b_p}\right) \infty & \text{si } n > p \\[6pt] \dfrac{a_n}{b_p} & \text{si } n = p \\[8pt] 0 & \text{si } n < p \end{cases} $$
+Un résultat similaire s'obtient pour $\lim\limits_{x \to -\infty} \frac{P(x)}{Q(x)}$ en tenant compte de la parité de $n - p$.
+\end{exemples}
+
+%==================================================================
+% III - LIMITES ET RELATIONS D'ORDRE
+%==================================================================
+\newpage
+\section{Limites et relations d'ordre}
+\label{sec:limites_ordre}
+
+\subsection{Passage à la limite dans les inégalités}
+\label{subsec:passage_limite_inegalites}
+
+\begin{proposition}[Positivité de la limite]
+\label{prop:positivite_limite}
+Si $f$ est positive au voisinage de $a \in \overline{\R}$ et admet une limite finie $\ell \in \R$ en $a$, alors celle-ci est positive ou nulle ($\ell \ge 0$).
+\end{proposition}
+
+\begin{demonstration}
+Puisque $f \ge 0$ au voisinage de $a$, les fonctions $f$ et $|f|$ coïncident au voisinage de $a$. Donc, par le caractère local de la limite, il vient :
+$$ \lim_{x \to a} f(x) = \lim_{x \to a} |f(x)| $$
+Or, si l'on note $\ell = \lim\limits_{x \to a} f(x)$, alors par continuité de la valeur absolue, $\lim\limits_{x \to a} |f(x)| = |\ell|$. Par unicité de la limite, on a $\ell = |\ell|$, donc $\ell \ge 0$. (On peut aussi procéder par l'absurde comme au chapitre précédent.)
+\end{demonstration}
+
+\begin{corollaire}[Compatibilité avec les inégalités larges]
+\label{cor:inegalites_larges_fonc}
+Soient $f$ et $g$ deux fonctions définies au voisinage de $a \in \overline{\R}$ admettant des limites finies en $a$. Si $f \le g$ au voisinage de $a$, alors :
+$$ \lim_{x \to a} f(x) \le \lim_{x \to a} g(x) $$
+\end{corollaire}
+
+\begin{demonstration}
+On peut procéder par l'absurde (cf. démonstration pour les suites) ou directement : on a $g - f \ge 0$ au voisinage de $a$. D'après la \lien{prop:positivite_limite}{proposition précédente}, $\lim\limits_{x \to a} (g - f)(x) \ge 0$, c'est-à-dire par linéarité de la limite :
+$$ \lim_{x \to a} g(x) - \lim_{x \to a} f(x) \ge 0 $$
+Donc $\lim\limits_{x \to a} f(x) \le \lim\limits_{x \to a} g(x)$.
+\end{demonstration}
+
+\begin{remarque}[Non-conservation des inégalités strictes]
+\textbf{Attention :} Une inégalité stricte $f(x) < g(x)$ au voisinage de $a$ n'implique pas une inégalité stricte entre les limites.
+\end{remarque}
+
+\begin{exemples}[Inégalité stricte devenant large à la limite]
+Pour tout $x \in \R$, on a $f(x) = 0 < g(x) = \mathrm{e}^x$, mais en $a = -\infty$ :
+$$ \lim_{x \to -\infty} f(x) = 0 = \lim_{x \to -\infty} g(x) $$
+
+\begin{center}
+\begin{tikzpicture}
+  \begin{axis}[
+    width=10.5cm, height=5cm,
+    axis lines=middle,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=-4.5, xmax=1.8,
+    ymin=-0.4, ymax=3.2,
+    xtick={-4, -2, 0, 1},
+    ytick={1, 2, 3},
+    grid=major,
+    grid style={gray!20},
+    legend pos=north west,
+    legend style={font=\scriptsize}
+  ]
+    \addplot[domain=-4.5:1.8, samples=200, bleu, very thick] {0};
+    \addlegendentry{$f(x) = 0$}
+    \addplot[domain=-4.5:1.2, samples=200, bordeaux, very thick] {exp(x)};
+    \addlegendentry{$g(x) = \mathrm{e}^x > f(x)$}
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Théorème des gendarmes}
+\label{subsec:theoreme_gendarmes_fonc}
+
+\begin{theoreme}[Théorème d'encadrement / des gendarmes]
+\label{thm:gendarmes_fonc}
+Soient $f, g, h$ trois fonctions définies au voisinage de $a \in \overline{\R}$ telles que $f \le g \le h$ au voisinage de $a$. Si $f$ et $h$ possèdent des limites en $a$ dans $\overline{\R}$ qui sont égales, alors $g$ admet aussi cette limite en $a$ :
+$$ \lim_{x \to a} g(x) = \lim_{x \to a} f(x) = \lim_{x \to a} h(x) $$
+\end{theoreme}
+
+\begin{demonstration}
+Notons $\ell \in \overline{\R}$ la limite commune de $f$ et $h$ en $a$ :
+\begin{itemize}
+  \item \cas{Si $\ell = +\infty$ :} On a $g \ge f$ au voisinage de $a$ et $\lim\limits_{x \to a} f(x) = +\infty$, donc par la \lien{prop:comparaison_ref}{proposition de comparaison}, $\lim\limits_{x \to a} g(x) = +\infty$.
+  \item \cas{Si $\ell = -\infty$ :} On a $g \le h$ au voisinage de $a$ et $\lim\limits_{x \to a} h(x) = -\infty$, donc $\lim\limits_{x \to a} g(x) = -\infty$.
+  \item \cas{Si $\ell \in \R$ :} Rédigeons la preuve dans le cas où $a \in \R$, en notant $\D$ un voisinage commun de $a$ dans $\D_f \cap \D_g \cap \D_h$. Soit $\varepsilon > 0$. Il existe $\eta_1 > 0$ et $\eta_2 > 0$ tels que :
+  \begin{align*}
+  \forall x \in \D, \quad |x - a| \le \eta_1 &\implies \ell - \varepsilon \le h(x) \le \ell + \varepsilon \\
+  \forall x \in \D, \quad |x - a| \le \eta_2 &\implies \ell - \varepsilon \le f(x) \le \ell + \varepsilon
+  \end{align*}
+  De plus, il existe $h_0 > 0$ tel que :
+  $$ \forall x \in \D, \quad |x - a| \le h_0 \implies f(x) \le g(x) \le h(x) $$
+  Posons $\eta = \min(\eta_1, \eta_2, h_0) > 0$. Alors, pour tout $x \in \D$ tel que $|x - a| \le \eta$ :
+  $$ \ell - \varepsilon \le f(x) \le g(x) \le h(x) \le \ell + \varepsilon \implies \ell - \varepsilon \le g(x) \le \ell + \varepsilon \implies |g(x) - \ell| \le \varepsilon $$
+  Donc $\lim\limits_{x \to a} g(x) = \ell$.
+\end{itemize}
+\end{demonstration}
+
+\begin{exemples}[Application du théorème des gendarmes]
+Soit $f : x \longmapsto \frac{x + \sin(x)}{x + 2}$, définie sur $\D_f = \R \setminus \{-2\}$. Déterminons sa limite en $a = +\infty$.
+
+Pour tout $x \ge 0$, comme $-1 \le \sin(x) \le 1$, on a :
+$$ x - 1 \le x + \sin(x) \le x + 1 $$
+De plus, pour tout $x \ge 0$, on a $x + 2 > 0$, donc en divisant par $x + 2$ :
+$$ \forall x \ge 0, \quad \frac{x - 1}{x + 2} \le \frac{x + \sin(x)}{x + 2} \le \frac{x + 1}{x + 2} $$
+Or :
+$$ \lim_{x \to +\infty} \frac{x - 1}{x + 2} = 1 \qquad \text{et} \qquad \lim_{x \to +\infty} \frac{x + 1}{x + 2} = 1 $$
+Donc, par le \lien{thm:gendarmes_fonc}{théorème des gendarmes}, $\lim\limits_{x \to +\infty} f(x) = 1$.
+
+\begin{center}
+\begin{tikzpicture}
+  \begin{axis}[
+    width=11cm, height=5.2cm,
+    axis lines=middle,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=0, xmax=18,
+    ymin=-0.6, ymax=1.5,
+    xtick={0, 5, 10, 15},
+    ytick={0.5, 1},
+    grid=major,
+    grid style={gray!20},
+    legend pos=south east,
+    legend style={font=\scriptsize}
+  ]
+    \addplot[domain=0:18, samples=200, vert, dashed, thick] {(x+1)/(x+2)};
+    \addlegendentry{$\frac{x+1}{x+2}$}
+    \addplot[domain=0:18, samples=250, bordeaux, very thick] {(x+sin(deg(x)))/(x+2)};
+    \addlegendentry{$f(x) = \frac{x+\sin(x)}{x+2}$}
+    \addplot[domain=0:18, samples=200, bleu, dashed, thick] {(x-1)/(x+2)};
+    \addlegendentry{$\frac{x-1}{x+2}$}
+    \addplot[domain=0:18, samples=50, orange, dotted, thick] {1};
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Limite à droite, limite à gauche}
+\label{subsec:limite_droite_gauche}
+
+Dans ce paragraphe, $a$ désigne un réel ($a \in \R$).
+
+\begin{definition}[Limite à droite et limite à gauche]
+\label{def:limite_droite_gauche}
+Soit $f$ une fonction définie sur $\D_f \subset \R$ et $\ell \in \overline{\R}$.
+\begin{enumerate}
+  \item La fonction $f$ admet $\ell$ pour \mot{limite à droite en $a$} si la restriction de $f$ à $\D_f \cap \,]a, +\infty[$ admet $\ell$ pour limite en $a$. On note alors :
+  $$ \lim_{a^+} f = \ell, \qquad \lim_{x \to a^+} f(x) = \ell, \qquad \lim_{\substack{x \to a \\ x > a}} f(x) = \ell \qquad \text{ou} \qquad f(x) \xrightarrow[x \to a^+]{} \ell $$
+  \item La fonction $f$ admet $\ell$ pour \mot{limite à gauche en $a$} si la restriction de $f$ à $\D_f \cap \,]-\infty, a[$ admet $\ell$ pour limite en $a$. On note alors :
+  $$ \lim_{a^-} f = \ell, \qquad \lim_{x \to a^-} f(x) = \ell, \qquad \lim_{\substack{x \to a \\ x < a}} f(x) = \ell \qquad \text{ou} \qquad f(x) \xrightarrow[x \to a^-]{} \ell $$
+\end{enumerate}
+\end{definition}
+
+\begin{remarque}[Précisions sur les limites à droite et à gauche]
+\begin{enumerate}
+  \item Contrairement à la définition de la limite en $a$, l'existence de $\lim\limits_{a^+} f$ ou $\lim\limits_{a^-} f$, lorsque $a \in \D_f$, n'implique pas que cette limite soit égale à $f(a)$.
+  \item Par définition, si $f$ admet une limite à droite en $a$, alors $a$ est adhérent à $\D_f \cap \,]a, +\infty[$ (en particulier, lorsque $\D_f$ est un intervalle contenant $a$ à gauche, il existe $h > 0$ tel que $]a, a + h[ \subset \D_f$).
+  \item On note parfois $f(a^+) = \lim\limits_{a^+} f$ et $f(a^-) = \lim\limits_{a^-} f$ : il s'agit d'une simple \mot{notation} (et non de l'évaluation de $f$ en de nouveaux nombres réels $a^+$ ou $a^-$).
+\end{enumerate}
+\end{remarque}
+
+\begin{exemples}[Fonction partie entière en $a = 1$]
+Considérons la fonction partie entière $E : \R \to \R, \; x \mapsto \lfloor x \rfloor$. Sur $[0, 1[$, on a $E_{|[0, 1[} = 0$, donc :
+$$ \lim_{\substack{x \to 1 \\ x < 1}} E(x) = 0 \neq E(1) = 1 $$
+\end{exemples}
+
+\begin{definition}[Continuité à droite, continuité à gauche]
+\label{def:continuite_droite_gauche}
+Soit $f$ une fonction définie en $a \in \D_f$. On dit que $f$ est :
+\begin{itemize}
+  \item \mot{continue à droite en $a$} si la restriction de $f$ à $\D_f \cap [a, +\infty[$ est continue en $a$, c'est-à-dire :
+  $$ \lim_{a^+} f = f(a) $$
+  \item \mot{continue à gauche en $a$} si la restriction de $f$ à $\D_f \cap \,]-\infty, a]$ est continue en $a$, c'est-à-dire :
+  $$ \lim_{a^-} f = f(a) $$
+\end{itemize}
+\end{definition}
+
+\begin{proposition}[Caractérisation de la limite et de la continuité par les limites à droite et à gauche]
+\label{prop:carac_limite_droite_gauche}
+Soit $f$ une fonction telle qu'il existe $h > 0$ vérifiant $]a - h, a + h[ \setminus \{a\} \subset \D_f$ :
+\begin{itemize}
+  \item Si $a \notin \D_f$ : $f$ admet une limite $\ell \in \overline{\R}$ en $a$ si et seulement si $f$ admet $\ell$ pour limite à droite et pour limite à gauche en $a$.
+  \item Si $a \in \D_f$ : $f$ est continue en $a$ si et seulement si $f$ est continue à droite et continue à gauche en $a$.
+\end{itemize}
+\end{proposition}
+
+\begin{demonstration}
+Immédiat en appliquant les définitions de limite en $a$, de limite à droite et de limite à gauche (en prenant $\eta = \min(\eta_1, \eta_2)$ à partir des voisinages à droite et à gauche).
+\end{demonstration}
+
+\begin{exemples}[Étude de continuité via les limites à droite et à gauche]
+\begin{enumerate}
+  \item Soit $f : \R \to \R$ définie par :
+  $$ f(x) = \begin{cases} 0 & \text{si } x \le 0 \\ \mathrm{e}^{-\frac{1}{x}} & \text{si } x > 0 \end{cases} $$
+  On a :
+  $$ \lim_{\substack{x \to 0 \\ x > 0}} f(x) = \lim_{\substack{x \to 0 \\ x > 0}} \mathrm{e}^{-\frac{1}{x}} = 0 = f(0) \qquad \text{et} \qquad \lim_{\substack{x \to 0 \\ x < 0}} f(x) = \lim_{\substack{x \to 0 \\ x < 0}} 0 = 0 = f(0) $$
+  Donc $f$ est continue en $0$.
+
+  \item La fonction partie entière $E : \R \to \Z \subset \R$ est \mot{continue à droite} en tout entier $a = n \in \Z$, car $E_{|[n, +\infty[}$ coïncide au voisinage de $n$ (sur $[n, n+1[$) avec la fonction constante égale à $n = E(n)$.
+
+  En revanche, elle n'est \mot{pas continue à gauche} en $a = n \in \Z$, car $E_{|]-\infty, n[}$ coïncide au voisinage de $n$ (sur $[n-1, n[$) avec la fonction constante égale à $n - 1$, d'où :
+  $$ \lim_{\substack{x \to n \\ x < n}} E(x) = n - 1 \neq n = E(n) $$
+  A fortiori, si $a \in \Z$, la fonction $E$ n'est pas continue en $a$.
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}
+  \begin{axis}[
+    width=10.5cm, height=5cm,
+    axis lines=middle,
+    xlabel={$x$}, ylabel={$E(x)$},
+    xmin=-2.3, xmax=3.3,
+    ymin=-2.4, ymax=3.4,
+    xtick={-2, -1, 0, 1, 2, 3},
+    ytick={-2, -1, 0, 1, 2, 3},
+    grid=major,
+    grid style={gray!20}
+  ]
+    \foreach \k in {-2,-1,0,1,2} {
+      \addplot[domain=\k:\k+1, samples=2, bleu, very thick] {\k};
+      \addplot[only marks, mark=*, mark size=2.2pt, bleu] coordinates {(\k, \k)};
+      \addplot[only marks, mark=o, mark size=2.2pt, bleu, fill=white] coordinates {(\k+1, \k)};
+    }
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Fonctions monotones et limites}
+\label{subsec:fonctions_monotones_limites}
+
+\begin{theoreme}[Théorème de la limite monotone]
+\label{thm:limite_monotone_fonc}
+Soit $f$ une fonction \mot{croissante} définie sur un intervalle ouvert $]a, b[$ avec $a \in \overline{\R}$, $b \in \overline{\R}$ et $a < b$ :
+\begin{itemize}
+  \item Si $f$ est \mot{majorée}, alors elle admet en $b$ une limite finie égale à $\sup\limits_{]a, b[} f$.
+  \item Si $f$ n'est \mot{pas majorée}, alors $\lim\limits_{b} f = +\infty$.
+  \item Si $f$ est \mot{minorée}, alors elle admet en $a$ une limite finie égale à $\inf\limits_{]a, b[} f$.
+  \item Si $f$ n'est \mot{pas minorée}, alors $\lim\limits_{a} f = -\infty$.
+\end{itemize}
+\end{theoreme}
+
+\begin{demonstration}
+Notons $E = f(]a, b[) = \{ f(x) \mid x \in \,]a, b[ \}$, qui est une partie non vide de $\R$ (puisque $a < b$).
+
+\begin{enumerate}
+  \item \cas{Cas où $f$ est majorée :} Alors $E$ est une partie non vide et majorée de $\R$, donc elle possède une borne supérieure finie, notée $\ell = \sup\limits_{]a, b[} f \in \R$. Montrons que $\lim\limits_{b} f = \ell$.
+
+  Soit $\varepsilon > 0$. Par la caractérisation de la borne supérieure de $E$, il existe $y_0 \in E$ tel que :
+  $$ \ell - \varepsilon < y_0 \le \ell $$
+  Or il existe $x_0 \in \,]a, b[$ tel que $y_0 = f(x_0)$. Par croissance de $f$ sur $]a, b[$, pour tout $x \in \,]a, b[$ tel que $x \ge x_0$, on a $y_0 \le f(x) \le \ell$, donc :
+  $$ \ell - \varepsilon < y_0 \le f(x) \le \ell \implies |f(x) - \ell| = \ell - f(x) \le \varepsilon $$
+  On a ainsi prouvé :
+  $$ \forall \varepsilon > 0, \quad \exists x_0 \in \,]a, b[, \quad \forall x \in \,]a, b[, \quad x \ge x_0 \implies |f(x) - \ell| \le \varepsilon $$
+  \begin{itemize}
+    \item Si $b = +\infty$, on reconnaît directement $\lim\limits_{+\infty} f = \ell$.
+    \item Si $b \in \R$, on pose $\eta = b - x_0 > 0$. Alors, pour tout $x \in \,]a, b[$, $|x - b| = b - x \le \eta \iff x \ge x_0$, d'où $|f(x) - \ell| \le \varepsilon$, et l'on reconnaît $\lim\limits_{b} f = \ell$.
+  \end{itemize}
+
+  \item \cas{Cas où $f$ n'est pas majorée :} Cela signifie $\text{non}\big(\exists M \in \R, \; \forall x \in \,]a, b[, \; f(x) \le M\big)$, c'est-à-dire :
+  $$ \forall M \in \R, \quad \exists x \in \,]a, b[, \quad f(x) > M $$
+  Soit $M \in \R$. Il existe $x_0 \in \,]a, b[$ tel que $f(x_0) > M$. Par croissance de $f$ sur $]a, b[$ :
+  $$ \forall x \in \,]a, b[, \quad x \ge x_0 \implies f(x) \ge f(x_0) > M $$
+  Donc :
+  $$ \forall M \in \R, \quad \exists x_0 \in \,]a, b[, \quad \forall x \in \,]a, b[, \quad x \ge x_0 \implies f(x) > M $$
+  En distinguant comme précédemment les cas $b \in \R$ et $b = +\infty$, on en déduit $\lim\limits_{b} f = +\infty$.
+
+  \item \cas{Limites en $a$ :} Les démonstrations pour les limites en $a$ sont similaires ; elles peuvent aussi se déduire des deux cas précédents en considérant la fonction croissante $g : \,]-b, -a[ \to \R, \; x \mapsto -f(-x)$.
+\end{enumerate}
+\end{demonstration}
+
+\begin{remarque}[Variantes et extensions du théorème de la limite monotone]
+\begin{enumerate}
+  \item Il existe des résultats analogues pour $f$ \mot{décroissante} sur $]a, b[$ (en inversant $\sup$ et $\inf$, ainsi que $+\infty$ et $-\infty$, ou en appliquant le théorème à $-f$).
+  \item \textbf{Nécessité de l'hypothèse « $I$ est ouvert » :} Si l'intervalle $I$ n'est pas ouvert, une fonction croissante et majorée sur $I$ n'admet pas nécessairement de limite en une borne appartenant à $I$.
+
+  \textbf{Exemple :} La fonction $f : \,]0, 1] \to \R$ définie par :
+  $$ f(x) = \begin{cases} 0 & \text{si } x \neq 1 \\ 1 & \text{si } x = 1 \end{cases} $$
+  est croissante et majorée sur $]0, 1]$, mais n'admet pas de limite en $1$ (bien qu'elle admette une limite à gauche en $1$, égale à $0$).
+  \item \textbf{Cas d'un intervalle $I$ quelconque (non ouvert) :} Si $f : I \to \R$ est monotone sur un intervalle $I$ quelconque, on peut appliquer le théorème précédent à la restriction de $f$ à l'intérieur $\mathring{I}$ (c'est-à-dire $I$ privé de ses bornes) :
+  \begin{itemize}
+    \item Si $b = \sup(I) \in I$ et $f : I \to \R$ est croissante, alors $f$ est majorée par $f(b)$ sur $I$. A fortiori, $f_{|\mathring{I}}$ est croissante et majorée, donc $f_{|\mathring{I}}$ possède une limite finie en $b$ qui est $\le f(b)$ : autrement dit, $f$ admet une \mot{limite à gauche en $b$} vérifiant $\lim\limits_{b^-} f \le f(b)$.
+    \item Si $a = \inf(I) \in I$ et $f : I \to \R$ est croissante, alors $f$ est minorée par $f(a)$ sur $I$. A fortiori, $f_{|\mathring{I}}$ est croissante et minorée, donc $f$ admet une \mot{limite à droite en $a$} vérifiant $\lim\limits_{a^+} f \ge f(a)$.
+  \end{itemize}
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}
+  \begin{axis}[
+    width=10.5cm, height=5.2cm,
+    axis lines=middle,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=-0.4, xmax=3.6,
+    ymin=-0.4, ymax=3.4,
+    xtick={0.5, 1.8, 3.1},
+    xticklabels={$a$, $x_0$, $b$},
+    ytick={2.7},
+    yticklabels={$\ell = \sup_{]a,b[} f$},
+    grid=major,
+    grid style={gray!20}
+  ]
+    \addplot[domain=0.5:3.1, samples=200, bleu, very thick] {2.7 - 2.3*exp(-1.5*(x-0.5))};
+    \addplot[domain=0.5:3.1, samples=50, bordeaux, dashed, thick] {2.7};
+    \addplot[only marks, mark=o, mark size=2.3pt, bleu, fill=white] coordinates {(3.1, 2.7)};
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+\end{remarque}
+
+\begin{theoreme}[Existence des limites à droite et à gauche d'une fonction monotone]
+\label{thm:monotone_lim_droite_gauche}
+Une application monotone sur un intervalle $I$ admet des limites finies à droite et à gauche en tout point $a \in \mathring{I}$ (c'est-à-dire en tout point qui n'est pas une extrémité de $I$).
+\end{theoreme}
+
+\begin{demonstration}
+Quitte à remplacer $f$ par $-f$, on peut supposer $f$ croissante sur $I$.
+
+Soit $a \in \mathring{I}$ (c'est-à-dire $a \in I$ sans être une extrémité de $I$). Alors la restriction de $f$ à $I \cap \,]a, +\infty[$ est croissante et minorée par $f(a)$ ; d'après le \lien{thm:limite_monotone_fonc}{théorème de la limite monotone}, elle possède donc une limite finie en $a$ qui est $\ge f(a)$, c'est-à-dire que $f$ possède une limite à droite en $a$ vérifiant $\lim\limits_{a^+} f \ge f(a)$.
+
+De même, la restriction de $f$ à $I \cap \,]-\infty, a[$ est croissante et majorée par $f(a)$ ; elle possède donc une limite finie à gauche en $a$ vérifiant $\lim\limits_{a^-} f \le f(a)$.
+
+On a ainsi l'encadrement fondamental :
+$$ \cadre{\forall a \in \mathring{I}, \quad \lim_{a^-} f \le f(a) \le \lim_{a^+} f} $$
+\end{demonstration}
+
+\begin{lemme}[Séparation des sauts d'une fonction croissante]
+\label{lem:sauts_monotone}
+Soit $f : I \to \R$ une fonction croissante sur un intervalle $I$. Alors :
+$$ \forall x, y \in I, \quad x < y \implies \lim_{x^+} f \le \lim_{y^-} f $$
+\end{lemme}
+
+\begin{demonstration}
+Soient $x, y \in I$ avec $x < y$. L'intervalle $]x, y[$ est non vide et inclus dans $I$, donc :
+$$ \lim_{x^+} f = \lim_{\substack{z \to x \\ z > x}} f(z) = \lim_{\substack{z \to x \\ z \in \,]x, y[}} f(z) $$
+Or, pour tout $z \in \,]x, y[$, on a $f(z) \le \sup\limits_{]x, y[} f = \lim\limits_{y^-} f$. Par préservation des inégalités larges à la limite quand $z \to x^+$, on obtient :
+$$ \lim_{x^+} f \le \lim_{y^-} f $$
+\end{demonstration}
+
+\begin{remarque}[Conséquence sur les intervalles de saut]
+Si $x, y \in I$ vérifient $x < y$, on a donc :
+$$ \lim_{x^-} f \le f(x) \le \lim_{x^+} f \le \lim_{y^-} f \le f(y) \le \lim_{y^+} f $$
+Il en résulte que les intervalles ouverts $\left]\lim\limits_{x^-} f, \lim\limits_{x^+} f\right[$ et $\left]\lim\limits_{y^-} f, \lim\limits_{y^+} f\right[$ sont \mot{disjoints}.
+
+De plus, si $x$ et $y$ sont deux points de discontinuité de $f$ dans $\mathring{I}$, alors $\lim\limits_{x^-} f < \lim\limits_{x^+} f$ et $\lim\limits_{y^-} f < \lim\limits_{y^+} f$, donc ces deux intervalles sont \mot{non vides et disjoints}.
+\end{remarque}
+
+\begin{theoreme}[Au plus dénombrabilité des points de discontinuité d'une fonction monotone]
+\label{thm:discontinuite_denombrable}
+Si une fonction $f$ est monotone sur un intervalle $I$, alors l'ensemble de ses points de discontinuité est \mot{au plus dénombrable}.
+\end{theoreme}
+
+\begin{demonstration}
+Quitte à remplacer $f$ par $-f$, supposons $f$ croissante sur $I$. Notons $\mathrm{Disc}(f, I)$ l'ensemble des points de discontinuité de $f$ sur $I$. Comme $I$ possède au plus deux extrémités, il suffit de montrer que $\mathrm{Disc}(f, \mathring{I})$ est au plus dénombrable.
+
+\textbf{Première démonstration (via la densité de $\Q$ dans $\R$) :}
+Pour tout $x \in \mathrm{Disc}(f, \mathring{I})$, l'intervalle ouvert $\left]\lim\limits_{x^-} f, \lim\limits_{x^+} f\right[$ est non vide, donc par densité de $\Q$ dans $\R$ :
+$$ \left]\lim_{x^-} f, \lim_{x^+} f\right[ \cap \Q \neq \emptyset $$
+On peut ainsi choisir un rationnel $r_x \in \left]\lim\limits_{x^-} f, \lim\limits_{x^+} f\right[ \cap \Q$ (en invoquant l'axiome du choix, ou plus élémentairement en fixant une bijection $\N \to \Q, \; n \mapsto q_n$ et en prenant pour $r_x$ le rationnel $q_n$ d'indice $n$ minimal dans cette intersection).
+
+On définit ainsi une application :
+$$ r : \begin{array}[t]{rcl}
+\mathrm{Disc}(f, \mathring{I}) & \longrightarrow & \Q \\
+x & \longmapsto & r_x
+\end{array} $$
+Cette application $r$ est \mot{injective} : en effet, si $x, y \in \mathrm{Disc}(f, \mathring{I})$ vérifient $x \neq y$, par exemple $x < y$, alors $r_x$ et $r_y$ appartiennent respectivement aux intervalles disjoints $\left]\lim\limits_{x^-} f, \lim\limits_{x^+} f\right[$ et $\left]\lim\limits_{y^-} f, \lim\limits_{y^+} f\right[$, donc $r_x \neq r_y$.
+
+Comme $\Q$ est dénombrable et $r$ est injective, $\mathrm{Disc}(f, \mathring{I})$ est \mot{au plus dénombrable}.
+
+\medskip
+\textbf{Seconde démonstration (sans axiome du choix ni densité de $\Q$, par amplitude des sauts) :}
+On remarque que pour tout $x \in \mathring{I}$ :
+$$ x \in \mathrm{Disc}(f, \mathring{I}) \iff \lim_{x^-} f < \lim_{x^+} f \iff \exists n \in \N^*, \quad \lim_{x^+} f - \lim_{x^-} f \ge \frac{1}{n} $$
+Donc $\mathrm{Disc}(f, \mathring{I}) = \bigcup\limits_{n \ge 1} D_n$, où pour tout $n \in \N^*$ :
+$$ D_n = \left\{ x \in \mathring{I} \;\middle|\; \lim_{x^+} f - \lim_{x^-} f \ge \frac{1}{n} \right\} $$
+\begin{itemize}
+  \item \cas{Cas où $I$ est un segment $[a, b]$ ($a < b$) :} Montrons que pour tout $n \in \N^*$, $D_n$ est \mot{fini}. Si $x_1 < x_2 < \dots < x_N$ sont $N$ éléments distincts de $D_n$, alors les intervalles ouverts $\left]\lim\limits_{x_i^-} f, \lim\limits_{x_i^+} f\right[$ ($1 \le i \le N$) sont deux à deux disjoints, chacun est de longueur $\ge \frac{1}{n}$, et tous sont inclus dans $[f(a), f(b)]$, qui est de longueur $f(b) - f(a)$. La somme de leurs longueurs est donc majorée par $f(b) - f(a)$ :
+  $$ \sum_{i=1}^N \left(\lim_{x_i^+} f - \lim_{x_i^-} f\right) \le f(b) - f(a) \implies \frac{N}{n} \le f(b) - f(a) \implies N \le n\big(f(b) - f(a)\big) $$
+  Ainsi, $D_n$ est fini. Par conséquent, $\mathrm{Disc}(f, ]a, b[) = \bigcup\limits_{n \ge 1} D_n$ est une réunion dénombrable d'ensembles finis, donc est au plus dénombrable.
+
+  \item \cas{Cas général (intervalle $I$ quelconque) :} Tout intervalle $I$ peut s'écrire comme une réunion dénombrable de segments emboîtés : $I = \bigcup\limits_{n \in \N} [a_n, b_n]$. Alors :
+  $$ \mathrm{Disc}(f, I) = \bigcup_{n \in \N} \mathrm{Disc}(f, [a_n, b_n]) $$
+  En tant que réunion dénombrable d'ensembles au plus dénombrables, $\mathrm{Disc}(f, I)$ est au plus dénombrable.
+\end{itemize}
+\end{demonstration}
+
+%==================================================================
+% IV - THÉORÈME DE COMPOSITION DES LIMITES
+%==================================================================
+\newpage
+\section{Théorème de composition des limites}
+\label{sec:composition_limites}
+
+\subsection{Image d'une suite convergente par une fonction}
+\label{subsec:image_suite_convergente}
+
+\begin{theoreme}[Caractérisation séquentielle — Sens direct]
+\label{thm:image_suite_conv}
+Soient $a \in \overline{\R}$, $\ell \in \overline{\R}$ et $f$ une fonction telle que $\lim\limits_{a} f = \ell$. Si $u = (u_n)_{n \in \N}$ est une suite d'éléments de $\D_f$ telle que $\lim\limits_{n \to +\infty} u_n = a$, alors :
+$$ \lim_{n \to +\infty} f(u_n) = \ell $$
+\end{theoreme}
+
+\begin{demonstration}
+Rédigeons la preuve dans le cas où $a \in \R$ et $\ell \in \R$. Soit $\varepsilon > 0$. Comme $\lim\limits_{a} f = \ell$, il existe $\eta > 0$ tel que :
+$$ \forall x \in \D_f, \quad |x - a| \le \eta \implies |f(x) - \ell| \le \varepsilon $$
+Or $u_n \xrightarrow[n \to +\infty]{} a$, donc pour ce $\eta > 0$, il existe $n_0 \in \N$ tel que :
+$$ \forall n \in \N, \quad n \ge n_0 \implies |u_n - a| \le \eta $$
+Par composition des implications (puisque $u_n \in \D_f$ pour tout $n \in \N$), il vient :
+$$ \forall n \in \N, \quad n \ge n_0 \implies |f(u_n) - \ell| \le \varepsilon $$
+Ainsi, $\forall \varepsilon > 0, \; \exists n_0 \in \N, \; \forall n \in \N, \; n \ge n_0 \implies |f(u_n) - \ell| \le \varepsilon$, c'est-à-dire :
+$$ \lim_{n \to +\infty} f(u_n) = \ell $$
+\end{demonstration}
+
+\begin{exemples}[Calcul de limite de suite et critère d'absence de limite]
+\begin{enumerate}
+  \item \textbf{Calcul de limite d'une suite :} On a $n \sin\left(\frac{1}{n}\right) \xrightarrow[n \to +\infty]{} 1$, car $f(x) = \frac{\sin(x)}{x} \xrightarrow[x \to 0]{} 1$ et $\frac{1}{n} \xrightarrow[n \to +\infty]{} 0$, d'où $f\left(\frac{1}{n}\right) = n \sin\left(\frac{1}{n}\right) \xrightarrow[n \to +\infty]{} 1$.
+
+  \item \textbf{Application pratique : prouver qu'une fonction n'admet pas de limite en $a$.}
+  Considérons la fonction $f : x \in \R^* \longmapsto \sin\left(\frac{1}{x}\right) \in \R$. Montrons que $f$ n'a pas de limite en $0$.
+
+  Considérons les deux suites $(x_n)_{n \in \N}$ et $(y_n)_{n \in \N}$ d'éléments de $\R^*$ définies pour tout $n \in \N$ par :
+  $$ x_n = \frac{1}{\frac{\pi}{2} + 2n\pi} \qquad \text{et} \qquad y_n = \frac{1}{(n + 1)\pi} $$
+  On a bien $x_n \xrightarrow[n \to +\infty]{} 0$ et $y_n \xrightarrow[n \to +\infty]{} 0$, mais :
+  $$ f(x_n) = \sin\left(\frac{\pi}{2} + 2n\pi\right) = 1 \xrightarrow[n \to +\infty]{} 1 \qquad \text{et} \qquad f(y_n) = \sin\big((n + 1)\pi\big) = 0 \xrightarrow[n \to +\infty]{} 0 $$
+  Les suites $(f(x_n))_{n \in \N}$ et $(f(y_n))_{n \in \N}$ convergent vers des limites distinctes ($1 \neq 0$), donc $f$ n'admet pas de limite en $0$.
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}
+  \begin{axis}[
+    width=11cm, height=5cm,
+    axis lines=middle,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=-0.45, xmax=0.45,
+    ymin=-1.3, ymax=1.3,
+    xtick={-0.3, 0, 0.3},
+    ytick={-1, 1},
+    grid=major,
+    grid style={gray!20}
+  ]
+    \addplot[domain=-0.45:-0.015, samples=300, bleu, thick] {sin(deg(1/x))};
+    \addplot[domain=0.015:0.45, samples=300, bleu, thick] {sin(deg(1/x))};
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+\end{exemples}
+
+\begin{theoreme}[Réciproque — Caractérisation séquentielle de la limite]
+\label{thm:reciproque_carac_seq}
+Soit $f$ une fonction définie au voisinage de $a \in \overline{\R}$. Si, pour toute suite $(u_n)_{n \in \N}$ d'éléments de $\D_f$ qui tend vers $a$, la suite image $(f(u_n))_{n \in \N}$ possède une limite $\ell_u \in \overline{\R}$ quand $n \to +\infty$, alors cette limite $\ell_u$ est indépendante de la suite $(u_n)_{n \in \N}$ et, de plus :
+$$ \lim_{a} f = \ell $$
+\end{theoreme}
+
+\begin{demonstration}
+Rédigeons la preuve dans le cas où $a \in \R$. On suppose que, pour toute suite $(u_n)_{n \in \N} \in \D_f^{\N}$ telle que $u_n \xrightarrow[n \to +\infty]{} a$, il existe $\ell_u \in \overline{\R}$ tel que :
+$$ f(u_n) \xrightarrow[n \to +\infty]{} \ell_u $$
+
+\textbf{Étape 1 : Unicité de la limite séquentielle.}
+Soient $(u_n)_{n \in \N}$ et $(v_n)_{n \in \N}$ deux suites d'éléments de $\D_f$ telles que $u_n \xrightarrow[n \to +\infty]{} a$ et $v_n \xrightarrow[n \to +\infty]{} a$, et notons $\ell_u, \ell_v \in \overline{\R}$ les limites respectives de $(f(u_n))_{n \in \N}$ et $(f(v_n))_{n \in \N}$.
+
+Introduisons la suite panachée $(w_n)_{n \in \N}$ de $u$ et $v$, définie pour tout $n \in \N$ par :
+$$ \begin{cases} w_{2n} = u_n \\ w_{2n+1} = v_n \end{cases} $$
+Alors $(w_n)_{n \in \N}$ est une suite d'éléments de $\D_f$. Comme $w_{2n} \xrightarrow[n \to +\infty]{} a$ et $w_{2n+1} \xrightarrow[n \to +\infty]{} a$, on a $w_n \xrightarrow[n \to +\infty]{} a$. Par hypothèse, il existe donc $\ell_w \in \overline{\R}$ tel que :
+$$ f(w_n) \xrightarrow[n \to +\infty]{} \ell_w $$
+En particulier, par extraction des sous-suites d'indices pairs et impairs :
+$$ f(w_{2n}) \xrightarrow[n \to +\infty]{} \ell_w \qquad \text{et} \qquad f(w_{2n+1}) \xrightarrow[n \to +\infty]{} \ell_w $$
+Or $f(w_{2n}) = f(u_n)$ et $f(w_{2n+1}) = f(v_n)$. Par unicité de la limite, il vient $\ell_w = \ell_u$ et $\ell_v = \ell_w$, donc :
+$$ \ell_u = \ell_v $$
+On note désormais $\ell$ cette limite commune.
+
+\textbf{Étape 2 : Preuve que $\lim\limits_{a} f = \ell$ (dans le cas $\ell \in \R$).}
+Procédons par l'absurde : supposons $\text{non}\big(\forall \varepsilon > 0, \; \exists \eta > 0, \; \forall x \in \D_f, \; |x - a| \le \eta \implies |f(x) - \ell| \le \varepsilon\big)$, c'est-à-dire :
+$$ \exists \varepsilon > 0, \quad \forall \eta > 0, \quad \exists x \in \D_f, \quad |x - a| \le \eta \text{ et } |f(x) - \ell| > \varepsilon $$
+Choisissons un tel $\varepsilon > 0$. Pour tout $n \in \N^*$, $\eta = \frac{1}{n} > 0$, donc il existe $x_n \in \D_f$ tel que :
+$$ |x_n - a| \le \frac{1}{n} \qquad \text{et} \qquad |f(x_n) - \ell| > \varepsilon $$
+L'axiome du choix dénombrable assure l'existence d'une suite $(x_n)_{n \in \N^*} \in \D_f^{\N^*}$ vérifiant pour tout $n \in \N^*$ :
+$$ |x_n - a| \le \frac{1}{n} \qquad \text{et} \qquad |f(x_n) - \ell| > \varepsilon $$
+Ainsi, $x_n \xrightarrow[n \to +\infty]{} a$, mais $f(x_n) \not\xrightarrow[n \to +\infty]{} \ell$ (puisque $|f(x_n) - \ell| > \varepsilon$ pour tout $n \ge 1$). Contradiction ! Donc $\lim\limits_{a} f = \ell$.
+\end{demonstration}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Composition des limites}
+\label{subsec:composition_limites_fonc}
+
+\begin{theoreme}[Théorème de composition des limites]
+\label{thm:composition_limites}
+Soient $g$ une fonction admettant $\ell \in \overline{\R}$ pour limite en $b \in \overline{\R}$, et $f$ une fonction à valeurs dans $\D_g$ admettant $b$ pour limite en $a \in \overline{\R}$. Alors :
+$$ \lim_{a} (g \circ f) = \ell $$
+Autrement dit :
+$$ \left. \begin{array}{l} f(x) \xrightarrow[x \to a]{} b \\[4pt] g(y) \xrightarrow[y \to b]{} \ell \end{array} \right\} \implies g\big(f(x)\big) \xrightarrow[x \to a]{} \ell $$
+\end{theoreme}
+
+\begin{demonstration}
+Rédigeons la démonstration dans le cas où $a \in \R$, $b \in \R$ et $\ell \in \R$.
+
+Soit $\varepsilon > 0$. Comme $\lim\limits_{b} g = \ell$, il existe $\eta > 0$ tel que :
+$$ \forall y \in \D_g, \quad |y - b| \le \eta \implies |g(y) - \ell| \le \varepsilon $$
+Or $f(x) \xrightarrow[x \to a]{} b$, donc pour ce $\eta > 0$, il existe $\alpha > 0$ tel que :
+$$ \forall x \in \D_f, \quad |x - a| \le \alpha \implies |f(x) - b| \le \eta $$
+Comme $f$ est à valeurs dans $\D_g$ (pour tout $x \in \D_f$, $y = f(x) \in \D_g$), l'enchaînement des deux implications donne :
+$$ \forall x \in \D_f, \quad |x - a| \le \alpha \implies |f(x) - b| \le \eta \implies \big|g(f(x)) - \ell\big| \le \varepsilon $$
+On a donc prouvé :
+$$ \forall \varepsilon > 0, \quad \exists \alpha > 0, \quad \forall x \in \D_f, \quad |x - a| \le \alpha \implies \big|g(f(x)) - \ell\big| \le \varepsilon $$
+c'est-à-dire :
+$$ g\big(f(x)\big) \xrightarrow[x \to a]{} \ell $$
+\end{demonstration}
+
+\begin{exemples}[Application du théorème de composition]
+On sait que $\lim\limits_{x \to 0} \sqrt{x} = 0$ (avec $\sqrt{x} \in \R^*$ pour $x > 0$) et $\lim\limits_{y \to 0} \frac{\sin(y)}{y} = 1$. Donc, par composition des limites :
+$$ \lim_{x \to 0} \frac{\sin(\sqrt{x})}{\sqrt{x}} = 1 $$
+\end{exemples}
+
+%==================================================================
+% V - EXERCICES D'APPLICATION DIRECTE (ÉCHAUFFEMENT)
+%==================================================================
+\newpage
+\section{Exercices d'application directe (Échauffement)}
+\label{sec:exercices_application}
+
+\begin{exercice}[Calculs de limites et levées d'indétermination — Bibm@th]
+Déterminer les limites suivantes :
+\begin{enumerate}
+  \item $\lim\limits_{x \to 1} \left(\frac{1}{1 - x} - \frac{2}{1 - x^2}\right)$
+  \item $\lim\limits_{x \to 1} \frac{\sqrt{x} - 1}{x - 1}$
+  \item $\lim\limits_{x \to +\infty} \left(\sqrt{x^2 + 2x} - x\right)$
+  \item $\lim\limits_{x \to +\infty} \frac{4\sin^2(x) + 3\cos(5x)}{x}$
+\end{enumerate}
+\textbf{Source :} Bibm@th — \href{https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mpsi/feuillesexo/limitecontinuite&type=fexo}{Voir sur Bibm@th}
+\end{exercice}
+
+\begin{exercice}[Limites à droite et à gauche de la partie entière — Bibm@th]
+Étudier les limites à droite en $0$ des fonctions suivantes définies sur $\R_+^*$ :
+$$ f(x) = \left\lfloor \frac{1}{x} \right\rfloor, \qquad g(x) = x \left\lfloor \frac{1}{x} \right\rfloor, \qquad h(x) = x^2 \left\lfloor \frac{1}{x} \right\rfloor $$
+\textbf{Source :} Bibm@th — \href{https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mathsup/feuillesexo/limitecontinuite&type=fexo}{Voir sur Bibm@th}
+\end{exercice}
+
+\begin{exercice}[Continuité à droite et à gauche en un point de raccord — Bibm@th]
+On considère la fonction $f : \R \to \R$ définie par :
+$$ f(x) = \begin{cases} (a x)^2 & \text{si } x \le 1 \\ a \sin\left(\frac{\pi}{2} x\right) & \text{si } x > 1 \end{cases} $$
+où $a \in \R$ est un paramètre réel. Déterminer toutes les valeurs de $a \in \R$ pour lesquelles la fonction $f$ est continue sur $\R$.
+
+\textbf{Source :} Bibm@th — \href{https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mpsi/colles/limitecontinuite&type=fexo}{Voir sur Bibm@th}
+\end{exercice}
+
+\begin{exercice}[Caractérisation séquentielle et absence de limite — Exo7]
+Montrer, à l'aide de la caractérisation séquentielle de la limite, que la fonction $f : \R^* \to \R$ définie par $f(x) = \cos\left(\frac{1}{x}\right)$ n'admet pas de limite en $0$.
+
+\textbf{Source :} Exo7 — \href{https://exo7.emath.fr/ficpdf/fic00102.pdf}{Voir sur Exo7}
+\end{exercice}
+
+\begin{exercice}[Continuité de $\min(f, g)$ et $\max(f, g)$ — Maths-France]
+Soient $f$ et $g$ deux fonctions définies au voisinage de $x_0 \in \R$ et continues en $x_0$. Montrer que les fonctions $\min(f, g)$ et $\max(f, g)$ sont continues en $x_0$.
+
+\textbf{Source :} Maths-France — \href{https://maths-france.fr/math-sup/exercices/}{Voir sur Maths-France}
+\end{exercice}
+
+\end{document}
