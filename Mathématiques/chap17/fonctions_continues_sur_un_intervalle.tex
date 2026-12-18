@@ -1,0 +1,1015 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage[normalem]{ulem}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{decorations.pathreplacing, arrows.meta}
+\tcbuselibrary{skins, breakable}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{mathrsfs}
+\usepackage[
+  colorlinks=true,
+  linkcolor=bleu,
+  urlcolor=bleu,
+  citecolor=vert,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=2
+]{hyperref}
+\usepackage{bookmark}
+
+%==================================================================
+% COULEURS
+%==================================================================
+\definecolor{brun}{RGB}{140,90,15}
+\definecolor{bordeaux}{RGB}{150,30,45}
+\definecolor{bleu}{RGB}{40,100,170}
+\definecolor{bleuclair}{RGB}{228,239,250}
+\definecolor{vert}{RGB}{30,120,80}
+\definecolor{orange}{RGB}{205,100,20}
+\definecolor{violet}{RGB}{110,60,150}
+\definecolor{grisbleu}{RGB}{55,85,115}
+
+%==================================================================
+% STYLE DES LIENS INTERNES CLIQUABLES
+%==================================================================
+\let\oldhyperref\hyperref
+\renewcommand{\hyperref}[2][]{%
+  \oldhyperref[#1]{\textcolor{bleu}{\dotuline{#2}}}%
+}
+\newcommand{\lien}[2]{\hyperref[#1]{#2}}
+
+%==================================================================
+% RACCOURCIS MATHÉMATIQUES
+%==================================================================
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\cS}{\mathscr{S}}
+\newcommand{\cB}{\mathscr{B}}
+\newcommand{\cC}{\mathscr{C}}
+\newcommand{\dd}{\,\mathrm{d}}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\Argch}{Argch}
+\DeclareMathOperator{\sgn}{signe}
+\DeclareMathOperator{\longueur}{long}
+\newcommand{\llbracket}{[\![}
+\newcommand{\rrbracket}{]\!]}
+
+% Formule mise en valeur
+\newcommand{\cadre}[1]{%
+  \tcbox[on line,enhanced,colback=white,colframe=brun,arc=3pt,boxrule=0.7pt,
+         boxsep=3pt,left=2pt,right=2pt,top=1pt,bottom=1pt]{$\displaystyle #1$}}
+
+% Mot ou expression mis en valeur dans le texte
+\newcommand{\mot}[1]{\textcolor{bordeaux}{\textbf{#1}}}
+\newcommand{\cas}[1]{\textbf{\textcolor{orange}{#1}}}
+
+%==================================================================
+% PAGE, EN-TÊTE, TITRES
+%==================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{brun}{Mathématiques --- MPSI HX4}}
+\fancyhead[R]{\small\textcolor{brun}{Chapitre 17 : Fonctions continues sur un intervalle}}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{22pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{brun}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\renewcommand{\labelitemi}{\textcolor{bleu}{\textbullet}}
+
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\titleformat{\section}{\Large\scshape\color{bordeaux}}{\thesection\ ---\ }{0pt}{}[{\color{bordeaux}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\large\scshape\color{brun}}{\thesubsection.\ }{0pt}{}
+\titlespacing*{\section}{0pt}{18pt}{9pt}
+\titlespacing*{\subsection}{0pt}{14pt}{7pt}
+
+%==================================================================
+% BLOCS COLORÉS
+%==================================================================
+\newcommand{\titrebloc}[2]{\textsc{#1}\ifx\relax#2\relax\else\ \textsc{(#2)}\fi}
+\newcommand{\titreblocnum}[2]{\textsc{#1}\ifx\relax#2\relax\else~#2\fi}
+
+\tcbset{
+  bloc/.style={enhanced,breakable,arc=3pt,boxrule=0.8pt,
+    left=8pt,right=8pt,top=7pt,bottom=7pt,
+    fonttitle=\small,attach title to upper={\ \ },
+    before skip=12pt,after skip=12pt},
+  marge/.style={enhanced,breakable,frame hidden,arc=2pt,
+    left=10pt,right=6pt,top=6pt,bottom=6pt,
+    fonttitle=\small,attach title to upper={\ \ },
+    before skip=10pt,after skip=10pt}
+}
+
+\newtcolorbox{definition}[1][]{bloc, colback=brun!7,colframe=brun,coltitle=brun,colbacktitle=brun!7, title={\titrebloc{Définition}{#1}}}
+\newtcolorbox{proposition}[1][]{bloc, colback=bordeaux!5,colframe=bordeaux,coltitle=bordeaux,colbacktitle=bordeaux!5, title={\titrebloc{Proposition}{#1}}}
+\newtcolorbox{theoreme}[1][]{bloc, colback=bordeaux!8,colframe=bordeaux,boxrule=1.4pt, coltitle=bordeaux,colbacktitle=bordeaux!8, title={\titrebloc{Théorème}{#1}}}
+\newtcolorbox{demonstration}{marge, colback=bleuclair,borderline west={2.5pt}{0pt}{bleu}, before upper={\textcolor{bleu}{\small\scshape Démonstration.}\ }, after upper={\par\nopagebreak\hfill\textcolor{bleu}{$\blacksquare$}}}
+\newtcolorbox{remarque}[1][]{marge, colback=vert!6,borderline west={2.5pt}{0pt}{vert}, coltitle=vert!70!black,colbacktitle=vert!6, title={\titreblocnum{Remarque}{#1}}}
+\newtcolorbox{exemples}[1][Exemples]{marge, colback=orange!6,borderline west={2.5pt}{0pt}{orange}, coltitle=orange!85!black,colbacktitle=orange!6, title={\textsc{#1}}}
+\newtcolorbox{methode}[1][Méthode]{marge, colback=violet!6,borderline west={2.5pt}{0pt}{violet}, coltitle=violet,colbacktitle=violet!6, title={\textsc{#1}}}
+\newtcolorbox{lemme}[1][]{bloc, colback=bleu!5,colframe=bleu,coltitle=bleu,colbacktitle=bleu!5, title={\titrebloc{Lemme}{#1}}}
+\newtcolorbox{corollaire}[1][]{bloc, colback=orange!5,colframe=orange,coltitle=orange,colbacktitle=orange!5, title={\titrebloc{Corollaire}{#1}}}
+\newtcolorbox{synthese}[1][]{bloc, colback=violet!5,colframe=violet,coltitle=violet,colbacktitle=violet!5, title={\titrebloc{Synthèse}{#1}}}
+\newtcolorbox{exostd}[1][Feuille d'exercices --- Exercices associés]{marge, colback=grisbleu!7,borderline west={2.5pt}{0pt}{grisbleu}, coltitle=grisbleu!90!black,colbacktitle=grisbleu!7, title={\textsc{#1}}}
+\newtcolorbox{exercice}[1][]{bloc, colback=vert!5,colframe=vert,coltitle=vert!80!black,colbacktitle=vert!5, title={\titrebloc{Exercice}{#1}}}
+
+\begin{document}
+
+%==================================================================
+% TITRE DU CHAPITRE ET SOMMAIRE
+%==================================================================
+\begin{center}
+  {\LARGE\bfseries\scshape\color{bordeaux} Chapitre 17 --- Fonctions continues sur un intervalle}\\[6pt]
+  {\color{brun}\rule{0.65\textwidth}{1pt}}
+\end{center}
+
+\vspace{4pt}
+\tableofcontents
+\vspace{8pt}
+
+%==================================================================
+% I - FONCTION CONTINUE SUR UN INTERVALLE
+%==================================================================
+\newpage
+\section{Fonction continue sur un intervalle}
+\label{sec:fonction_continue_intervalle}
+
+\subsection{Définition}
+\label{subsec:def_continuite_intervalle}
+
+\begin{definition}[Continuité sur un intervalle]
+\label{def:continuite_intervalle}
+Soit $I$ un intervalle de $\R$. Une fonction $f : I \to \R$ est dite \mot{continue sur $I$} si $f$ est continue en tout point de $I$, c'est-à-dire :
+$$ \cadre{\forall a \in I, \quad \lim_{x \to a} f(x) = f(a)} $$
+On note $\cC(I)$ ou $\cC^0(I)$ l'ensemble des fonctions continues sur $I$.
+\end{definition}
+
+\begin{exemples}[Fonctions continues usuelles]
+Les fonctions polynomiales sont continues sur $\R$ : pour tout $P \in \R[X]$, la fonction polynomiale $x \mapsto P(x)$ appartient à $\cC(\R)$.
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Opérations sur les fonctions continues}
+\label{subsec:operations_continuite}
+
+Les théorèmes locaux d'opérations sur les fonctions continues en un point donnent immédiatement leur version globale sur un intervalle.
+
+\begin{proposition}[Opérations algébriques sur $\cC(I)$]
+\label{prop:operations_algebriques_CI}
+Soient $f$ et $g$ deux fonctions \lien{def:continuite_intervalle}{continues sur un intervalle $I$}.
+\begin{enumerate}
+  \item Pour tous $\lambda, \mu \in \R$, $\lambda f + \mu g$ est continue sur $I$.
+  \item Le produit $fg$ est continue sur $I$.
+  \item Si $g$ ne s'annule pas sur $I$, alors le quotient $\dfrac{f}{g}$ est continue sur $I$.
+\end{enumerate}
+En particulier, $\cC(I)$ est un \mot{$\R$-espace vectoriel} et un \mot{anneau commutatif} pour les opérations usuelles sur les fonctions.
+\end{proposition}
+
+\begin{proposition}[Composition de fonctions continues]
+\label{prop:composition_continuite}
+Soient $I$ et $J$ deux intervalles de $\R$. Si $f : I \to \R$ est continue sur $I$ et à valeurs dans $J$ ($f(I) \subset J$), et si $g : J \to \R$ est continue sur $J$, alors la composée $g \circ f : I \to \R$ est \mot{continue sur $I$}.
+\end{proposition}
+
+\begin{proposition}[Valeur absolue, $\sup$ et $\inf$ de fonctions continues]
+\label{prop:abs_sup_inf_continuite}
+Soit $I$ un intervalle de $\R$.
+\begin{itemize}
+  \item Si $f$ est continue sur $I$, alors $|f|$ est continue sur $I$.
+  \item Si $f$ et $g$ sont continues sur $I$, alors $\sup(f, g)$ et $\inf(f, g)$ (définies point par point par $x \mapsto \max(f(x), g(x))$ et $x \mapsto \min(f(x), g(x))$) sont continues sur $I$.
+\end{itemize}
+\end{proposition}
+
+\begin{demonstration}
+\begin{itemize}
+  \item La continuité de $|f|$ en chaque point de $I$ a été démontrée au chapitre précédent (conséquence de $\big||f(x)| - |f(a)|\big| \le |f(x) - f(a)|$).
+  \item Pour tous $x \in I$, on dispose des identités algébriques :
+  $$ \sup(f, g) = \frac{1}{2}\big(f + g + |f - g|\big) \qquad \text{et} \qquad \inf(f, g) = \frac{1}{2}\big(f + g - |f - g|\big) $$
+  La continuité de $\sup(f, g)$ et $\inf(f, g)$ sur $I$ découle alors directement des \lien{prop:operations_algebriques_CI}{opérations algébriques} et du premier point appliqué à $f - g$.
+\end{itemize}
+\end{demonstration}
+
+\begin{exemples}[Parties positive et négative d'une fonction continue]
+Si $f$ est continue sur $I$, alors les fonctions \mot{partie positive} et \mot{partie négative} de $f$, définies par :
+$$ f^+ = \sup(f, 0) \qquad \text{et} \qquad f^- = \sup(-f, 0) $$
+sont continues sur $I$ d'après la \lien{prop:abs_sup_inf_continuite}{proposition précédente}. De plus, on a les décompositions :
+$$ |f| = f^+ + f^- \qquad \text{et} \qquad f = f^+ - f^- $$
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Restrictions et recollement de continuité}
+\label{subsec:restrictions_recollement}
+
+\begin{proposition}[Continuité d'une restriction]
+\label{prop:restriction_continue}
+Soit $f : I \to \R$ une fonction continue sur un intervalle $I$. Sa restriction $f_{|J}$ à tout intervalle $J$ inclus dans $I$ est continue sur $J$.
+\end{proposition}
+
+\begin{demonstration}
+Évident en appliquant les définitions. Soit $a \in J$. Comme $a \in I$ et $f$ est continue en $a$, on a :
+$$ \forall \varepsilon > 0, \quad \exists \eta > 0, \quad \forall x \in I, \quad |x - a| \le \eta \implies |f(x) - f(a)| \le \varepsilon $$
+A fortiori, puisque $J \subset I$ :
+$$ \forall \varepsilon > 0, \quad \exists \eta > 0, \quad \forall x \in J, \quad |x - a| \le \eta \implies |f_{|J}(x) - f_{|J}(a)| \le \varepsilon $$
+Donc $f_{|J}$ est continue en tout point $a \in J$, c'est-à-dire que $f_{|J}$ est continue sur $J$.
+\end{demonstration}
+
+\begin{proposition}[Recollement de continuité en un point intérieur]
+\label{prop:recollement_continuite}
+Soit $a$ un élément de $I$ qui n'est pas une borne de $I$ (c'est-à-dire $a \in \mathring{I}$), et soit $f : I \to \R$ une fonction définie sur $I$.
+
+Si les restrictions de $f$ à $I \cap \,]-\infty, a]$ et à $I \cap [a, +\infty[$ sont toutes deux continues, alors $f$ est \mot{continue sur $I$}.
+\end{proposition}
+
+\begin{demonstration}
+Notons $J = I \cap \,]-\infty, a]$ et $K = I \cap [a, +\infty[$, et supposons $f_{|J}$ et $f_{|K}$ continues. Soit $x_0 \in I$ ; montrons que $f$ est continue en $x_0$.
+\begin{itemize}
+  \item \cas{Cas 1 : $x_0 > a$.} Alors $x_0 \in I \cap \,]a, +\infty[$. Comme $]a, +\infty[$ est ouvert, il existe $h > 0$ (par exemple $h = \frac{x_0 - a}{2}$) tel que $I \cap [x_0 - h, x_0 + h] \subset K$. Ainsi, $f$ et $f_{|K}$ coïncident au voisinage de $x_0$. Puisque $f_{|K}$ est continue en $x_0$, le caractère local de la limite entraîne que $f$ est continue en $x_0$.
+  \item \cas{Cas 2 : $x_0 < a$.} De même, $f$ et $f_{|J}$ coïncident au voisinage de $x_0$, donc $f$ est continue en $x_0$.
+  \item \cas{Cas 3 : $x_0 = a$.} La restriction de $f$ à $J = I \cap \,]-\infty, a]$ est continue en $a$, ce qui signifie exactement que $f$ est continue à gauche en $a$. De même, la continuité de $f_{|K}$ en $a$ signifie que $f$ est continue à droite en $a$. Comme $a \in \mathring{I}$, $f$ est définie sur un voisinage bilatéral de $a$, donc la continuité à gauche et à droite en $a$ assure que $f$ est continue en $a$.
+\end{itemize}
+Ainsi, $f$ est continue en tout point $x_0 \in I$, donc sur $I$.
+\end{demonstration}
+
+\begin{exemples}[Continuité de la fonction partie positive $x \mapsto \max(0, x)$]
+Soit $f : \R \to \R$ définie par :
+$$ f(x) = \begin{cases} 0 & \text{si } x \le 0 \\ x & \text{si } x \ge 0 \end{cases} $$
+Les restrictions de $f$ à $]-\infty, 0]$ et à $[0, +\infty[$ sont respectivement la fonction nulle et l'application identité $\mathrm{id}_{[0, +\infty[}$, qui sont toutes deux continues. D'après la \lien{prop:recollement_continuite}{proposition de recollement}, $f$ est continue sur $\R$.
+\end{exemples}
+
+%==================================================================
+% II - THÉORÈMES FONDAMENTAUX
+%==================================================================
+\newpage
+\section{Théorèmes fondamentaux}
+\label{sec:theoremes_fondamentaux}
+
+\subsection{Théorème des valeurs intermédiaires}
+\label{subsec:tvi}
+
+Ce théorème fondamental a été démontré rigoureusement par Bernard Bolzano (1781--1848).
+
+\begin{theoreme}[Théorème des valeurs intermédiaires (TVI)]
+\label{thm:tvi}
+Soit $f : I \to \R$ une fonction \lien{def:continuite_intervalle}{continue} sur un intervalle $I \subset \R$ (borné ou non, fermé ou non).
+
+Pour tous $a, b \in I$ et tout réel $y$ compris entre $f(a)$ et $f(b)$, il existe un réel $c$ compris entre $a$ et $b$ tel que :
+$$ \cadre{f(c) = y} $$
+\end{theoreme}
+
+\begin{center}
+\begin{tikzpicture}
+  \begin{axis}[
+    width=11cm, height=6.2cm,
+    axis lines=middle,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=0.3, xmax=4.7,
+    ymin=-0.3, ymax=3.4,
+    xtick={1, 2.149, 4},
+    xticklabels={$a$, $c$, $b$},
+    ytick={0.9, 1.9, 2.581},
+    yticklabels={$f(a)$, $y$, $f(b)$},
+    grid=major,
+    grid style={gray!15},
+    every axis x label/.style={at={(ticklabel* cs:1.02)}, anchor=west},
+    every axis y label/.style={at={(ticklabel* cs:1.02)}, anchor=south},
+  ]
+    % Courbe continue sur [a, b]
+    \addplot[domain=1:4, samples=200, bleu, very thick] {0.9 + 0.5*(x-1) + 0.6*sin(deg(2.2*(x-1)))};
+    % Droite horizontale y = 1.9
+    \addplot[domain=0.3:4.4, samples=2, bordeaux, dashed, thick] {1.9};
+    % Rappels pour a, f(a) et b, f(b)
+    \draw[dashed, gray!70] (axis cs:1,0) -- (axis cs:1,0.9) -- (axis cs:0,0.9);
+    \draw[dashed, gray!70] (axis cs:4,0) -- (axis cs:4,2.581) -- (axis cs:0,2.581);
+    % Rappel exact pour c = 2.149 (où f(c) = 1.9)
+    \draw[dashed, bordeaux] (axis cs:2.149,0) -- (axis cs:2.149,1.9);
+    \addplot[only marks, mark=*, mark size=2.5pt, bordeaux] coordinates {(2.149, 1.9)};
+    \addplot[only marks, mark=*, mark size=2.2pt, bleu] coordinates {(1, 0.9) (4, 2.581)};
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+
+\begin{demonstration}
+Supposons par exemple $a \le b$ et $f(a) \le f(b)$ (les autres cas s'en déduisent par symétrie ou en appliquant le résultat à $-f$). Si $y = f(a)$ ou $y = f(b)$, il suffit de prendre $c = a$ ou $c = b$. Supposons donc $f(a) < y < f(b)$ (et en particulier $a < b$).
+
+\textbf{Preuve 1 (par la propriété de la borne supérieure) :}
+Posons :
+$$ E_y = \{ x \in [a, b] \mid f(x) \le y \} $$
+On a $a \in E_y$ (puisque $f(a) \le y$), donc $E_y$ est une partie non vide de $\R$. De plus, $E_y$ est majorée par $b$. Par la propriété fondamentale de $\R$, $E_y$ admet une borne supérieure finie $c = \sup E_y \in [a, b]$. Montrons que $f(c) = y$ :
+\begin{itemize}
+  \item \cas{Montrons que $f(c) \le y$ :} Par caractérisation séquentielle de la borne supérieure, il existe une suite $(x_n)_{n \in \N}$ d'éléments de $E_y$ telle que $x_n \xrightarrow[n \to +\infty]{} c$. On a alors $\forall n \in \N, \; f(x_n) \le y$. Or $c \in [a, b] \subset I$ et $f$ est continue en $c$, donc $f(x_n) \xrightarrow[n \to +\infty]{} f(c)$. Par préservation des inégalités larges à la limite, il vient :
+  $$ f(c) \le y $$
+  \item \cas{Montrons que $f(c) = y$ :} Par l'absurde, supposons $f(c) < y$. Comme $y < f(b)$, on a $c \neq b$, donc $c \in [a, b[$. Par continuité de $f$ en $c$, pour $\varepsilon = y - f(c) > 0$, il existe $\eta > 0$ tel que :
+  $$ \forall x \in [a, b], \quad |x - c| \le \eta \implies |f(x) - f(c)| \le \varepsilon \implies f(x) \le f(c) + \varepsilon = y $$
+  En particulier, on peut choisir $x_0 \in \,]c, b]$ tel que $0 < x_0 - c \le \eta$ (par exemple $x_0 = \min(b, c + \eta)$). On a alors $f(x_0) \le y$, donc $x_0 \in E_y$, alors que $x_0 > c = \sup E_y$ : contradiction !
+\end{itemize}
+Ainsi $f(c) = y$ avec $c \in [a, b]$.
+
+\medskip
+\textbf{Preuve 2 (par dichotomie et segments emboîtés) :}
+Construisons par récurrence deux suites $(a_n)_{n \in \N}$ et $(b_n)_{n \in \N}$ d'éléments de $[a, b]$ telles que :
+$$ \forall n \in \N, \quad [a_{n+1}, b_{n+1}] \subset [a_n, b_n], \qquad b_n - a_n = \frac{b - a}{2^n} \qquad \text{et} \qquad f(a_n) \le y \le f(b_n) $$
+\begin{itemize}
+  \item \cas{Initialisation :} On pose $a_0 = a$ et $b_0 = b$ ; on a bien $f(a_0) \le y \le f(b_0)$.
+  \item \cas{Hérédité :} Supposons construits $a_n, b_n \in [a, b]$ tels que $a_n \le b_n$ et $f(a_n) \le y \le f(b_n)$. Posons le milieu $c_n = \frac{a_n + b_n}{2}$ :
+  \begin{itemize}
+    \item Si $f(c_n) \le y$, on pose $a_{n+1} = c_n$ et $b_{n+1} = b_n$ ; on a encore $f(a_{n+1}) \le y \le f(b_{n+1})$.
+    \item Si $f(c_n) > y$, on pose $a_{n+1} = a_n$ et $b_{n+1} = c_n$ ; on a encore $f(a_{n+1}) \le y \le f(b_{n+1})$.
+  \end{itemize}
+\end{itemize}
+La suite $\big([a_n, b_n]\big)_{n \in \N}$ est ainsi une suite de segments emboîtés dont la longueur $b_n - a_n = \frac{b - a}{2^n}$ tend vers $0$ quand $n \to +\infty$. D'après le théorème des segments emboîtés, il existe $c \in \R$ tel que :
+$$ \bigcap_{n \in \N} [a_n, b_n] = \{c\} $$
+En particulier, $c \in [a_0, b_0] = [a, b] \subset I$, $a_n \xrightarrow[n \to +\infty]{} c$ et $b_n \xrightarrow[n \to +\infty]{} c$. Comme $f$ est continue en $c$, il vient $f(a_n) \xrightarrow[n \to +\infty]{} f(c)$ et $f(b_n) \xrightarrow[n \to +\infty]{} f(c)$. En passant à la limite dans l'encadrement $f(a_n) \le y \le f(b_n)$ valable pour tout $n \in \N$, on obtient :
+$$ f(c) \le y \le f(c) \implies f(c) = y $$
+\end{demonstration}
+
+\begin{corollaire}[Corollaire 1 --- Théorème de Bolzano (changement de signe)]
+\label{cor:bolzano_signe}
+Si $f : [a, b] \to \R$ est continue et vérifie $f(a) f(b) \le 0$ (c'est-à-dire que $f$ change de signe aux bornes), alors il existe $c \in [a, b]$ tel que :
+$$ f(c) = 0 $$
+\end{corollaire}
+
+\begin{demonstration}
+Puisque $f(a)$ et $f(b)$ sont de signes opposés (ou l'un nul), $0$ appartient au segment d'extrémités $f(a)$ et $f(b)$, donc $0$ est une valeur intermédiaire de $f$ entre $f(a)$ et $f(b)$. Le \lien{thm:tvi}{théorème des valeurs intermédiaires} assure l'existence de $c \in [a, b]$ tel que $f(c) = 0$.
+\end{demonstration}
+
+\begin{corollaire}[Corollaire 2 --- Constance du signe d'une fonction continue ne s'annulant pas]
+\label{cor:signe_constant}
+Si $f$ est une fonction continue sur un intervalle $I$ qui ne s'annule pas sur $I$, alors $f$ est de \mot{signe constant} sur $I$ (soit $\forall x \in I, \; f(x) > 0$, soit $\forall x \in I, \; f(x) < 0$).
+\end{corollaire}
+
+\begin{demonstration}
+Par l'absurde, sinon il existerait $a, b \in I$ avec $a < b$ tels que $f(a) f(b) < 0$. D'après le \lien{cor:bolzano_signe}{corollaire 1} appliqué à la restriction de $f$ à $[a, b] \subset I$, $f$ s'annulerait en un point $c \in [a, b] \subset I$, ce qui contredit l'hypothèse.
+\end{demonstration}
+
+\begin{exemples}[Applications du TVI]
+\begin{enumerate}
+  \item \textbf{Existence d'une racine réelle pour tout polynôme réel de degré impair :} Soit $P \in \R[X]$ un polynôme de degré $n = \deg(P)$ impair, et notons $\widetilde{P} : \R \to \R, \; x \mapsto P(x)$ la fonction polynomiale associée.
+  \begin{itemize}
+    \item \textbf{Preuve :} Comme $n$ est impair, $\widetilde{P}$ admet des limites infinies et opposées en $+\infty$ et en $-\infty$ (l'une égale à $+\infty$ et l'autre à $-\infty$, selon le signe du coefficient dominant). Ainsi $\widetilde{P}$ prend au moins une valeur strictement positive et une valeur strictement négative. Comme $\widetilde{P}$ est continue sur $\R$, le \lien{cor:bolzano_signe}{corollaire 1 du TVI} assure l'existence d'un réel $c \in \R$ tel que $\widetilde{P}(c) = 0$, soit :
+    $$ \exists c \in \R, \quad P(c) = 0 $$
+  \end{itemize}
+  \item \textbf{Existence d'un point fixe :} Toute fonction continue $f : [a, b] \to [a, b]$ admet au moins un point fixe dans $[a, b]$, c'est-à-dire qu'il existe $c \in [a, b]$ tel que $f(c) = c$ \textit{(considérer $g(x) = f(x) - x$ aux bornes $a$ et $b$)}.
+\end{enumerate}
+\end{exemples}
+
+\begin{corollaire}[Corollaire 3 --- Image d'un intervalle par une fonction continue]
+\label{cor:image_intervalle}
+L'image d'un intervalle par une fonction continue est un \mot{intervalle}.
+\end{corollaire}
+
+\begin{demonstration}
+Soit $f : I \to \R$ une fonction continue sur un intervalle $I$, et soit $J$ un intervalle inclus dans $I$. Montrons que $f(J)$ est un intervalle de $\R$, c'est-à-dire une partie convexe de $\R$.
+
+Soient $y_1, y_2 \in f(J)$ avec $y_1 \le y_2$. Il existe $x_1, x_2 \in J$ tels que $y_1 = f(x_1)$ et $y_2 = f(x_2)$. Montrons que $[y_1, y_2] \subset f(J)$.
+
+Soit $y \in [y_1, y_2]$. Par le \lien{thm:tvi}{théorème des valeurs intermédiaires} appliqué à $f$ entre $x_1$ et $x_2$, il existe un réel $x$ compris entre $x_1$ et $x_2$ tel que $y = f(x)$. Or $x_1, x_2 \in J$ et $J$ est un intervalle, donc le segment d'extrémités $x_1$ et $x_2$ est inclus dans $J$. En particulier, $x \in J$, d'où $y = f(x) \in f(J)$.
+
+Ainsi $[y_1, y_2] \subset f(J)$. Par conséquent, $f(J)$ est une partie convexe de $\R$, donc un intervalle.
+\end{demonstration}
+
+\begin{proposition}[Image d'un intervalle par une fonction continue et strictement monotone]
+\label{prop:image_intervalle_monotone}
+Si $f$ est une fonction \lien{def:continuite_intervalle}{continue} et \mot{strictement monotone} sur un intervalle $I$, le tableau suivant précise l'intervalle $f(I)$ selon la nature des bornes de $I$ (avec $a < b$ dans $\overline{\R}$) :
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|c||c|c|c|c|}
+\hline
+\textbf{Intervalle $I$} & $[a, b]$ & $[a, b[$ & $]a, b]$ & $]a, b[$ \\
+\hline\hline
+\textbf{$f$ strict. croissante} & $\big[f(a),\, f(b)\big]$ & $\Big[f(a),\, \lim\limits_{b^-} f\Big[$ & $\Big]\lim\limits_{a^+} f,\, f(b)\Big]$ & $\Big]\lim\limits_{a^+} f,\, \lim\limits_{b^-} f\Big[$ \\
+\hline
+\textbf{$f$ strict. décroissante} & $\big[f(b),\, f(a)\big]$ & $\Big]\lim\limits_{b^-} f,\, f(a)\Big]$ & $\Big[f(b),\, \lim\limits_{a^+} f\Big[$ & $\Big]\lim\limits_{b^-} f,\, \lim\limits_{a^+} f\Big[$ \\
+\hline
+\end{tabular}
+\end{center}
+\end{proposition}
+
+\begin{demonstration}
+Traitons par exemple le cas où $f$ est strictement croissante et $I = [a, b[$ (avec $a \in \R$ et $b \in \R \cup \{+\infty\}$, $a < b$).
+
+D'après le \lien{cor:image_intervalle}{corollaire précédent}, $f(I)$ est un intervalle. De plus, son plus petit élément est $f(a)$, puisque $\forall x \in [a, b[, \; f(x) \ge f(a)$.
+\begin{itemize}
+  \item \cas{Si $f$ n'est pas majorée sur $[a, b[$ :} Alors, par le théorème de la limite monotone, $\lim\limits_{b^-} f = +\infty$. Comme $f(I)$ est un intervalle de plus petit élément $f(a)$ et non majoré, on a :
+  $$ f(I) = [f(a), +\infty[ = \Big[f(a),\, \lim_{b^-} f\Big[ $$
+  \item \cas{Si $f$ est majorée sur $[a, b[$ :} Alors, par le théorème de la limite monotone, $f$ admet une limite finie à gauche en $b$ égale à $\sup\limits_{[a, b[} f = \sup f(I)$. Reste à prouver que $\sup f([a, b[) \notin f([a, b[)$.
+
+  Cela découle de la stricte croissance de $f$ : s'il existait $c \in [a, b[$ tel que $f(c) = \sup f([a, b[)$, alors on pourrait choisir $x \in \,]c, b[$, et l'on aurait $f(x) > f(c) = \sup f([a, b[)$, ce qui est impossible. Donc :
+  $$ f([a, b[) = \Big[f(a),\, \sup_{[a, b[} f\Big[ = \Big[f(a),\, \lim_{b^-} f\Big[ $$
+\end{itemize}
+\end{demonstration}
+
+\begin{remarque}[Lecture sur le tableau de variations]
+En pratique, la forme précise de l'intervalle $f(I)$ se lit directement sur le \mot{tableau de variations} de la fonction $f$ dès que l'on a étudié ses variations.
+\end{remarque}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Théorème des bornes atteintes (de Weierstrass)}
+\label{subsec:bornes_atteintes}
+
+\begin{theoreme}[Théorème des bornes atteintes (Weierstrass)]
+\label{thm:bornes_atteintes}
+Toute application \lien{def:continuite_intervalle}{continue} sur un segment $f : [a, b] \to \R$ (où $a \le b$) est \mot{bornée et atteint ses bornes}.
+
+Autrement dit, toute fonction continue sur un segment possède un \mot{maximum} et un \mot{minimum} :
+$$ \cadre{\exists c \in [a, b], \quad f(c) = \max_{[a, b]} f \qquad \text{et} \qquad \exists d \in [a, b], \quad f(d) = \min_{[a, b]} f} $$
+\end{theoreme}
+
+\begin{center}
+\begin{tikzpicture}
+  \begin{axis}[
+    width=10.5cm, height=5.8cm,
+    axis lines=middle,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=0.4, xmax=4.6,
+    ymin=-0.3, ymax=3.4,
+    xtick={1, 1.85, 3.25, 4},
+    xticklabels={$a$, $c$, $d$, $b$},
+    ytick={0.55, 2.75},
+    yticklabels={$\min f$, $\max f$},
+    grid=major,
+    grid style={gray!15},
+    every axis x label/.style={at={(ticklabel* cs:1.02)}, anchor=west},
+    every axis y label/.style={at={(ticklabel* cs:1.02)}, anchor=south},
+  ]
+    % Fonction continue sur [a, b] atteignant son max en c et son min en d
+    \addplot[domain=1:4, samples=200, bleu, very thick] {1.65 + 1.1*sin(deg(2.2*(x-1.15)))};
+    % Lignes horizontales max et min
+    \draw[dashed, bordeaux] (axis cs:0,2.75) -- (axis cs:1.85,2.75) -- (axis cs:1.85,0);
+    \draw[dashed, vert] (axis cs:0,0.55) -- (axis cs:3.25,0.55) -- (axis cs:3.25,0);
+    \addplot[only marks, mark=*, mark size=2.5pt, bordeaux] coordinates {(1.85, 2.75)};
+    \addplot[only marks, mark=*, mark size=2.5pt, vert] coordinates {(3.25, 0.55)};
+    \addplot[only marks, mark=*, mark size=2pt, bleu] coordinates {(1, 1.29) (4, 1.65)};
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+
+\begin{demonstration}
+Soit $f : [a, b] \to \R$ une fonction continue sur le segment $[a, b]$.
+
+\textbf{1) Montrons que $f$ est majorée sur $[a, b]$ :}
+Par l'absurde, supposons $\text{non}\big(\exists M \in \R, \; \forall x \in [a, b], \; f(x) \le M\big)$, c'est-à-dire :
+$$ \forall M \in \R, \quad \exists x \in [a, b], \quad f(x) > M $$
+Pour chaque $n \in \N$, en prenant $M = n$, il existe $x_n \in [a, b]$ tel que $f(x_n) > n$. Par l'axiome du choix dénombrable, il existe une suite $(x_n)_{n \in \N}$ d'éléments de $[a, b]$ telle que :
+$$ \forall n \in \N, \quad f(x_n) > n $$
+Comme $(x_n)_{n \in \N}$ est bornée (incluse dans $[a, b]$), le théorème de Bolzano-Weierstrass assure qu'il existe une suite extraite $(x_{\varphi(n)})_{n \in \N}$ qui converge vers un réel $\ell \in \R$.
+
+Or $\forall n \in \N, \; a \le x_{\varphi(n)} \le b$, donc par préservation des inégalités larges à la limite, $\ell \in [a, b]$. Comme $f$ est continue sur $[a, b]$ (et donc en $\ell$), le théorème de composition des limites donne :
+$$ f(x_{\varphi(n)}) \xrightarrow[n \to +\infty]{} f(\ell) $$
+Mais, par ailleurs, $\forall n \in \N, \; f(x_{\varphi(n)}) > \varphi(n) \ge n$, donc $f(x_{\varphi(n)}) \xrightarrow[n \to +\infty]{} +\infty$ : contradiction ! Donc $f$ est majorée sur $[a, b]$.
+
+\textbf{2) Montrons que $f$ atteint sa borne supérieure :}
+Puisque $f([a, b])$ est une partie non vide et majorée de $\R$, elle admet une borne supérieure finie $M = \sup\limits_{[a, b]} f \in \R$. Montrons qu'il existe $c \in [a, b]$ tel que $f(c) = M$.
+
+Par l'absurde, supposons que $\forall x \in [a, b], \; f(x) < M$. On peut alors définir l'application :
+$$ g : \begin{array}[t]{rcl}
+[a, b] & \longrightarrow & \R \\
+x & \longmapsto & \dfrac{1}{M - f(x)}
+\end{array} $$
+La fonction $g$ est continue sur $[a, b]$ (comme inverse d'une fonction continue ne s'annulant pas sur $[a, b]$). D'après l'étape 1), $g$ est majorée sur $[a, b]$ : il existe $A > 0$ tel que :
+$$ \forall x \in [a, b], \quad 0 < \frac{1}{M - f(x)} \le A $$
+On en déduit que :
+$$ \forall x \in [a, b], \quad M - f(x) \ge \frac{1}{A} \iff f(x) \le M - \frac{1}{A} $$
+Ainsi, $M - \frac{1}{A}$ serait un majorant de $f$ sur $[a, b]$ strictement inférieur à $M$, ce qui contredit la définition de la borne supérieure $M = \sup\limits_{[a, b]} f$. Donc il existe $c \in [a, b]$ tel que $f(c) = \sup\limits_{[a, b]} f = \max\limits_{[a, b]} f$.
+
+\textbf{3) Minimum de $f$ :}
+En appliquant les résultats des étapes 1) et 2) à la fonction continue $-f$, on montre que $-f$ est majorée et atteint sa borne supérieure, c'est-à-dire que $f$ est minorée et atteint sa borne inférieure sur $[a, b]$.
+\end{demonstration}
+
+\begin{remarque}[Importance cruciale de l'hypothèse « $I$ est un segment »]
+L'intervalle $[a, b]$ doit impérativement être \mot{fermé et borné} (un segment) :
+\begin{itemize}
+  \item Si $I$ n'est pas fermé : $f : ]0, 1] \to \R, \; x \mapsto \dfrac{1}{x}$ est continue sur $]0, 1]$, mais non majorée car $\lim\limits_{0^+} f = +\infty$.
+  \item Si $I$ n'est pas borné : $f : [0, +\infty[ \to \R, \; x \mapsto x^2$ est continue sur $[0, +\infty[$, mais non majorée.
+  \item Même si $f$ est bornée sur un intervalle $I$ qui n'est pas un segment, elle peut ne pas atteindre ses bornes : par exemple, $f : ]0, 1] \to \R, \; x \mapsto x$ est continue et minorée par $0$, mais n'admet pas de minimum sur $]0, 1]$ ($\inf\limits_{]0, 1]} f = 0$ n'est pas atteint).
+\end{itemize}
+\end{remarque}
+
+En combinant le \lien{thm:tvi}{théorème des valeurs intermédiaires} et le \lien{thm:bornes_atteintes}{théorème des bornes atteintes}, on obtient le résultat fondamental suivant :
+
+\begin{theoreme}[Image d'un segment par une fonction continue]
+\label{thm:image_segment}
+Si $f$ est continue sur un segment $[a, b]$ (où $a \le b$), alors son image $f([a, b])$ est un \mot{segment} :
+$$ \cadre{f([a, b]) = [m, M] \qquad \text{où} \qquad m = \min_{[a, b]} f \quad \text{et} \quad M = \max_{[a, b]} f} $$
+\end{theoreme}
+
+\begin{demonstration}
+Par le \lien{thm:tvi}{théorème des valeurs intermédiaires} (corollaire 3), $f([a, b])$ est un intervalle. Par le \lien{thm:bornes_atteintes}{théorème des bornes atteintes}, $f([a, b])$ admet un plus petit élément $m = \min\limits_{[a, b]} f$ et un plus grand élément $M = \max\limits_{[a, b]} f$. Un intervalle qui contient ses bornes est un segment, donc $f([a, b]) = [m, M]$.
+\end{demonstration}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Théorème de la bijection monotone continue}
+\label{subsec:bijection_monotone}
+
+\begin{theoreme}[Théorème de la bijection monotone continue]
+\label{thm:bijection_monotone}
+Si $f$ est une application \lien{def:continuite_intervalle}{continue} et \mot{strictement monotone} sur un intervalle $I$, alors $f$ induit une \mot{bijection} de $I$ sur l'intervalle $J = f(I)$, et sa bijection réciproque $f^{-1} : J \to I$ est \mot{continue sur $J$} (et de même sens de monotonie stricte que $f$).
+\end{theoreme}
+
+\begin{center}
+\begin{tikzpicture}
+  \begin{axis}[
+    width=9.5cm, height=8.2cm,
+    axis lines=middle,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=-0.3, xmax=4.3,
+    ymin=-0.3, ymax=4.3,
+    xtick={1.4, 2.3, 3.0},
+    xticklabels={$x_0-\varepsilon$, $x_0$, $x_0+\varepsilon$},
+    ytick={1.25, 2.1, 3.3},
+    yticklabels={$y_0-\alpha_1$, $y_0$, $y_0+\alpha_2$},
+    grid=major,
+    grid style={gray!15},
+    every axis x label/.style={at={(ticklabel* cs:1.02)}, anchor=west},
+    every axis y label/.style={at={(ticklabel* cs:1.02)}, anchor=south},
+  ]
+    % Droite y = x (symétrie)
+    \addplot[domain=-0.2:4.1, samples=2, gray!55, dotted, thick] {x};
+    % Fonction f strictement croissante
+    \addplot[domain=0.4:3.5, samples=200, bleu, very thick] {0.35*x^2 + 0.25};
+    \node[bleu, anchor=west, font=\small] at (axis cs:3.1, 3.7) {$\mathcal{C}_f$};
+    % Réciproque f^{-1}
+    \addplot[domain=0.31:4.1, samples=200, bordeaux, very thick] {sqrt((x - 0.25)/0.35)};
+    \node[bordeaux, anchor=south, font=\small] at (axis cs:3.7, 3.15) {$\mathcal{C}_{f^{-1}}$};
+    % Construction autour de x_0 = 2.3, y_0 = f(2.3) = 2.1015
+    \draw[dashed, vert] (axis cs:1.4,0) -- (axis cs:1.4,0.936) -- (axis cs:0,0.936);
+    \draw[dashed, orange] (axis cs:2.3,0) -- (axis cs:2.3,2.1015) -- (axis cs:0,2.1015);
+    \draw[dashed, vert] (axis cs:3.0,0) -- (axis cs:3.0,3.4) -- (axis cs:0,3.4);
+    \addplot[only marks, mark=*, mark size=2.3pt, orange] coordinates {(2.3, 2.1015) (2.1015, 2.3)};
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+
+\begin{demonstration}
+Pour fixer les idées, supposons $f$ strictement croissante sur $I$ (sinon appliquer la preuve à $-f$).
+
+\textbf{1) Caractère bijectif de $f : I \to J = f(I)$ :}
+\begin{itemize}
+  \item Par le \lien{cor:image_intervalle}{théorème des valeurs intermédiaires}, $J = f(I)$ est un intervalle.
+  \item La stricte monotonie de $f$ sur $I$ assure son injectivité (si $x_1 < x_2$, alors $f(x_1) < f(x_2)$, donc $f(x_1) \neq f(x_2)$).
+  \item Par définition de $J = f(I)$, l'application corestreinte (encore notée $f : I \to J$) est surjective.
+\end{itemize}
+Ainsi $f : I \to J$ est bijective, et sa réciproque $f^{-1} : J \to I$ est également strictement croissante.
+
+\textbf{2) Continuité de $f^{-1}$ sur $J$ :}
+Soit $y_0 \in J$ et posons $x_0 = f^{-1}(y_0) \in I$ (soit $y_0 = f(x_0)$). Montrons que $f^{-1}$ est continue à droite et à gauche en $y_0$ (lorsque $y_0$ n'est pas une borne correspondante de $J$).
+\begin{itemize}
+  \item \cas{Continuité à droite en $y_0$ (si $x_0$ n'est pas la borne droite de $I$) :} Soit $\varepsilon > 0$. Quitte à diminuer $\varepsilon$ (en le remplaçant par $\min(\varepsilon, \varepsilon_0)$), on peut supposer que $x_0 + \varepsilon \in I$. Posons :
+  $$ \alpha = f(x_0 + \varepsilon) - y_0 = f(x_0 + \varepsilon) - f(x_0) > 0 $$
+  (strictement positif par stricte croissance de $f$). Alors $[y_0, y_0 + \alpha] = [f(x_0), f(x_0 + \varepsilon)] \subset J$, et par stricte croissance de $f^{-1}$, pour tout $y \in J$ :
+  $$ y_0 \le y \le y_0 + \alpha \implies f^{-1}(y_0) \le f^{-1}(y) \le f^{-1}(y_0 + \alpha) \iff x_0 \le f^{-1}(y) \le x_0 + \varepsilon $$
+  Ainsi, $\forall \varepsilon > 0, \; \exists \alpha > 0, \; \forall y \in J, \; 0 \le y - y_0 \le \alpha \implies 0 \le f^{-1}(y) - f^{-1}(y_0) \le \varepsilon$, donc $f^{-1}$ est continue à droite en $y_0$.
+  \item \cas{Continuité à gauche en $y_0$ (si $x_0$ n'est pas la borne gauche de $I$) :} De manière symétrique, pour $\varepsilon > 0$ tel que $x_0 - \varepsilon \in I$, en posant $\alpha' = y_0 - f(x_0 - \varepsilon) > 0$, on obtient :
+  $$ \forall y \in J, \quad y_0 - \alpha' \le y \le y_0 \implies x_0 - \varepsilon \le f^{-1}(y) \le x_0 $$
+  donc $f^{-1}$ est continue à gauche en $y_0$.
+\end{itemize}
+En combinant les deux côtés (en prenant $\delta = \min(\alpha, \alpha') > 0$ lorsque $x_0 \in \mathring{I}$, et l'inégalité unilatérale correspondante si $x_0$ est une borne de $I$), on conclut que $f^{-1}$ est continue en tout point $y_0 \in J$.
+\end{demonstration}
+
+\begin{exemples}[Applications usuelles du théorème de la bijection monotone continue]
+\begin{enumerate}
+  \item \textbf{Fonctions racines $n$-ièmes ($n \in \N^*$) :}
+  \begin{itemize}
+    \item Si $n \in \N^*$ est \mot{pair} : l'application $f : \R_+ \to \R_+, \; x \mapsto x^n$ est continue et strictement croissante. Comme $f(0) = 0$ et $\lim\limits_{+\infty} f = +\infty$, on a $f(\R_+) = \R_+$. Le \lien{thm:bijection_monotone}{théorème de la bijection monotone continue} assure que sa réciproque :
+    $$ f^{-1} : \begin{array}[t]{rcl}
+    \R_+ & \longrightarrow & \R_+ \\
+    y & \longmapsto & \sqrt[n]{y}
+    \end{array} $$
+    est continue sur $\R_+$.
+    \item Si $n \in \N^*$ est \mot{impair} : l'application $f : \R \to \R, \; x \mapsto x^n$ est continue, strictement croissante et impaire. Comme $\lim\limits_{-\infty} f = -\infty$ et $\lim\limits_{+\infty} f = +\infty$, on a $f(\R) = \R$. Par conséquent, sa réciproque :
+    $$ f^{-1} : \begin{array}[t]{rcl}
+    \R & \longrightarrow & \R \\
+    y & \longmapsto & \sqrt[n]{y}
+    \end{array} $$
+    est continue sur $\R$.
+  \end{itemize}
+  \item \textbf{Fonctions trigonométriques réciproques :} On retrouve immédiatement la continuité de $\arcsin$ et $\arccos$ sur $[-1, 1]$ (ainsi que de $\arctan$ sur $\R$).
+\end{enumerate}
+\end{exemples}
+
+Le théorème de la bijection monotone continue admet la réciproque partielle suivante :
+
+\begin{theoreme}[Continuité et injectivité sur un intervalle]
+\label{thm:injective_continue_monotone}
+Soit $f : I \to \R$ une fonction \lien{def:continuite_intervalle}{continue} sur un intervalle $I$. Si $f$ est \mot{injective} sur $I$, alors $f$ est \mot{strictement monotone} sur $I$.
+\end{theoreme}
+
+\begin{demonstration}
+Supposons $f : I \to \R$ continue et injective sur l'intervalle $I$.
+
+\textbf{Preuve 1 (par connexité / paramétrage d'un segment dans $I^2$) :}
+Pour prouver que $f$ est strictement monotone sur $I$, il suffit de montrer que le taux d'accroissement garde un signe strict constant, c'est-à-dire que pour tous couples $(x_1, x_2)$ et $(x'_1, x'_2)$ de $I^2$ vérifiant $x_1 < x_2$ et $x'_1 < x'_2$, on a :
+$$ \big(f(x_2) - f(x_1)\big)\big(f(x'_2) - f(x'_1)\big) > 0 $$
+Notons $\Delta = \{ (x, y) \in I^2 \mid x < y \}$. Soient $(x_1, x_2) \in \Delta$ et $(x'_1, x'_2) \in \Delta$. Considérons le paramétrage du segment reliant ces deux points :
+$$ \gamma : \begin{array}[t]{rcl}
+[0, 1] & \longrightarrow & I^2 \\
+t & \longmapsto & (1 - t)(x_1, x_2) + t(x'_1, x'_2) = \big((1 - t)x_1 + t x'_1,\, (1 - t)x_2 + t x'_2\big)
+\end{array} $$
+Notons $\gamma(t) = \big(x(t), y(t)\big)$. Comme $I$ est un intervalle (donc convexe), $x(t) \in I$ et $y(t) \in I$ pour tout $t \in [0, 1]$. De plus, puisque $x_1 < x_2$ et $x'_1 < x'_2$, pour tout $t \in [0, 1]$, on a $(1 - t)x_1 \le (1 - t)x_2$ et $t x'_1 \le t x'_2$, où l'une au moins des deux inégalités est stricte (car $1 - t$ et $t$ ne sont pas simultanément nuls). Par somme :
+$$ \forall t \in [0, 1], \quad x(t) < y(t) \qquad (\text{c'est-à-dire } \gamma(t) \in \Delta) $$
+Définissons alors la fonction auxiliaire :
+$$ \varphi : \begin{array}[t]{rcl}
+[0, 1] & \longrightarrow & \R \\
+t & \longmapsto & f\big(y(t)\big) - f\big(x(t)\big)
+\end{array} $$
+Par composition et différence de fonctions continues, $\varphi$ est continue sur $[0, 1]$. De plus, pour tout $t \in [0, 1]$, comme $x(t) \neq y(t)$ et $f$ est injective, on a $f(x(t)) \neq f(y(t))$, donc $\varphi(t) \neq 0$.
+
+D'après le \lien{cor:signe_constant}{corollaire 2 du TVI}, $\varphi$ est de signe strict constant sur $[0, 1]$. En particulier, $\varphi(0)$ et $\varphi(1)$ ont le même signe strict :
+$$ \varphi(0)\varphi(1) = \big(f(x_2) - f(x_1)\big)\big(f(x'_2) - f(x'_1)\big) > 0 $$
+Ainsi $f$ est strictement monotone sur $I$.
+
+\medskip
+\textbf{Preuve 2 (directement par l'absurde et le TVI) :}
+Supposons $f$ continue et injective sur $I$, mais non strictement monotone. Alors il existe trois points $x < y < z$ dans $I$ tels que $f(y)$ ne soit pas strictement compris entre $f(x)$ et $f(z)$. Par exemple, supposons $f(y) < f(x) < f(z)$ (les autres ordres se traitent de façon analogue, les égalités étant exclues par injectivité).
+
+Dans ce cas, $f(x) \in [f(y), f(z)]$, donc le \lien{thm:tvi}{théorème des valeurs intermédiaires} appliqué sur $[y, z] \subset I$ assure qu'il existe $c \in [y, z]$ tel que $f(c) = f(x)$. Or $c \ge y > x$, donc $c \neq x$, ce qui contredit l'injectivité de $f$.
+\end{demonstration}
+
+\begin{exemples}[Fonction continue mais injective sur aucun voisinage de $0$]
+Soit $f : \R \to \R$ définie par :
+$$ f(x) = \begin{cases} x \sin\left(\dfrac{1}{x}\right) & \text{si } x \neq 0 \\[6pt] 0 & \text{si } x = 0 \end{cases} $$
+Cette fonction $f$ est continue sur $\R$, mais elle n'est injective sur aucun voisinage de $0$ : pour tout $h > 0$, la restriction $f_{|[-h, h]}$ oscille infiniment autour de $0$ et n'est pas monotone, donc d'après le \lien{thm:injective_continue_monotone}{théorème précédent}, $f_{|[-h, h]}$ n'est pas injective.
+
+\begin{center}
+\begin{tikzpicture}
+  \begin{axis}[
+    width=10.5cm, height=5.5cm,
+    axis lines=middle,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=-0.38, xmax=0.38,
+    ymin=-0.38, ymax=0.38,
+    xtick={-0.3, -0.15, 0.15, 0.3},
+    ytick={-0.3, -0.15, 0.15, 0.3},
+    grid=major,
+    grid style={gray!15},
+    every axis x label/.style={at={(ticklabel* cs:1.02)}, anchor=west},
+    every axis y label/.style={at={(ticklabel* cs:1.02)}, anchor=south},
+  ]
+    \addplot[domain=-0.35:0.35, samples=100, bordeaux, dashed, thick] {abs(x)};
+    \addplot[domain=-0.35:0.35, samples=100, vert, dashed, thick] {-abs(x)};
+    \addplot[domain=-0.35:-0.006, samples=400, bleu, thick] {x * sin(deg(1/x))};
+    \addplot[domain=0.006:0.35, samples=400, bleu, thick] {x * sin(deg(1/x))};
+    \addplot[only marks, mark=*, mark size=2pt, bleu] coordinates {(0, 0)};
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+\end{exemples}
+
+%==================================================================
+% III - L'UNIFORME CONTINUITÉ
+%==================================================================
+\newpage
+\section{L'uniforme continuité}
+\label{sec:uniforme_continuite}
+
+\subsection{Définition et caractérisation séquentielle}
+\label{subsec:def_uc}
+
+\begin{definition}[Fonction uniformément continue]
+\label{def:uniforme_continuite}
+Une fonction $f : I \to \R$, où $I$ est un intervalle de $\R$, est dite \mot{uniformément continue} sur $I$ si elle vérifie :
+$$ \cadre{(UC) \qquad \forall \varepsilon > 0, \quad \exists \eta > 0, \quad \forall (x, y) \in I^2, \quad |x - y| \le \eta \implies |f(x) - f(y)| \le \varepsilon} $$
+Ici, le module $\eta > 0$ dépend uniquement de $\varepsilon$ et \mot{ne dépend ni de $x$ ni de $y$}.
+\end{definition}
+
+\begin{remarque}[Comparaison logique entre continuité et uniforme continuité]
+\begin{itemize}
+  \item La continuité de $f$ en tout point de $I$ s'énonce :
+  $$ \forall x \in I, \quad \forall \varepsilon > 0, \quad \exists \eta > 0, \quad \forall y \in I, \quad |x - y| \le \eta \implies |f(x) - f(y)| \le \varepsilon $$
+  ce qui est logiquement équivalent (en commutant les deux quantificateurs universels initiaux) à :
+  $$ (C) \qquad \forall \varepsilon > 0, \quad \forall x \in I, \quad \exists \eta > 0, \quad \forall y \in I, \quad |x - y| \le \eta \implies |f(x) - f(y)| \le \varepsilon $$
+  \item En notant $P(\eta, \varepsilon, x, y)$ la propriété $\big(|x - y| \le \eta \implies |f(x) - f(y)| \le \varepsilon\big)$, on a l'implication logique :
+  $$ \big(\exists \eta > 0, \; \forall x \in I, \; \forall y \in I, \; P(\eta, \varepsilon, x, y)\big) \implies \big(\forall x \in I, \; \exists \eta > 0, \; \forall y \in I, \; P(\eta, \varepsilon, x, y)\big) $$
+  Ainsi, \mot{toute fonction uniformément continue sur $I$ est continue sur $I$}.
+  \item La réciproque est \mot{formellement fausse} : si $f$ est continue sur $I$ et si l'on se donne $\varepsilon > 0$, on peut trouver pour chaque $x \in I$ fixé un $\eta_x > 0$ qui dépend de $x$, mais rien n'assure qu'il existe un $\eta > 0$ commun à tous les $x \in I$ (par exemple si $\inf_{x \in I} \eta_x = 0$).
+\end{itemize}
+\end{remarque}
+
+\begin{proposition}[Caractérisation séquentielle de l'uniforme continuité]
+\label{prop:carac_seq_uc}
+Soit $f : I \to \R$ une fonction définie sur un intervalle $I$. Les deux assertions suivantes sont équivalentes :
+\begin{enumerate}
+  \item[\textbf{(A)}] La fonction $f$ est \lien{def:uniforme_continuite}{uniformément continue} sur $I$.
+  \item[\textbf{(B)}] Pour toutes suites $(x_n)_{n \in \N}$ et $(y_n)_{n \in \N}$ d'éléments de $I$ :
+  $$ x_n - y_n \xrightarrow[n \to +\infty]{} 0 \implies f(x_n) - f(y_n) \xrightarrow[n \to +\infty]{} 0 $$
+\end{enumerate}
+\end{proposition}
+
+\begin{methode}[Utilisation pratique pour prouver la non-uniforme continuité]
+Le sens $(A) \implies (B)$ (par contraposée $\neg B \implies \neg A$) est l'outil standard pour démontrer qu'une fonction $f$ \mot{n'est pas uniformément continue} sur $I$ : il suffit d'exhiber deux suites $(x_n)_{n \in \N}$ et $(y_n)_{n \in \N}$ d'éléments de $I$ telles que :
+$$ x_n - y_n \xrightarrow[n \to +\infty]{} 0 \qquad \text{et} \qquad f(x_n) - f(y_n) \not\xrightarrow[n \to +\infty]{} 0 $$
+\end{methode}
+
+\begin{demonstration}
+Raisonnons par double implication en prouvant $(A) \implies (B)$ puis la contraposée $\neg(A) \implies \neg(B)$.
+
+\begin{itemize}
+  \item \cas{1) Sens direct $(A) \implies (B)$ :} Supposons $f$ uniformément continue sur $I$, et soient $(x_n)_{n \in \N}, (y_n)_{n \in \N} \in I^{\N}$ telles que $x_n - y_n \xrightarrow[n \to +\infty]{} 0$.
+
+  Soit $\varepsilon > 0$. Par uniforme continuité de $f$, il existe $\eta > 0$ tel que :
+  $$ \forall (x, y) \in I^2, \quad |x - y| \le \eta \implies |f(x) - f(y)| \le \varepsilon $$
+  Comme $x_n - y_n \xrightarrow[n \to +\infty]{} 0$, pour ce $\eta > 0$, il existe $n_0 \in \N$ tel que :
+  $$ \forall n \ge n_0, \quad |x_n - y_n| \le \eta $$
+  Par composition des implications (avec $x = x_n \in I$ et $y = y_n \in I$), il vient :
+  $$ \forall n \ge n_0, \quad |f(x_n) - f(y_n)| \le \varepsilon $$
+  On a donc prouvé :
+  $$ \forall \varepsilon > 0, \quad \exists n_0 \in \N, \quad \forall n \in \N, \quad n \ge n_0 \implies |f(x_n) - f(y_n)| \le \varepsilon $$
+  c'est-à-dire $f(x_n) - f(y_n) \xrightarrow[n \to +\infty]{} 0$.
+
+  \item \cas{2) Réciproque par contraposée $\neg(A) \implies \neg(B)$ :} Supposons que $f$ n'est pas uniformément continue sur $I$, c'est-à-dire :
+  $$ \exists \varepsilon > 0, \quad \forall \eta > 0, \quad \exists (x, y) \in I^2, \quad |x - y| \le \eta \text{ et } |f(x) - f(y)| > \varepsilon $$
+  Fixons un tel $\varepsilon > 0$. Pour chaque $n \in \N$, en appliquant cette assertion à $\eta = \frac{1}{2^n} > 0$, il existe $x_n, y_n \in I$ tels que :
+  $$ |x_n - y_n| \le \frac{1}{2^n} \qquad \text{et} \qquad |f(x_n) - f(y_n)| > \varepsilon $$
+  Par l'axiome du choix dénombrable, on en déduit l'existence de deux suites $(x_n)_{n \in \N}$ et $(y_n)_{n \in \N}$ d'éléments de $I$ vérifiant pour tout $n \in \N$ :
+  $$ |x_n - y_n| \le \frac{1}{2^n} \qquad \text{et} \qquad |f(x_n) - f(y_n)| > \varepsilon $$
+  Alors $x_n - y_n \xrightarrow[n \to +\infty]{} 0$, mais $f(x_n) - f(y_n) \not\xrightarrow[n \to +\infty]{} 0$, ce qui établit $\neg(B)$.
+\end{itemize}
+\end{demonstration}
+
+\begin{exemples}[La fonction $x \mapsto x^2$ n'est pas uniformément continue sur $\R$]
+La fonction $f : \R \to \R, \; x \mapsto x^2$ est continue sur $\R$, mais n'est pas uniformément continue sur $\R$.
+
+En effet, posons pour tout $n \in \N^*$ :
+$$ x_n = n \qquad \text{et} \qquad y_n = n + \frac{1}{n} $$
+On a bien $y_n - x_n = \frac{1}{n} \xrightarrow[n \to +\infty]{} 0$, mais :
+$$ f(y_n) - f(x_n) = \left(n + \frac{1}{n}\right)^2 - n^2 = 2 + \frac{1}{n^2} \xrightarrow[n \to +\infty]{} 2 \neq 0 $$
+D'après la \lien{prop:carac_seq_uc}{caractérisation séquentielle}, $f$ n'est pas uniformément continue sur $\R$.
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Fonctions lipschitziennes}
+\label{subsec:lipschitziennes}
+
+\begin{definition}[Fonction lipschitzienne et fonction contractante]
+\label{def:lipschitzienne}
+Une fonction $f : I \to \R$ définie sur un intervalle $I$ de $\R$ est dite \mot{lipschitzienne} s'il existe un réel $k \ge 0$ tel que :
+$$ \cadre{\forall (x, y) \in I^2, \quad |f(x) - f(y)| \le k |x - y|} $$
+On dit alors que $f$ est \mot{$k$-lipschitzienne}.
+\end{definition}
+
+\begin{remarque}[Fonction contractante]
+Si $k \in [0, 1[$ (et $f : I \to I$), on dit que $f$ est \mot{contractante}.
+\end{remarque}
+
+\begin{proposition}[Toute fonction lipschitzienne est uniformément continue]
+\label{prop:lip_implique_uc}
+Une fonction \lien{def:lipschitzienne}{lipschitzienne} sur un intervalle $I$ est \lien{def:uniforme_continuite}{uniformément continue} sur $I$.
+\end{proposition}
+
+\begin{demonstration}
+Il existe $k \ge 0$ tel que $\forall (x, y) \in I^2, \; |f(x) - f(y)| \le k |x - y|$.
+\begin{itemize}
+  \item Si $k = 0$, $f$ est constante donc uniformément continue.
+  \item Supposons $k > 0$. Soit $\varepsilon > 0$ et posons $\eta = \frac{\varepsilon}{k} > 0$. Alors, pour tout $(x, y) \in I^2$ :
+  $$ |x - y| \le \eta \implies |f(x) - f(y)| \le k |x - y| \le k \eta = \varepsilon $$
+  Donc $f$ est uniformément continue sur $I$.
+\end{itemize}
+\end{demonstration}
+
+\begin{exemples}[Exemples fondamentaux de fonctions lipschitziennes]
+\begin{enumerate}
+  \item \textbf{Fonction dérivable à dérivée bornée :} Si $f : I \to \R$ est dérivable sur $I$ et s'il existe $k \in \R_+$ tel que $\forall x \in I, \; |f'(x)| \le k$, alors par l'inégalité des accroissements finis :
+  $$ \forall (x, y) \in I^2, \quad |f(x) - f(y)| \le k |x - y| $$
+  donc $f$ est $k$-lipschitzienne.
+
+  En particulier, les fonctions $\sin$ et $\cos$ sont \mot{$1$-lipschitziennes} sur $\R$ (puisque $|\cos'(x)| = |-\sin(x)| \le 1$ et $|\sin'(x)| = |\cos(x)| \le 1$ pour tout $x \in \R$) :
+  $$ \forall (x, y) \in \R^2, \quad |\cos(x) - \cos(y)| \le |x - y| \qquad \text{et} \qquad |\sin(x) - \sin(y)| \le |x - y| $$
+
+  \item \textbf{Fonction distance à une partie non vide de $\R$ :} Soit $A \subset \R$ une partie non vide ($A \neq \emptyset$). On définit l'application \mot{distance à $A$} par :
+  $$ d_A : \begin{array}[t]{rcl}
+  \R & \longrightarrow & \R \\
+  x & \longmapsto & \displaystyle\inf_{a \in A} |x - a| = \inf \{ |x - a| \mid a \in A \}
+  \end{array} $$
+  \textbf{Preuve que $d_A$ est bien définie et $1$-lipschitzienne :}
+  \begin{itemize}
+    \item Pour tout $x \in \R$, l'ensemble $\{ |x - a| \mid a \in A \}$ est une partie non vide de $\R$ (car $A \neq \emptyset$) et minorée par $0$ ; elle possède donc une borne inférieure finie $d_A(x) \ge 0$.
+    \item Soient $x, y \in \R$. Pour tout $a \in A$, l'inégalité triangulaire donne :
+    $$ |x - a| \le |x - y| + |y - a| $$
+    Or $\forall a \in A, \; d_A(x) \le |x - a|$ (par définition de la borne inférieure), donc :
+    $$ \forall a \in A, \quad d_A(x) \le |x - y| + |y - a| \iff d_A(x) - |x - y| \le |y - a| $$
+    Le membre de gauche $d_A(x) - |x - y|$ est indépendant de $a \in A$ : c'est donc un minorant de $\{ |y - a| \mid a \in A \}$. Par définition du plus grand des minorants, il vient :
+    $$ d_A(x) - |x - y| \le \inf_{a \in A} |y - a| = d_A(y) \iff d_A(x) - d_A(y) \le |x - y| $$
+    En échangeant les rôles de $x$ et $y$, on obtient de même :
+    $$ d_A(y) - d_A(x) \le |y - x| = |x - y| $$
+    Par conséquent :
+    $$ \forall (x, y) \in \R^2, \quad |d_A(x) - d_A(y)| \le |x - y| $$
+    Ainsi, $d_A$ est \mot{$1$-lipschitzienne} sur $\R$ (et donc uniformément continue sur $\R$).
+  \end{itemize}
+  \textbf{Cas particulier $A = \{0\}$ :} On a $d_{\{0\}}(x) = |x|$ et l'on retrouve la seconde inégalité triangulaire :
+  $$ \forall (x, y) \in \R^2, \quad \big||x| - |y|\big| \le |x - y| $$
+\end{enumerate}
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Exemples comparatifs de fonctions uniformément continues}
+\label{subsec:exemples_uc}
+
+\begin{exemples}[Hiérarchie : lipschitzienne $\implies$ uniformément continue $\implies$ continue]
+\begin{enumerate}
+  \item \textbf{Restriction de $x \mapsto x^2$ à $[0, 1]$ :} La fonction $f : [0, 1] \to \R, \; x \mapsto x^2$ est \mot{$2$-lipschitzienne} (donc uniformément continue) sur $[0, 1]$. En effet, pour tout $(x, y) \in [0, 1]^2$ :
+  $$ |f(x) - f(y)| = |x^2 - y^2| = |x - y|\,|x + y| = (x + y)|x - y| \le 2 |x - y| $$
+
+  \item \textbf{Fonction $x \mapsto x^2$ sur $\R$ tout entier :} En revanche, $f : \R \to \R, \; x \mapsto x^2$ est continue sur $\R$, mais n'est pas uniformément continue sur $\R$ (et donc pas lipschitzienne sur $\R$).
+
+  \item \textbf{Fonction racine carrée $x \mapsto \sqrt{x}$ sur $\R_+$ :} La fonction $r : \R_+ \to \R, \; x \mapsto \sqrt{x}$ est \mot{uniformément continue sur $\R_+$}, mais \mot{n'est pas lipschitzienne sur $\R_+$}.
+  \begin{itemize}
+    \item \cas{1) Preuve que $r$ est uniformément continue sur $\R_+$ :} Montrons d'abord l'inégalité classique :
+    $$ \forall (x, y) \in (\R_+)^2, \quad |\sqrt{x} - \sqrt{y}| \le \sqrt{|x - y|} $$
+    Par symétrie, on peut supposer $y \ge x$ et poser $y = x + h$ avec $h \ge 0$. Il faut prouver $\sqrt{x + h} - \sqrt{x} \le \sqrt{h}$. Comme les quantités sont positives :
+    $$ \sqrt{x + h} \le \sqrt{x} + \sqrt{h} \iff x + h \le x + h + 2\sqrt{xh} $$
+    Cette dernière assertion étant vraie (puisque $2\sqrt{xh} \ge 0$), l'inégalité est prouvée.
+
+    Soit maintenant $\varepsilon > 0$, et posons $\eta = \varepsilon^2 > 0$. Alors, pour tout $(x, y) \in (\R_+)^2$ :
+    $$ |x - y| \le \eta \implies |\sqrt{x} - \sqrt{y}| \le \sqrt{|x - y|} \le \sqrt{\eta} = \varepsilon $$
+    Donc $x \mapsto \sqrt{x}$ est uniformément continue sur $\R_+$.
+
+    \item \cas{2) Preuve que $r$ n'est pas lipschitzienne sur $\R_+$ :} Par l'absurde, s'il existait $k \ge 0$ tel que $\forall (x, y) \in (\R_+)^2, \; |\sqrt{x} - \sqrt{y}| \le k |x - y|$, alors en prenant $y = 0$, on aurait :
+    $$ \forall x > 0, \quad \sqrt{x} \le k x \implies \forall x > 0, \quad 0 < \frac{1}{\sqrt{x}} \le k $$
+    Ce qui contredit le fait que $\lim\limits_{x \to 0^+} \frac{1}{\sqrt{x}} = +\infty$.
+  \end{itemize}
+\end{enumerate}
+\end{exemples}
+
+\begin{synthese}[Chaîne d'implications non réversibles]
+Pour une fonction $f : I \to \R$ définie sur un intervalle $I$ :
+$$ \cadre{f \text{ lipschitzienne} \;\Longrightarrow\; f \text{ uniformément continue} \;\Longrightarrow\; f \text{ continue}} $$
+Comme le montrent les exemples $x \mapsto \sqrt{x}$ sur $\R_+$ et $x \mapsto x^2$ sur $\R$, \mot{aucune de ces deux implications n'admet de réciproque} en général.
+\end{synthese}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Théorème de Heine et prolongement d'une fonction uniformément continue}
+\label{subsec:heine}
+
+\begin{theoreme}[Théorème de Heine]
+\label{thm:heine}
+Toute fonction \lien{def:continuite_intervalle}{continue} sur un \mot{segment} $[a, b]$ de $\R$ est \lien{def:uniforme_continuite}{uniformément continue} sur $[a, b]$.
+\end{theoreme}
+
+\begin{demonstration}
+Soit $I = [a, b]$ un segment de $\R$ ($a \le b$) et $f : [a, b] \to \R$ une fonction continue. Montrons par l'absurde que $f$ est uniformément continue sur $[a, b]$.
+
+Supposons donc que $f$ ne soit pas uniformément continue sur $[a, b]$. D'après la \lien{prop:carac_seq_uc}{caractérisation séquentielle de l'uniforme continuité}, il existe deux suites $(x_n)_{n \in \N}$ et $(y_n)_{n \in \N}$ d'éléments de $[a, b]$ ainsi qu'un réel $\varepsilon > 0$ tels que :
+$$ x_n - y_n \xrightarrow[n \to +\infty]{} 0 \qquad \text{et} \qquad \forall n \in \N, \quad |f(x_n) - f(y_n)| > \varepsilon \qquad (*) $$
+Puisque $x_n \in [a, b]$ pour tout $n \in \N$, la suite $(x_n)_{n \in \N}$ est bornée. D'après le théorème de Bolzano-Weierstrass, on peut en extraire une sous-suite convergente $(x_{\varphi(n)})_{n \in \N}$ ; notons $\ell = \lim\limits_{n \to +\infty} x_{\varphi(n)}$.
+
+On a $\forall n \in \N, \; a \le x_{\varphi(n)} \le b$, donc $a \le \ell \le b$ par préservation des inégalités larges à la limite, d'où $\ell \in [a, b]$.
+
+Comme $x_n - y_n \xrightarrow[n \to +\infty]{} 0$, on a en particulier $y_{\varphi(n)} - x_{\varphi(n)} \xrightarrow[n \to +\infty]{} 0$, d'où :
+$$ y_{\varphi(n)} = x_{\varphi(n)} + \big(y_{\varphi(n)} - x_{\varphi(n)}\big) \xrightarrow[n \to +\infty]{} \ell + 0 = \ell $$
+Ainsi $\lim\limits_{n \to +\infty} x_{\varphi(n)} = \lim\limits_{n \to +\infty} y_{\varphi(n)} = \ell$. Par continuité de $f$ en $\ell$ et théorème de composition des limites, il vient :
+$$ f(x_{\varphi(n)}) \xrightarrow[n \to +\infty]{} f(\ell) \qquad \text{et} \qquad f(y_{\varphi(n)}) \xrightarrow[n \to +\infty]{} f(\ell) $$
+Par différence, on en déduit :
+$$ f(x_{\varphi(n)}) - f(y_{\varphi(n)}) \xrightarrow[n \to +\infty]{} f(\ell) - f(\ell) = 0 $$
+ce qui contredit l'assertion $(*)$ selon laquelle $\forall n \in \N, \; |f(x_{\varphi(n)}) - f(y_{\varphi(n)})| > \varepsilon$. Donc $f$ est uniformément continue sur $[a, b]$.
+\end{demonstration}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Prolongement d'une fonction uniformément continue}
+\label{subsec:prolongement_uc}
+
+\begin{exemples}[Fonction continue et bornée sur $\R$ mais non uniformément continue]
+La fonction $f : \R \to \R, \; x \mapsto \sin(x^2)$ est continue et bornée sur $\R$, mais \mot{n'est pas uniformément continue} sur $\R$.
+
+En effet, posons pour tout $n \in \N$ :
+$$ x_n = \sqrt{2n\pi} \qquad \text{et} \qquad y_n = \sqrt{2n\pi + \frac{\pi}{2}} $$
+On vérifie que :
+$$ y_n - x_n = \sqrt{2n\pi + \frac{\pi}{2}} - \sqrt{2n\pi} = \frac{\left(2n\pi + \dfrac{\pi}{2}\right) - 2n\pi}{\sqrt{2n\pi + \dfrac{\pi}{2}} + \sqrt{2n\pi}} = \frac{\dfrac{\pi}{2}}{\sqrt{2n\pi + \dfrac{\pi}{2}} + \sqrt{2n\pi}} \xrightarrow[n \to +\infty]{} 0 $$
+Mais pour tout $n \in \N$ :
+$$ f(y_n) - f(x_n) = \sin\left(2n\pi + \frac{\pi}{2}\right) - \sin(2n\pi) = 1 - 0 = 1 \not\xrightarrow[n \to +\infty]{} 0 $$
+Donc $f$ n'est pas uniformément continue sur $\R$.
+\end{exemples}
+
+\begin{center}
+\begin{tikzpicture}
+  \begin{axis}[
+    width=11cm, height=5.2cm,
+    axis lines=middle,
+    xlabel={$x$}, ylabel={$\sin(x^2)$},
+    xmin=-0.3, xmax=6.5,
+    ymin=-1.35, ymax=1.35,
+    xtick={0, 2.5066, 2.8025, 4.3416, 4.5189, 5.605, 5.7434},
+    xticklabels={$0$, $x_1$, $y_1$, $x_3$, $y_3$, $x_5$, $y_5$},
+    ytick={-1, 0, 1},
+    grid=major,
+    grid style={gray!15},
+    every axis x label/.style={at={(ticklabel* cs:1.02)}, anchor=west},
+    every axis y label/.style={at={(ticklabel* cs:1.02)}, anchor=south},
+  ]
+    \addplot[domain=0:6.3, samples=500, bleu, thick] {sin(deg(x^2))};
+    \addplot[only marks, mark=*, mark size=2pt, vert] coordinates {(2.5066, 0) (4.3416, 0) (5.605, 0)};
+    \addplot[only marks, mark=*, mark size=2pt, bordeaux] coordinates {(2.8025, 1) (4.5189, 1) (5.7434, 1)};
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+
+\begin{theoreme}[Prolongement d'une fonction uniformément continue]
+\label{thm:prolongement_uc}
+Soit $f : [a, b[ \to \R$ une fonction \lien{def:uniforme_continuite}{uniformément continue} sur $[a, b[$ (où $a < b$ sont deux réels).
+
+Alors $f$ possède une \mot{limite finie à gauche en $b$} (et se prolonge donc en une fonction continue, et même uniformément continue, sur $[a, b]$).
+\end{theoreme}
+
+\begin{demonstration}
+\textbf{Étape 1 : Montrons que $f$ est bornée sur $[a, b[$.}
+En appliquant la définition de l'uniforme continuité de $f$ pour $\varepsilon = 1$, il existe $\eta > 0$ tel que :
+$$ \forall (x, y) \in [a, b[^2, \quad |x - y| \le \eta \implies |f(x) - f(y)| \le 1 $$
+Choisissons un entier $n \in \N^*$ tel que $\frac{b - a}{n} \le \eta$. Alors les points $x_k = a + k\frac{b - a}{n}$, pour $k \in \llbracket 0, n \rrbracket$, définissent une subdivision régulière du segment $[a, b]$ de pas inférieur ou égal à $\eta$.
+
+Soit $x \in [a, b[$. Il existe un unique indice $k \in \llbracket 0, n - 1 \rrbracket$ tel que $x_k \le x < x_{k+1}$ (en particulier $0 \le x - x_k \le \frac{b - a}{n} \le \eta$). Par somme télescopique (avec $x_0 = a$) :
+$$ f(x) = \big(f(x) - f(x_k)\big) + \sum_{i=0}^{k-1} \big(f(x_{i+1}) - f(x_i)\big) + f(x_0) $$
+Par l'inégalité triangulaire (et comme $|x_{i+1} - x_i| = \frac{b - a}{n} \le \eta$ pour tout $i$) :
+$$ |f(x)| \le |f(x) - f(x_k)| + \sum_{i=0}^{k-1} |f(x_{i+1}) - f(x_i)| + |f(a)| \le 1 + k \cdot 1 + |f(a)| \le n + |f(a)| $$
+Comme $n + |f(a)|$ ne dépend pas de $x \in [a, b[$, $|f|$ est majorée sur $[a, b[$, c'est-à-dire que $f$ est \mot{bornée} sur $[a, b[$.
+
+\medskip
+\textbf{Étape 2 : Existence d'une limite finie en $b$ par caractérisation séquentielle.}
+Montrons que pour toute suite $(x_n)_{n \in \N} \in [a, b[^{\N}$ telle que $x_n \xrightarrow[n \to +\infty]{} b$, la suite $\big(f(x_n)\big)_{n \in \N}$ converge dans $\R$.
+
+Soit $(x_n)_{n \in \N} \in [a, b[^{\N}$ vérifiant $x_n \xrightarrow[n \to +\infty]{} b$.
+\begin{itemize}
+  \item Comme $f$ est bornée sur $[a, b[$, la suite réelle $\big(f(x_n)\big)_{n \in \N}$ est bornée. D'après le théorème de Bolzano-Weierstrass, elle possède une suite extraite convergente : il existe $\varphi : \N \to \N$ strictement croissante et $\ell \in \R$ tels que :
+  $$ f(x_{\varphi(n)}) \xrightarrow[n \to +\infty]{} \ell $$
+  \item Or $x_n \xrightarrow[n \to +\infty]{} b$ et, par extraction, $x_{\varphi(n)} \xrightarrow[n \to +\infty]{} b$. Par différence :
+  $$ x_n - x_{\varphi(n)} \xrightarrow[n \to +\infty]{} b - b = 0 $$
+  \item D'après la \lien{prop:carac_seq_uc}{caractérisation séquentielle de l'uniforme continuité} de $f$, on en déduit que :
+  $$ f(x_n) - f(x_{\varphi(n)}) \xrightarrow[n \to +\infty]{} 0 $$
+  \item Par somme avec $f(x_{\varphi(n)}) \xrightarrow[n \to +\infty]{} \ell$, il vient :
+  $$ f(x_n) = f(x_{\varphi(n)}) + \big(f(x_n) - f(x_{\varphi(n)})\big) \xrightarrow[n \to +\infty]{} \ell + 0 = \ell $$
+\end{itemize}
+Ainsi, pour toute suite $(x_n)_{n \in \N} \in [a, b[^{\N}$ convergeant vers $b$, la suite $\big(f(x_n)\big)_{n \in \N}$ converge. D'après la caractérisation séquentielle de la limite d'une fonction, $f$ possède une limite finie à gauche en $b$.
+\end{demonstration}
+
+%==================================================================
+% IV - EXERCICES D'APPLICATION DIRECTE (ÉCHAUFFEMENT)
+%==================================================================
+\newpage
+\section{Exercices d'application directe (Échauffement)}
+\label{sec:exercices_application}
+
+\begin{exercice}[Résolution d'équation par le TVI --- Bibm@th]
+Montrer que l'équation :
+$$ x^3 + x - 1 = 0 $$
+admet une unique solution réelle $\alpha$, et vérifier que $\alpha \in \,]0, 1[$.
+
+\smallskip
+\textbf{Source :} Bibm@th --- \href{https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mathsup/feuillesexo/continuite&type=fexo}{Voir sur Bibm@th}
+\end{exercice}
+
+\begin{exercice}[Point fixe d'une fonction continue sur un segment --- Exo7]
+Soit $f : [0, 1] \to [0, 1]$ une fonction continue. Montrer qu'il existe au moins un réel $c \in [0, 1]$ tel que $f(c) = c$.
+
+\smallskip
+\textbf{Source :} Exo7 --- \href{https://exo7.emath.fr/ficpdf/fic00015.pdf}{Voir sur Exo7}
+\end{exercice}
+
+\begin{exercice}[Théorème de la bijection monotone continue --- Bibm@th]
+Soit $f : \R \to \R$ définie pour tout $x \in \R$ par :
+$$ f(x) = x + \mathrm{e}^x $$
+Montrer que $f$ réalise une bijection de $\R$ sur un intervalle $J$ à préciser, et que sa bijection réciproque $f^{-1}$ est continue sur $J$.
+
+\smallskip
+\textbf{Source :} Bibm@th --- \href{https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mathsup/feuillesexo/continuite&type=fexo}{Voir sur Bibm@th}
+\end{exercice}
+
+\begin{exercice}[Non-uniforme continuité de la fonction cube --- Maths-France]
+À l'aide de la caractérisation séquentielle de l'uniforme continuité, montrer que la fonction $f : \R \to \R, \; x \mapsto x^3$ n'est pas uniformément continue sur $\R$.
+
+\smallskip
+\textbf{Source :} Maths-France --- \href{https://www.maths-france.fr/MathSup/Exercices/Continuite/Continuite.php}{Voir sur Maths-France}
+\end{exercice}
+
+\begin{exercice}[Caractère lipschitzien et uniforme continuité --- Cahiers de calcul / Bibm@th]
+Montrer que la fonction $f : \R \to \R$ définie par :
+$$ f(x) = \sqrt{x^2 + 1} $$
+est $1$-lipschitzienne sur $\R$, et en déduire qu'elle est uniformément continue sur $\R$.
+
+\smallskip
+\textbf{Source :} Bibm@th --- \href{https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mathsup/feuillesexo/continuite&type=fexo}{Voir sur Bibm@th}
+\end{exercice}
+
+\end{document}

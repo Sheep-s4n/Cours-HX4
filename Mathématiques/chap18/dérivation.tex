@@ -1,0 +1,1198 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{amsmath, amssymb, mathrsfs}
+\usepackage[normalem]{ulem}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta, decorations.markings, decorations.pathreplacing, patterns, calc}
+\tcbuselibrary{skins, breakable}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[
+  colorlinks=true,
+  linkcolor=bleu,
+  urlcolor=bleu,
+  citecolor=vert,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=2
+]{hyperref}
+
+%==================================================================
+% COULEURS
+%==================================================================
+\definecolor{brun}{RGB}{140,90,15}
+\definecolor{bordeaux}{RGB}{150,30,45}
+\definecolor{bleu}{RGB}{40,100,170}
+\definecolor{bleuclair}{RGB}{228,239,250}
+\definecolor{vert}{RGB}{30,120,80}
+\definecolor{orange}{RGB}{205,100,20}
+\definecolor{violet}{RGB}{110,60,150}
+\definecolor{grisbleu}{RGB}{55,85,115}
+
+%==================================================================
+% STYLE DES LIENS INTERNES CLIQUABLES
+%==================================================================
+\let\oldhyperref\hyperref
+\renewcommand{\hyperref}[2][]{%
+  \oldhyperref[#1]{\textcolor{bleu}{\dotuline{#2}}}%
+}
+\newcommand{\lien}[2]{\hyperref[#1]{#2}}
+
+%==================================================================
+% RACCOURCIS MATHÉMATIQUES
+%==================================================================
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\llbracket}{[\![}
+\newcommand{\rrbracket}{]\!]}
+\newcommand{\ssi}{\Leftrightarrow}
+\newcommand{\cad}{c'est-à-dire }
+\newcommand{\tq}{\text{ tel que }}
+\newcommand{\tqs}{\text{ tels que }}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Arctan}{\mathrm{Arctan}}
+
+% Formule mise en valeur
+\newcommand{\cadre}[1]{%
+  \tcbox[on line,enhanced,colback=white,colframe=brun,arc=3pt,boxrule=0.7pt,
+         boxsep=3pt,left=2pt,right=2pt,top=1pt,bottom=1pt]{$\displaystyle #1$}}
+
+% Mot ou expression mis en valeur dans le texte
+\newcommand{\mot}[1]{\textcolor{bordeaux}{\textbf{#1}}}
+\newcommand{\cas}[1]{\textbf{\textcolor{orange}{#1}}}
+
+%==================================================================
+% PAGE, EN-TÊTE, TITRES
+%==================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{brun}{Mathématiques — MPSI HX4}}
+\fancyhead[R]{\small\textcolor{brun}{Chapitre 18 : Dérivation}}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{15pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{brun}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\renewcommand{\labelitemi}{\textcolor{bleu}{\textbullet}}
+
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\titleformat{\section}{\Large\scshape\color{bordeaux}}{\thesection\ —\ }{0pt}{}[{\color{bordeaux}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\large\scshape\color{brun}}{\thesubsection.\ }{0pt}{}
+\titlespacing*{\section}{0pt}{18pt}{9pt}
+\titlespacing*{\subsection}{0pt}{14pt}{7pt}
+
+%==================================================================
+% BLOCS COLORÉS
+%==================================================================
+\newcommand{\titrebloc}[2]{\textsc{#1}\ifx\relax#2\relax\else\ \textsc{(#2)}\fi}
+\newcommand{\titreblocnum}[2]{\textsc{#1}\ifx\relax#2\relax\else~#2\fi}
+
+\tcbset{
+  bloc/.style={enhanced,breakable,arc=3pt,boxrule=0.8pt,
+    left=8pt,right=8pt,top=7pt,bottom=7pt,
+    fonttitle=\small,attach title to upper={\ \ },
+    before skip=12pt,after skip=12pt},
+  marge/.style={enhanced,breakable,frame hidden,arc=2pt,
+    left=10pt,right=6pt,top=6pt,bottom=6pt,
+    fonttitle=\small,attach title to upper={\ \ },
+    before skip=10pt,after skip=10pt}
+}
+
+\newtcolorbox{definition}[1][]{bloc, colback=brun!7,colframe=brun,coltitle=brun,colbacktitle=brun!7, title={\titrebloc{Définition}{#1}}}
+\newtcolorbox{proposition}[1][]{bloc, colback=bordeaux!5,colframe=bordeaux,coltitle=bordeaux,colbacktitle=bordeaux!5, title={\titrebloc{Proposition}{#1}}}
+\newtcolorbox{theoreme}[1][]{bloc, colback=bordeaux!8,colframe=bordeaux,boxrule=1.4pt, coltitle=bordeaux,colbacktitle=bordeaux!8, title={\titrebloc{Théorème}{#1}}}
+\newtcolorbox{demonstration}[1][]{marge, colback=bleuclair,borderline west={2.5pt}{0pt}{bleu}, before upper={\textcolor{bleu}{\small\scshape Démonstration\ifx\relax#1\relax\else\ (#1)\fi.}\ }, after upper={\par\nopagebreak\hfill\textcolor{bleu}{$\blacksquare$}}}
+\newtcolorbox{remarque}[1][]{marge, colback=vert!6,borderline west={2.5pt}{0pt}{vert}, coltitle=vert!70!black,colbacktitle=vert!6, title={\titreblocnum{Remarque}{#1}}}
+\newtcolorbox{remarques}[1][]{marge, colback=vert!6,borderline west={2.5pt}{0pt}{vert}, coltitle=vert!70!black,colbacktitle=vert!6, title={\titreblocnum{Remarques}{#1}}}
+\newtcolorbox{exemple}[1][Exemple]{marge, colback=orange!6,borderline west={2.5pt}{0pt}{orange}, coltitle=orange!85!black,colbacktitle=orange!6, title={\textsc{#1}}}
+\newtcolorbox{exemples}[1][Exemples]{marge, colback=orange!6,borderline west={2.5pt}{0pt}{orange}, coltitle=orange!85!black,colbacktitle=orange!6, title={\textsc{#1}}}
+\newtcolorbox{lemme}[1][]{bloc, colback=bleu!5,colframe=bleu,coltitle=bleu,colbacktitle=bleu!5, title={\titrebloc{Lemme}{#1}}}
+\newtcolorbox{corollaire}[1][]{bloc, colback=orange!5,colframe=orange,coltitle=orange,colbacktitle=orange!5, title={\titrebloc{Corollaire}{#1}}}
+\newtcolorbox{exercice}[1][]{bloc, colback=vert!5,colframe=vert,coltitle=vert!80!black,colbacktitle=vert!5, title={\titrebloc{Exercice}{#1}}}
+
+\begin{document}
+
+%==================================================================
+% TITRE DU CHAPITRE ET SOMMAIRE
+%==================================================================
+\begin{center}
+  {\LARGE\bfseries\scshape\color{bordeaux} Chapitre 18 — Dérivation}\\[6pt]
+  {\color{brun}\rule{0.65\textwidth}{1pt}}
+\end{center}
+
+\vspace{4pt}
+\tableofcontents
+\vspace{8pt}
+
+%==================================================================
+% I - DÉRIVÉE EN UN POINT. FONCTION DÉRIVÉE
+%==================================================================
+\newpage
+\section{Dérivée en un point. Fonction dérivée}
+\label{sec:derivee_point}
+
+\begin{remarque}[Cadre général du chapitre]
+Dans tout ce chapitre, $I$ désigne un intervalle non trivial de $\R$, et les fonctions sont définies sur $I$ et à valeurs réelles.
+\end{remarque}
+
+\subsection{Nombre dérivé en un point}
+\label{subsec:nombre_derive}
+
+\begin{definition}[Dérivabilité en un point $a \in I$]
+\label{def:derivabilite_point}
+On dit que $f$ est \mot{dérivable en $a \in I$} si la fonction $\tau_a$, appelée \mot{taux d'accroissement de $f$ en $a$}, définie sur $I \setminus \{a\}$ par
+$$
+\begin{array}{rccl}
+\tau_a : & I \setminus \{a\} & \longrightarrow & \R \\
+& x & \longmapsto & \dfrac{f(x) - f(a)}{x - a}
+\end{array}
+$$
+admet une limite finie en $a$.
+
+Cette limite s'appelle le \mot{nombre dérivé de $f$ en $a$} et se note $f'(a)$ ou $Df(a)$ ou $\dfrac{\mathrm{d}f}{\mathrm{d}x}(a)$.
+\end{definition}
+
+\begin{exemples}[Études de dérivabilité par le taux d'accroissement]
+\begin{enumerate}
+  \item Toute fonction affine $x \longmapsto \alpha x + \beta$ est dérivable en tout point $a \in \R$ et $\forall a \in \R, \ f'(a) = \alpha$.
+  \item La fonction $f : \R_+ \longrightarrow \R$, $x \longmapsto \sqrt{x}$ est dérivable en tout $a > 0$, mais pas en $0$.
+  \begin{itemize}
+    \item \cas{Si $a > 0$ :} $\tau_a : \R_+ \setminus \{a\} \longrightarrow \R$ est donnée par :
+    $$ \tau_a(x) = \frac{\sqrt{x} - \sqrt{a}}{x - a} = \frac{1}{\sqrt{x} + \sqrt{a}}. $$
+    On voit que $\lim\limits_{\substack{x \to a \\ x \neq a}} \tau_a(x) = \dfrac{1}{2\sqrt{a}}$. Donc $f'(a) = \dfrac{1}{2\sqrt{a}}$.
+    \item \cas{En $0$ :} $\tau_0 : \R_+^* \longrightarrow \R$ est donnée par $\tau_0(x) = \dfrac{\sqrt{x}}{x} = \dfrac{1}{\sqrt{x}}$, et $\tau_0(x) \xrightarrow[x \to 0]{} +\infty$. Donc $f$ n'est \mot{pas dérivable en $0$}.
+  \end{itemize}
+  \item La fonction $f : \R \longrightarrow \R$ définie par
+  $$ f(x) = \begin{cases} x \sin\left(\frac{1}{x}\right) & \text{si } x \neq 0 \\ 0 & \text{si } x = 0 \end{cases} $$
+  est définie et continue sur $\R$. Elle n'est \mot{pas dérivable en $0$}, car pour tout $x \neq 0$,
+  $$ \tau_0(x) = \frac{x \sin\left(\frac{1}{x}\right) - 0}{x} = \sin\left(\frac{1}{x}\right), $$
+  or $x \longmapsto \sin\left(\frac{1}{x}\right)$ n'a pas de limite en $0$.
+\end{enumerate}
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Dérivée à droite et à gauche en un point}
+\label{subsec:derivee_droite_gauche}
+
+\begin{definition}[Dérivabilité à droite et à gauche]
+\label{def:derivee_droite_gauche}
+Si $a \in I$ et $a$ n'est pas une borne de $I$, on dit que $f$ est :
+\begin{itemize}
+  \item \mot{dérivable à droite en $a$} si $\varphi = f_{|I \cap [a, +\infty[}$ est dérivable en $a$. Le réel $\varphi'(a)$ s'appelle alors \mot{dérivée à droite en $a$} de $f$ et se note $f'_d(a)$.
+  \item \mot{dérivable à gauche en $a$} si $\psi = f_{|I \cap ]-\infty, a]}$ est dérivable en $a$. Le réel $\psi'(a)$ s'appelle alors \mot{dérivée à gauche en $a$} de $f$ et se note $f'_g(a)$.
+\end{itemize}
+\end{definition}
+
+\begin{proposition}[Caractérisation de la dérivabilité par les dérivées à droite et à gauche]
+\label{prop:carac_derivee_droite_gauche}
+Si $a \in I$ n'est pas une borne de $I$, la fonction $f$ est dérivable en $a$ si et seulement si $f$ est dérivable à droite et à gauche en $a$ et $f'_g(a) = f'_d(a)$.
+\end{proposition}
+
+\begin{demonstration}
+$f$ est dérivable en $a$ $\ssi \tau_a : I \setminus \{a\} \to \R, \ x \mapsto \dfrac{f(x) - f(a)}{x - a}$ admet une limite finie en $a$ $\ssi \tau_a$ admet une limite à droite en $a$ et une limite à gauche en $a$, qui sont égales $\ssi \varphi$ et $\psi$ sont dérivables en $a$ et $\varphi'(a) = \psi'(a)$.
+
+En effet, $\tau_{\varphi, a} = \tau_{a \,|\, I \cap ]a, +\infty[}$ et $\tau_{\psi, a} = \tau_{a \,|\, I \cap ]-\infty, a[}$.
+\end{demonstration}
+
+\begin{exemples}[Dérivabilité en $0$ de $x \mapsto |x|$ et d'un raccord exponentiel]
+\begin{enumerate}
+  \item $f : \R \longrightarrow \R, \ x \longmapsto |x|$.
+  $f$ est dérivable à droite et à gauche en $0$ et $f'_d(0) = 1 \neq f'_g(0) = -1$. Donc $f$ n'est \mot{pas dérivable en $0$}.
+
+  \begin{center}
+  \begin{tikzpicture}[scale=0.85]
+    \draw[->, >=Stealth, thick] (-2.5,0) -- (2.5,0) node[right] {$x$};
+    \draw[->, >=Stealth, thick] (0,-0.4) -- (0,2.2) node[above] {$y$};
+    \draw[very thick, bleu] (-2,2) -- (0,0) -- (2,2);
+    \node[below left] at (0,0) {$0$};
+  \end{tikzpicture}
+  \end{center}
+
+  \item $f : \R \longrightarrow \R$ définie par
+  $$ f(x) = \begin{cases} \mathrm{e}^{-1/x} & \text{si } x > 0 \\ 0 & \text{si } x \leq 0 \end{cases} $$
+  On montre que $f$ est dérivable en $0$ :
+  $$ \tau_0(x) = \frac{f(x) - f(0)}{x} = \frac{f(x)}{x} = \begin{cases} \frac{1}{x} \mathrm{e}^{-1/x} & \text{si } x > 0 \\ 0 & \text{si } x < 0 \end{cases} $$
+  On a :
+  $$ \lim_{\substack{x \to 0 \\ x > 0}} \tau_0(x) = \lim_{\substack{x \to 0 \\ x > 0}} \frac{1}{x}\mathrm{e}^{-1/x} = \lim_{X \to +\infty} X\mathrm{e}^{-X} = 0. $$
+  Donc $f$ est dérivable à droite en $0$ et $f'_d(0) = 0$.
+  Si $x < 0$, $\tau_0(x) = 0$, donc $\lim\limits_{\substack{x \to 0 \\ x < 0}} \tau_0(x) = 0$, d'où $f'_g(0) = 0$.
+  Ainsi, $f'_g(0) = f'_d(0) = 0$, donc $f$ est dérivable en $0$ et $f'(0) = 0$.
+
+  \begin{center}
+  \begin{tikzpicture}
+  \begin{axis}[
+    width=9.5cm, height=4.8cm,
+    axis lines=middle,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=-2, xmax=4, ymin=-0.2, ymax=1.25,
+    xtick={0}, ytick={1},
+    grid=major,
+    grid style={gray!20},
+    samples=150,
+    domain=0.01:4
+  ]
+    \addplot[very thick, bleu] {exp(-1/x)};
+    \addplot[very thick, bleu, domain=-2:0] {0};
+    \addplot[dashed, thick, bordeaux, domain=-2:4] {1};
+    \node[below left] at (axis cs:0,0) {$0$};
+  \end{axis}
+  \end{tikzpicture}
+  \end{center}
+\end{enumerate}
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Caractère local de la dérivabilité}
+\label{subsec:caractere_local_derivabilite}
+
+\begin{proposition}[Caractère local de la dérivabilité]
+\label{prop:caractere_local_deriv}
+Si $f$ coïncide au voisinage de $a$ avec une fonction $g$ dérivable en $a$, alors $f$ est dérivable en $a$ et $f'(a) = g'(a)$.
+\end{proposition}
+
+\begin{demonstration}
+Les taux d'accroissement en $a$ de $f$ et $g$ coïncident au voisinage de $a$. Le caractère local de la limite (pour $\tau_{a,f}$ et $\tau_{a,g}$) permet de conclure.
+\end{demonstration}
+
+%------------------------------------------------------------------
+\subsection{Dérivabilité et développement limité en $a$}
+\label{subsec:dl1}
+
+\begin{proposition}[Développement limité d'ordre $1$ en $a$]
+\label{prop:dl1}
+Soit $f : I \longrightarrow \R$ et $a \in I$. Les assertions suivantes sont équivalentes :
+\begin{enumerate}
+  \item $f$ est dérivable en $a$.
+  \item Il existe $\ell \in \R$ et $\varepsilon : I \longrightarrow \R$ tels que :
+  $$ \forall x \in I, \quad f(x) = f(a) + \ell(x - a) + (x - a)\varepsilon(x) $$
+  et $\lim\limits_{a} \varepsilon = 0$. Dans ce cas, $\ell = f'(a)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{demonstration}
+\begin{itemize}
+  \item \cas{$1) \Rightarrow 2)$ :} On peut poser $\ell = f'(a)$ et $\varepsilon : I \longrightarrow \R$ définie par
+  $$ \varepsilon(x) = \begin{cases} \dfrac{f(x) - f(a)}{x - a} - \ell & \text{si } x \neq a \\ 0 & \text{si } x = a \end{cases} $$
+  Par dérivabilité de $f$ en $a$, on a $\lim\limits_{\substack{x \to a \\ x \neq a}} \varepsilon(x) = 0$. Or $\varepsilon(a) = 0$, donc on a bien $\lim\limits_{x \to a} \varepsilon(x) = 0$. Et on a bien : $\forall x \in I, \ f(x) = f(a) + \ell(x - a) + (x - a)\varepsilon(x)$ (y compris en $x = a$).
+  \item \cas{$2) \Rightarrow 1)$ :} Supposons $2)$. Alors $\forall x \in I, \ f(x) = f(a) + \ell(x - a) + (x - a)\varepsilon(x)$ et $\lim\limits_{a} \varepsilon = 0$.
+  Donc $\forall x \in I \setminus \{a\}$,
+  $$ \tau_a(x) = \frac{f(x) - f(a)}{x - a} = \ell + \varepsilon(x). $$
+  Donc $\tau_a(x) \xrightarrow[\substack{x \to a \\ x \neq a}]{} \ell$. Donc $f$ est dérivable en $a$ et $f'(a) = \ell$.
+\end{itemize}
+\end{demonstration}
+
+\begin{corollaire}[La dérivabilité entraîne la continuité]
+\label{cor:derivable_implique_continue}
+Si $f$ est dérivable en $a$, alors $f$ est \mot{continue en $a$}.
+\end{corollaire}
+
+\begin{demonstration}
+On écrit $f(x) = f(a) + f'(a)(x - a) + (x - a)\varepsilon(x)$ où $\varepsilon(x) \xrightarrow[x \to a]{} 0$.
+Donc $f(x) \xrightarrow[x \to a]{} f(a) + f'(a) \times 0 + 0 \times 0 = f(a)$. Donc $f$ est continue en $a$.
+\end{demonstration}
+
+\begin{remarque}[Réciproque]
+La réciproque est \mot{fausse}.
+\end{remarque}
+
+\begin{exemples}[Fonctions continues en $0$ mais non dérivables en $0$]
+\begin{itemize}
+  \item $f : \R \longrightarrow \R, \ x \longmapsto |x|$ est continue en $0$, mais pas dérivable en $0$.
+  \item $g : \R \longrightarrow \R, \ x \longmapsto \begin{cases} x \sin\left(\frac{1}{x}\right) & \text{si } x \neq 0 \\ 0 & \text{si } x = 0 \end{cases}$ est continue en $0$, mais pas dérivable en $0$.
+\end{itemize}
+\end{exemples}
+
+En appliquant le \lien{cor:derivable_implique_continue}{corollaire précédent} à $f_{|I \cap [a, +\infty[}$ et à $f_{|I \cap ]-\infty, a]}$, on obtient également le résultat suivant :
+
+\begin{corollaire}[Dérivabilité et continuité unilatérales]
+\label{cor:derivable_implique_continue_unilat}
+Si $f$ est dérivable à droite (resp. à gauche) en $a$, alors elle est \mot{continue à droite} (resp. \mot{à gauche}) \mot{en $a$}.
+\end{corollaire}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Interprétation géométrique des dérivées}
+\label{subsec:interpretation_geometrique}
+
+Soit $f : I \longrightarrow \R$ et $a \in I$. On note $A = (a, f(a))$. Si $x \in I \setminus \{a\}$, on note $M_x = (x, f(x))$.
+Alors $\tau_a(x) = \dfrac{f(x) - f(a)}{x - a}$ est la pente de la droite $(AM_x)$.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.05]
+  \draw[->, >=Stealth, thick] (-0.5,0) -- (5.8,0) node[right] {$x$};
+  \draw[->, >=Stealth, thick] (0,-0.3) -- (0,3.2) node[above] {$y$};
+  % Courbe
+  \draw[very thick, bordeaux] plot[smooth, tension=0.7] coordinates {(0.4, 1.3) (1.2, 0.9) (2.5, 1.2) (4.2, 2.3)};
+  % Points A et Mx
+  \coordinate (A) at (1.2, 0.9);
+  \coordinate (M) at (3.7, 1.9);
+  \fill[bleu] (A) circle (2pt) node[above left, black] {$A$};
+  \fill[bleu] (M) circle (2pt) node[above left, black] {$M_x$};
+  % Projections
+  \draw[dashed, gray] (1.2, 0) node[below, black] {$a$} -- (A);
+  \draw[dashed, gray] (3.7, 0) node[below, black] {$x$} -- (M);
+  % Sécante (AMx)
+  \draw[bleu, thick] ($(A)!-0.3!(M)$) -- ($(A)!1.25!(M)$);
+  % Tangente en A
+  \draw[very thick, vert] (0.2, 0.95) -- (3.4, 0.79) node[below right, black] {$y = f(a) + f'(a)(x-a)$};
+\end{tikzpicture}
+\end{center}
+
+On suppose $f$ dérivable en $a$ : alors quand $x \xrightarrow[x \neq a]{} a$, la droite $(AM_x)$ tend vers une droite limite, qui passe par $A$ et qui a pour pente $\lim\limits_{\substack{x \to a \\ x \neq a}} \tau_a(x) = f'(a)$.
+Cette droite a donc pour équation :
+$$ \cadre{y = f(a) + f'(a)(x - a)} $$
+C'est la \mot{tangente} au graphe de $f$ au point $A$ d'abscisse $a$.
+
+\begin{remarques}[Cas particuliers et demi-tangentes]
+\begin{enumerate}
+  \item La tangente est horizontale $\ssi f'(a) = 0$.
+  \item Lorsque $f$ est continue en $a$, pas dérivable en $a$, mais que le taux d'accroissement $\tau_a$ tend vers $+\infty$ ou $-\infty$, les droites $(AM_x)$ tendent vers une droite limite qui est la droite verticale passant par $A$.
+
+  \begin{center}
+  \begin{minipage}{0.45\textwidth}
+  \centering
+  \begin{tikzpicture}[scale=0.85]
+    \draw[->, >=Stealth, thick] (-1.5,0) -- (2,0);
+    \draw[dashed, gray] (0.3, -0.2) -- (0.3, 2.2);
+    \draw[very thick, bleu] (-0.3, 2.1) .. controls (0.25, 2.0) and (0.3, 1.5) .. (0.3, 1.1);
+    \draw[very thick, bleu] (0.3, 1.1) .. controls (0.3, 0.7) and (0.35, 0.2) .. (1.1, 0.1);
+    \node[below] at (0.3,0) {$a$};
+  \end{tikzpicture}
+  \end{minipage}
+  \begin{minipage}{0.45\textwidth}
+  \centering
+  \begin{tikzpicture}[scale=0.85]
+    \draw[->, >=Stealth, thick] (-0.5,0) -- (3,0) node[right] {$x$};
+    \draw[->, >=Stealth, thick] (0,-0.4) -- (0,2.2) node[above] {$y$};
+    \draw[very thick, vert, domain=0:2.6, samples=100] plot (\x, {sqrt(\x)});
+    \draw[->, >=Stealth, very thick, bordeaux] (0,0) -- (0,0.9);
+    \node[right] at (0.4, 0.5) {$f : \R_+ \to \R, \ x \mapsto \sqrt{x}$};
+  \end{tikzpicture}
+  \end{minipage}
+  \end{center}
+  Son graphe possède une demi-tangente verticale en $0$.
+
+  \item Lorsque $f$ n'est pas dérivable en $a$ mais dérivable à droite en $a$ (resp. dérivable à gauche en $a$), la courbe possède une demi-droite tangente dirigée par $(1, f'_d(a))$ (resp. $(-1, -f'_g(a))$).
+
+  \begin{center}
+  \begin{tikzpicture}[scale=0.9]
+    \draw[->, >=Stealth, thick] (-1.8,0) -- (2.2,0);
+    \draw[dashed, gray] (0.2, 0) node[below, black] {$a$} -- (0.2, 1.5);
+    \draw[very thick, bleu] (-1.3, 2.3) .. controls (-0.4, 2.1) and (-0.05, 1.8) .. (0.2, 1.5);
+    \draw[very thick, bleu] (0.2, 1.5) .. controls (0.45, 1.8) and (0.8, 2.1) .. (1.7, 2.3);
+    \draw[->, >=Stealth, very thick, vert] (0.2, 1.5) -- (-0.4, 2.1);
+    \draw[->, >=Stealth, very thick, vert] (0.2, 1.5) -- (0.8, 2.1);
+  \end{tikzpicture}
+  \end{center}
+\end{enumerate}
+\end{remarques}
+
+%------------------------------------------------------------------
+\subsection{Fonction dérivée}
+\label{subsec:fonction_derivee}
+
+\begin{definition}[Dérivabilité sur un intervalle $I$]
+\label{def:fonction_derivee}
+Lorsque $f$ est dérivable en tout point de $I$, on dit qu'elle est \mot{dérivable sur $I$}, et la fonction définie sur $I$ par $x \longmapsto f'(x)$ est appelée \mot{dérivée de $f$}, et se note $f'$ ou $Df$ ou $\dfrac{\mathrm{d}f}{\mathrm{d}x}$.
+On note $\D(I)$ l'ensemble des fonctions dérivables sur $I$.
+\end{definition}
+
+\begin{proposition}[Dérivabilité globale et continuité globale]
+\label{prop:derivable_sur_I_continue}
+Si $f$ est dérivable sur $I$, alors $f$ est continue sur $I$.
+\end{proposition}
+
+%==================================================================
+% II - OPÉRATIONS SUR LES FONCTIONS DÉRIVABLES
+%==================================================================
+\newpage
+\section{Opérations sur les fonctions dérivables}
+\label{sec:operations_derivees}
+
+\subsection{L'espace vectoriel et l'anneau $\D(I)$}
+\label{subsec:ev_anneau}
+
+\begin{proposition}[Combinaison linéaire et produit de fonctions dérivables]
+\label{prop:comb_lin_produit}
+Soient $f$ et $g$ deux fonctions définies sur $I$, dérivables en $a$, où $a \in I$.
+\begin{enumerate}
+  \item Pour tous $\lambda, \mu \in \R$, $\lambda f + \mu g$ est dérivable en $a$ et
+  $$ (\lambda f + \mu g)'(a) = \lambda f'(a) + \mu g'(a). $$
+  \item La fonction $fg$ est dérivable en $a$ et
+  $$ (fg)'(a) = f'(a)g(a) + g'(a)f(a). $$
+\end{enumerate}
+\end{proposition}
+
+\begin{demonstration}
+\begin{enumerate}
+  \item \cas{Combinaison linéaire :} Soit $\tau_{\lambda f + \mu g, a} : I \setminus \{a\} \longrightarrow \R, \ x \longmapsto \dfrac{(\lambda f + \mu g)(x) - (\lambda f + \mu g)(a)}{x - a}$.
+  On a, $\forall x \in I \setminus \{a\}$,
+  $$ \tau_{\lambda f + \mu g, a}(x) = \lambda \frac{f(x) - f(a)}{x - a} + \mu \frac{g(x) - g(a)}{x - a} = \lambda \tau_{f,a}(x) + \mu \tau_{g,a}(x). $$
+  Or $\tau_{f,a}(x) \xrightarrow[x \to a]{} f'(a)$ et $\tau_{g,a}(x) \xrightarrow[x \to a]{} g'(a)$.
+  Donc $\lambda \tau_{f,a}(x) + \mu \tau_{g,a}(x) \xrightarrow[x \to a]{} \lambda f'(a) + \mu g'(a)$.
+  Ainsi, $\lambda f + \mu g$ est dérivable en $a$ et $(\lambda f + \mu g)'(a) = \lambda f'(a) + \mu g'(a)$.
+
+  \item \cas{Produit :} Soit $\tau_{fg, a} : I \setminus \{a\} \longrightarrow \R, \ x \longmapsto \dfrac{(fg)(x) - (fg)(a)}{x - a}$.
+  Pour tout $x \in I \setminus \{a\}$ :
+  \begin{align*}
+  \tau_{fg, a}(x) &= \frac{f(x)g(x) - f(a)g(a)}{x - a} \\
+  &= \frac{f(x)g(x) - f(a)g(x) + f(a)g(x) - f(a)g(a)}{x - a} \\
+  &= \frac{g(x)(f(x) - f(a)) + f(a)(g(x) - g(a))}{x - a} \\
+  &= g(x)\tau_{f,a}(x) + f(a)\tau_{g,a}(x).
+  \end{align*}
+  Comme $g$ est dérivable en $a$, elle est continue en $a$, donc $g(x) \xrightarrow[x \to a]{} g(a)$.
+  Par produit et somme de limites :
+  $$ \tau_{fg,a}(x) \xrightarrow[x \to a]{} g(a)f'(a) + f(a)g'(a). $$
+\end{enumerate}
+\end{demonstration}
+
+\begin{corollaire}[Structure algébrique de $\D(I)$ et linéarité de la dérivation]
+\label{cor:structure_DI}
+$\D(I)$ est un \mot{sous-espace vectoriel} de $\mathcal{F}(I, \R)$ et l'application
+$$
+\begin{array}{rccl}
+D : & \D(I) & \longrightarrow & \mathcal{F}(I, \R) \\
+& f & \longmapsto & f'
+\end{array}
+$$
+est \mot{linéaire}, \cad :
+$$ \forall f, g \in \D(I), \ \forall \lambda, \mu \in \R, \quad D(\lambda f + \mu g) = \lambda D(f) + \mu D(g). $$
+$\D(I)$ est aussi un \mot{sous-anneau} de l'anneau $\mathcal{F}(I, \R)$.
+\end{corollaire}
+
+\begin{demonstration}
+Immédiate.
+\end{demonstration}
+
+\begin{corollaire}[Dérivée d'un produit de $n$ fonctions]
+\label{cor:produit_n_fonctions}
+\begin{enumerate}
+  \item Si $f$ et $g$ sont dérivables sur $I$, alors $fg$ est dérivable sur $I$ et $(fg)' = f'g + fg'$.
+  \item Plus généralement, si $f_1, \dots, f_n$ sont $n$ fonctions dérivables sur $I$, alors $\displaystyle\prod_{i=1}^n f_i$ est dérivable sur $I$ et :
+  $$ \left(\prod_{i=1}^n f_i\right)' = \sum_{i=1}^n f_1 \cdots f_{i-1} f'_i f_{i+1} \cdots f_n. $$
+\end{enumerate}
+\end{corollaire}
+
+\begin{demonstration}
+Par récurrence sur $n$.
+\end{demonstration}
+
+\begin{exemple}[Produit de trois fonctions]
+$(fgh)' = f'gh + fg'h + fgh'$.
+\end{exemple}
+
+\begin{remarque}[Cas des puissances]
+Cas particulier pour $i \in \llbracket 1, n \rrbracket$ ($n \in \N^*$) : $f_i = f$. Alors $f^n$ est dérivable et
+$$ (f^n)' = n f' f^{n-1}. $$
+\end{remarque}
+
+\begin{exemples}[Monômes et fonctions polynomiales]
+\begin{enumerate}
+  \item $f_n : \R \longrightarrow \R, \ x \longmapsto x^n$ ($n \in \N^*$).
+  On a $f_n = f_1^n$ où $f_1 = \id_{\R}$. Donc $(f_n)' = n f_1' f_1^{n-1} = n f_{n-1}$, \cad
+  $$ \frac{\mathrm{d}}{\mathrm{d}x}(x^n) = n x^{n-1}. $$
+  \item Par combinaison linéaire, toute fonction polynomiale $x \longmapsto \displaystyle\sum_{k=0}^n a_k x^k$ est dérivable sur $\R$, et $\forall x \in \R$,
+  $$ f'(x) = \sum_{k=1}^n k a_k x^{k-1} = \sum_{k=0}^{n-1} (k+1)a_{k+1} x^k. $$
+\end{enumerate}
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Inverse et quotient}
+\label{subsec:inverse_quotient}
+
+\begin{proposition}[Dérivée de l'inverse]
+\label{prop:derivee_inverse}
+Si $f$ est dérivable en $a$ et ne s'annule pas sur $I$, alors $\dfrac{1}{f}$ est dérivable en $a$ et
+$$ \left(\frac{1}{f}\right)'(a) = -\frac{f'(a)}{f(a)^2}. $$
+\end{proposition}
+
+\begin{demonstration}
+Soit $\tau_{\frac{1}{f}, a} : I \setminus \{a\} \longrightarrow \R, \ x \longmapsto \dfrac{\frac{1}{f(x)} - \frac{1}{f(a)}}{x - a}$.
+On a, $\forall x \in I \setminus \{a\}$,
+$$ \tau_{\frac{1}{f}, a}(x) = \frac{f(a) - f(x)}{f(x)f(a)(x - a)} = -\frac{1}{f(x)f(a)} \times \frac{f(x) - f(a)}{x - a}. $$
+$f$ étant dérivable en $a$, elle est continue en $a$, donc $f(x) \xrightarrow[x \to a]{} f(a)$.
+Puisque $f(a) \neq 0$,
+$$ -\frac{1}{f(x)f(a)} \frac{f(x) - f(a)}{x - a} \xrightarrow[\substack{x \to a \\ x \neq a}]{} -\frac{1}{f(a)^2} f'(a), $$
+\cad $\left(\dfrac{1}{f}\right)'(a) = -\dfrac{f'(a)}{f(a)^2}$.
+\end{demonstration}
+
+\begin{corollaire}[Dérivée d'un quotient]
+\label{cor:derivee_quotient}
+Si $f$ et $g$ sont dérivables en $a$ et $g$ ne s'annule pas sur $I$, alors $\dfrac{f}{g}$ est dérivable en $a$, et
+$$ \left(\frac{f}{g}\right)'(a) = \frac{f'(a)g(a) - f(a)g'(a)}{g(a)^2}. $$
+\end{corollaire}
+
+\begin{demonstration}
+$\dfrac{f}{g} = f \times \dfrac{1}{g}$ est dérivable en $a$ comme produit de fonctions dérivables en $a$ et
+$$ \left(\frac{f}{g}\right)'(a) = f'(a)\frac{1}{g(a)} + f(a) \times \frac{-g'(a)}{g(a)^2} = \frac{f'(a)g(a) - f(a)g'(a)}{g(a)^2}. $$
+\end{demonstration}
+
+\begin{exemples}[Puissances négatives et fonctions rationnelles]
+\begin{enumerate}
+  \item Si $n \in \Z_-^*$, la fonction $f_n : x \longmapsto x^n$ est définie et dérivable sur $\R^*$ (\cad sur $\R_+^*$ et $\R_-^*$).
+  En écrivant que $f_n = \dfrac{1}{f_{-n}}$, on a $f'_n = -\dfrac{f'_{-n}}{f_{-n}^2}$, soit
+  $$ \forall x \in \R^*, \quad f'_n(x) = -\frac{-n x^{-n-1}}{x^{-2n}} = n x^{n-1}, $$
+  \cad $\forall x \in \R^*, \ \dfrac{\mathrm{d}}{\mathrm{d}x}(x^n) = n x^{n-1}$.
+  \item Si $f$ est dérivable sur $I$ et ne s'annule pas, alors pour tout $n \in \Z_-^*$, $f^n$ est dérivable. En écrivant $f^n = \dfrac{1}{f^{-n}}$, on obtient :
+  $$ (f^n)' = -\frac{(f^{-n})'}{(f^{-n})^2} = -\frac{-n f' f^{-n-1}}{f^{-2n}} = n f' f^{n-1}. $$
+  Donc $\cadre{(f^n)' = n f' f^{n-1}}$.
+  \item Les fonctions rationnelles sont dérivables sur leur domaine de définition.
+\end{enumerate}
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Composée et réciproque}
+\label{subsec:composee_reciproque}
+
+\begin{proposition}[Dérivée d'une fonction composée]
+\label{prop:derivee_composee}
+Soient $I$ et $J$ deux intervalles de $\R$, $f : I \longrightarrow J$ et $g : J \longrightarrow \R$.
+Si $f$ est dérivable en $a \in I$ et $g$ est dérivable en $b = f(a) \in J$, alors $g \circ f$ est dérivable en $a$, et
+$$ \cadre{(g \circ f)'(a) = g'(f(a)) \times f'(a)} $$
+\end{proposition}
+
+\begin{demonstration}
+La fonction $g$ admet un développement limité en $b$ de la forme :
+$$ \forall y \in J, \quad g(y) = g(b) + g'(b)(y - b) + (y - b)\varepsilon(y) $$
+où $\lim\limits_{y \to b} \varepsilon(y) = 0$.
+Alors, $\forall x \in I$,
+$$ g(f(x)) = g(f(a)) + g'(f(a))(f(x) - f(a)) + (f(x) - f(a))\varepsilon(f(x)). $$
+Alors, $\forall x \in I \setminus \{a\}$,
+$$ \frac{g(f(x)) - g(f(a))}{x - a} = g'(f(a)) \frac{f(x) - f(a)}{x - a} + \varepsilon(f(x)) \frac{f(x) - f(a)}{x - a}. $$
+On a $f(x) \xrightarrow[x \to a]{} f(a)$ (car $f$ est dérivable en $a$) et $\lim\limits_{y \to f(a)} \varepsilon(y) = 0$, donc $\varepsilon(f(x)) \xrightarrow[x \to a]{} 0$.
+Ainsi :
+$$ g'(f(a)) \frac{f(x) - f(a)}{x - a} + \varepsilon(f(x)) \frac{f(x) - f(a)}{x - a} \xrightarrow[\substack{x \to a \\ x \neq a}]{} g'(f(a)) f'(a) + 0 \times f'(a) = g'(f(a)) f'(a). $$
+\end{demonstration}
+
+\begin{corollaire}[Version globale pour les fonctions composées]
+\label{cor:derivee_composee_globale}
+Soient $I$ et $J$ deux intervalles, et deux fonctions $f : I \longrightarrow J$ et $g : J \longrightarrow \R$ dérivables sur $I$ et $J$ respectivement.
+Alors $g \circ f$ est dérivable sur $I$ et $(g \circ f)' = (g' \circ f) \times f'$.
+\end{corollaire}
+
+\begin{exemple}[Fonction dérivable sur $\R$ à dérivée non continue en $0$]
+Étude de la dérivabilité de $f : \R \longrightarrow \R$ définie par
+$$ f(x) = \begin{cases} x^2 \sin\left(\frac{1}{x}\right) & \text{si } x \neq 0 \\ 0 & \text{si } x = 0 \end{cases} $$
+Les théorèmes d'opérations (composition, produit) justifient la dérivabilité sur $\R^*$ et, $\forall x \in \R^*$,
+$$ f'(x) = 2x \sin\left(\frac{1}{x}\right) + x^2 \left(-\frac{1}{x^2}\right) \cos\left(\frac{1}{x}\right) = 2x \sin\left(\frac{1}{x}\right) - \cos\left(\frac{1}{x}\right). $$
+En effet, si $a \neq 0$, $f$ coïncide au voisinage de $a$ avec la fonction $x \longmapsto x^2 \sin\left(\frac{1}{x}\right)$ qui est dérivable par les théorèmes d'opérations.
+
+\cas{Dérivabilité en $0$} (par l'étude du taux d'accroissement) :
+$$
+\begin{array}{rccl}
+\tau_0 : & \R^* & \longrightarrow & \R \\
+& x & \longmapsto & \dfrac{f(x) - f(0)}{x - 0} = x \sin\left(\frac{1}{x}\right)
+\end{array}
+$$
+On a $\forall x \in \R^*, \ |\tau_0(x)| \leq |x|$, or $|x| \xrightarrow[x \to 0]{} 0$.
+Donc par comparaison, $\tau_0(x) \xrightarrow[\substack{x \to 0 \\ x \neq 0}]{} 0$.
+Donc $f$ est dérivable en $0$ et $f'(0) = 0$.
+
+On note que $f' : \R \longrightarrow \R$ définie par
+$$ f'(x) = \begin{cases} 2x \sin\left(\frac{1}{x}\right) - \cos\left(\frac{1}{x}\right) & \text{si } x \neq 0 \\ 0 & \text{si } x = 0 \end{cases} $$
+n'est \mot{pas continue en $0$} (donc c'est une fonction dérivable mais pas $\mathcal{C}^1$).
+En effet, $2x \sin\left(\frac{1}{x}\right) \xrightarrow[\substack{x \to 0 \\ x \neq 0}]{} 0$, mais $x \longmapsto \cos\left(\frac{1}{x}\right)$ n'a pas de limite en $0$. Donc $f'$ n'a pas de limite à droite et à gauche de $0$.
+
+\begin{center}
+\begin{minipage}{0.48\textwidth}
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth, height=4.8cm,
+  axis lines=middle,
+  title={\small Graphe de $f$},
+  xlabel={$x$}, ylabel={$y$},
+  xmin=-0.45, xmax=0.45, ymin=-0.22, ymax=0.22,
+  grid=major,
+  grid style={gray!20},
+  samples=400, domain=-0.45:0.45
+]
+  \addplot[very thick, bleu] {x == 0 ? 0 : x^2 * sin(deg(1/x))};
+  \addplot[dashed, vert, thick] {x^2};
+  \addplot[dashed, vert, thick] {-x^2};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth, height=4.8cm,
+  axis lines=middle,
+  title={\small Graphe de $f'$ (non continue en $0$)},
+  xlabel={$x$}, ylabel={$y$},
+  xmin=-0.45, xmax=0.45, ymin=-1.6, ymax=1.6,
+  grid=major,
+  grid style={gray!20},
+  samples=400, domain=-0.45:0.45
+]
+  \addplot[very thick, bordeaux] {x == 0 ? 0 : 2*x*sin(deg(1/x)) - cos(deg(1/x))};
+  \addplot[only marks, mark=*, mark size=2pt, bordeaux] coordinates {(0,0)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\end{center}
+\end{exemple}
+
+\begin{proposition}[Dérivabilité d'une fonction réciproque]
+\label{prop:derivee_reciproque}
+Soit $f$ une fonction continue et strictement monotone sur un intervalle $I$, d'image l'intervalle $J = f(I)$, dérivable en $a \in I$.
+Alors $f^{-1} : J \longrightarrow I$ est dérivable en $b = f(a)$ si et seulement si $f'(a) \neq 0$.
+Et alors :
+$$ (f^{-1})'(b) = \frac{1}{f'(a)}, \quad \text{\cad} \quad \cadre{(f^{-1})'(b) = \frac{1}{f'(f^{-1}(b))}} $$
+\end{proposition}
+
+\begin{demonstration}
+Rappelons que $f$ réalise une bijection de $I$ sur $J = f(I)$ et que $J$ est un intervalle par le TVI. Notons $f^{-1} : J \longrightarrow I$ l'application réciproque.
+\begin{itemize}
+  \item \cas{$(\Rightarrow)$ :} Supposons $f^{-1}$ dérivable en $b = f(a)$.
+  On a $f^{-1} \circ f = \id_I$. Or, par la \lien{prop:derivee_composee}{proposition de dérivation des fonctions composées} :
+  $$ (f^{-1} \circ f)'(a) = (f^{-1})'(f(a)) \times f'(a) = (f^{-1})'(b) \times f'(a). $$
+  Mais $(f^{-1} \circ f)'(a) = (\id_I)'(a) = 1$.
+  Donc $(f^{-1})'(b) f'(a) = 1$, donc $f'(a) \neq 0$.
+
+  \item \cas{$(\Leftarrow)$ :} Supposons $f'(a) \neq 0$.
+  Posons $\tau_{f^{-1}, b} : J \setminus \{b\} \longrightarrow \R, \ y \longmapsto \dfrac{f^{-1}(y) - f^{-1}(b)}{y - b}$.
+  On a, $\forall y \in J \setminus \{b\}$ (avec $b = f(a)$ et $f^{-1}(b) = a$) :
+  $$ \tau_{f^{-1}, b}(y) = \frac{1}{\dfrac{y - f(a)}{f^{-1}(y) - a}} = \frac{1}{\dfrac{f(f^{-1}(y)) - f(a)}{f^{-1}(y) - a}} = \frac{1}{\tau_{f, a}(f^{-1}(y))}. $$
+  (Écriture licite puisque $f^{-1}(y) \neq f^{-1}(b) = a$ si $y \neq b$.)
+  Or, d'après le théorème de la bijection monotone continue, $f^{-1}$ est continue en $b = f(a)$, \cad $f^{-1}(y) \xrightarrow[y \to b]{} a$.
+  Donc par composition :
+  $$ \tau_{f, a}(f^{-1}(y)) \xrightarrow[\substack{y \to b \\ y \neq b}]{} f'(a). $$
+  Enfin, $f'(a) \neq 0$, donc
+  $$ \frac{1}{\tau_{f, a}(f^{-1}(y))} \xrightarrow[\substack{y \to b \\ y \neq b}]{} \frac{1}{f'(a)}. $$
+  Donc $f^{-1}$ est dérivable en $b$ et $(f^{-1})'(b) = \dfrac{1}{f'(a)}$.
+\end{itemize}
+\end{demonstration}
+
+\begin{corollaire}[Version globale pour les fonctions réciproques]
+\label{cor:derivee_reciproque_globale}
+Si $f$ est dérivable et strictement monotone sur un intervalle $I$, d'image l'intervalle $J = f(I)$, et si $f'$ ne s'annule pas sur $I$, alors $f^{-1} : J \longrightarrow I$ est dérivable sur $J$ et
+$$ (f^{-1})' = \frac{1}{f' \circ f^{-1}}. $$
+\end{corollaire}
+
+\begin{demonstration}
+Version globale de la \lien{prop:derivee_reciproque}{proposition précédente}.
+\end{demonstration}
+
+%==================================================================
+% III - THÉORÈME DE ROLLE — THÉORÈME DES ACCROISSEMENTS FINIS
+%==================================================================
+\newpage
+\section{Théorème de Rolle — Théorème des accroissements finis}
+\label{sec:rolle_taf}
+
+\subsection{Extremum local d'une fonction dérivable}
+\label{subsec:extremum_local}
+
+\begin{definition}[Extremum local]
+\label{def:extremum_local}
+Soient $f : I \longrightarrow \R$ et $a \in I$.
+On dit que $f$ admet un \mot{maximum} (resp. \mot{minimum}) \mot{local en $a$} s'il existe $\alpha > 0$ tel que $f_{|I \cap [a - \alpha, a + \alpha]}$ admette en $a$ un maximum (resp. minimum), \cad
+$$ \forall x \in I \cap [a - \alpha, a + \alpha], \quad f(x) \leq f(a) \quad (\text{resp. } f(a) \leq f(x)). $$
+On dit que $f$ admet un \mot{extremum local en $a$} si elle admet un maximum local ou un minimum local en $a$.
+\end{definition}
+
+\begin{proposition}[Condition nécessaire d'extremum local en un point intérieur]
+\label{prop:point_critique}
+Soient $f : I \longrightarrow \R$ et $a \in \mathring{I}$ (point intérieur à $I$).
+Si $f$ admet un extremum local en $a$ et est dérivable en $a$, alors $f'(a) = 0$.
+\end{proposition}
+
+\begin{demonstration}
+Comme $a \in \mathring{I}$, il existe $h > 0$ tel que $[a - h, a + h] \subset I$.
+Quitte à changer $f$ en $-f$, supposons que $f$ admet un maximum local en $a$. Il existe donc $\alpha > 0$ tel que
+$$ \forall x \in I, \quad |x - a| \leq \alpha \implies f(x) \leq f(a). $$
+Posons $\alpha_0 = \min(\alpha, h)$, de sorte que $[a - \alpha_0, a + \alpha_0] \subset I$.
+
+\begin{center}
+\begin{tikzpicture}[scale=1]
+  \draw[->, >=Stealth, thick] (-2.5,0) -- (2.5,0);
+  \draw (0, -0.1) -- (0, 0.1) node[below=4pt] {$a$};
+  \draw (-1.5, -0.1) -- (-1.5, 0.1) node[below=4pt] {$a-\alpha_0$};
+  \draw (1.5, -0.1) -- (1.5, 0.1) node[below=4pt] {$a+\alpha_0$};
+  \draw[very thick, bleu] (-1.2, 0.4) .. controls (-0.6, 1.1) and (0.6, 1.1) .. (1.2, 0.4);
+  \draw[<->, >=Stealth, very thick, bordeaux] (-0.5, 0.93) -- (0.5, 0.93);
+\end{tikzpicture}
+\end{center}
+
+Alors $\forall x \in ]a, a + \alpha_0]$, $\tau_{f, a}(x) = \dfrac{f(x) - f(a)}{x - a} \leq 0$ (car $f(x) - f(a) \leq 0$ et $x - a > 0$).
+Donc $\lim\limits_{\substack{x \to a \\ x > a}} \tau_{f, a}(x) \leq 0$, \cad $f'(a) \leq 0$ par préservation des inégalités larges à la limite.
+
+De même, $\forall x \in [a - \alpha_0, a[$, $\tau_{f, a}(x) = \dfrac{f(x) - f(a)}{x - a} \geq 0$ (car $f(x) - f(a) \leq 0$ et $x - a < 0$).
+Donc $\lim\limits_{\substack{x \to a \\ x < a}} \tau_{f, a}(x) \geq 0$, \cad $f'(a) \geq 0$.
+
+Donc $f'(a) \leq 0$ et $f'(a) \geq 0$, d'où $f'(a) = 0$.
+\end{demonstration}
+
+\begin{remarques}[Précautions d'emploi sur les extrema]
+\begin{enumerate}
+  \item Une fonction peut avoir un extremum local en $a$ sans être dérivable en $a$.
+  \item Si $a$ est une borne de $I$ et $f$ est dérivable en $a$, $f$ peut avoir un extremum local en $a$ sans que $f'(a) = 0$.
+  \item L'annulation de $f'$ en $a$, lorsque $a \in \mathring{I}$, est une condition \mot{nécessaire} d'existence d'un extremum local en $a$, mais elle n'est \mot{pas suffisante}.
+\end{enumerate}
+\end{remarques}
+
+\begin{exemples}[Illustrations des trois remarques]
+\begin{enumerate}
+  \item \cas{Non-dérivabilité :} $f : \R \longrightarrow \R, \ x \longmapsto |x|$, en $a = 0$. $f$ admet un minimum global en $a = 0$, mais n'est pas dérivable en $0$.
+  \item \cas{Extremum au bord :} $f : [0, 1] \longrightarrow \R, \ x \longmapsto x$. $f$ admet un minimum en $0$ mais $f'(0) = 1 \neq 0$, et un maximum en $1$ mais $f'(1) = 1 \neq 0$.
+  \item \cas{Point critique sans extremum :} $f : \R \longrightarrow \R, \ x \longmapsto x^3$. $\forall x \in \R, \ f'(x) = 3x^2$. Donc $f'(0) = 0$, mais $f$ ne présente pas d'extremum local en $0$. En effet, pour tout $h > 0$, $f([-h, h])$ prend des valeurs $> 0$ et des valeurs $< 0$.
+
+  \begin{center}
+  \begin{minipage}{0.46\textwidth}
+  \centering
+  \begin{tikzpicture}
+  \begin{axis}[
+    width=\linewidth, height=4.4cm,
+    axis lines=middle,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=-0.2, xmax=1.3, ymin=-0.2, ymax=1.3,
+    xtick={0,1}, ytick={0,1},
+    grid=major, grid style={gray!20},
+    domain=0:1
+  ]
+    \addplot[very thick, bleu] {x};
+    \addplot[only marks, mark=*, mark size=2.2pt, bordeaux] coordinates {(0,0) (1,1)};
+    \node[below right] at (axis cs:0,0) {\small $\min$};
+    \node[above left] at (axis cs:1,1) {\small $\max$};
+  \end{axis}
+  \end{tikzpicture}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.46\textwidth}
+  \centering
+  \begin{tikzpicture}
+  \begin{axis}[
+    width=\linewidth, height=4.4cm,
+    axis lines=middle,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=-1.3, xmax=1.3, ymin=-1.5, ymax=1.5,
+    xtick={0}, ytick={0},
+    grid=major, grid style={gray!20},
+    samples=100, domain=-1.15:1.15
+  ]
+    \addplot[very thick, bleu] {x^3};
+    \addplot[<->, >=Stealth, very thick, bordeaux] coordinates {(-0.5,0) (0.5,0)};
+    \node[above left] at (axis cs:0.9,0.7) {$y = x^3$};
+  \end{axis}
+  \end{tikzpicture}
+  \end{minipage}
+  \end{center}
+\end{enumerate}
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Théorème de Rolle}
+\label{subsec:rolle}
+
+\begin{theoreme}[Théorème de Rolle]
+\label{thm:rolle}
+Soit $f : [a, b] \longrightarrow \R$ (où $a < b$) continue sur le segment $[a, b]$, dérivable sur l'intervalle ouvert $]a, b[$, telle que $f(a) = f(b)$.
+Alors il existe $c \in ]a, b[$ tel que $f'(c) = 0$.
+\end{theoreme}
+
+\begin{center}
+\begin{minipage}{0.46\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \draw[->, >=Stealth, thick] (-0.3,0) -- (4.5,0);
+  \draw[very thick, bleu] plot[smooth, tension=0.7] coordinates {(0.5,0.6) (1.3,1.1) (2.2,2.1) (3.1,1.1) (3.9,0.6)};
+  \draw[dashed, gray] (0.5,0) node[below, black] {$a$} -- (0.5,0.6) -- (3.9,0.6) -- (3.9,0) node[below, black] {$b$};
+  \draw[dashed, gray] (2.2,0) node[below, black] {$c$} -- (2.2,2.1);
+  \draw[<->, >=Stealth, very thick, bordeaux] (1.6,2.1) -- (2.8,2.1);
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{0.46\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \draw[->, >=Stealth, thick] (-0.3,0) -- (4.8,0);
+  \draw[very thick, bleu] plot[smooth, tension=0.7] coordinates {(0.4,0.8) (1.3,2.3) (2.2,1.1) (3.0,0.4) (4.2,0.8)};
+  \draw[dashed, gray] (0.4,0) node[below, black] {$a$} -- (0.4,0.8) -- (4.2,0.8) -- (4.2,0) node[below, black] {$b$};
+  \draw[dashed, gray] (1.3,0) node[below, black] {$c_1$} -- (1.3,2.3);
+  \draw[dashed, gray] (3.0,0) node[below, black] {$c_2$} -- (3.0,0.4);
+  \draw[<->, >=Stealth, very thick, bordeaux] (0.8,2.3) -- (1.8,2.3);
+  \draw[<->, >=Stealth, very thick, bordeaux] (2.5,0.4) -- (3.5,0.4);
+\end{tikzpicture}
+\end{minipage}
+\end{center}
+
+\begin{demonstration}
+Comme $f$ est continue sur le segment $[a, b]$, elle est bornée et atteint ses bornes.
+Plus précisément, il existe $m$ et $M \in \R$ tels que $f([a, b]) = [m, M]$, où $m = \min\limits_{[a, b]} f$ et $M = \max\limits_{[a, b]} f$.
+
+\begin{itemize}
+  \item \cas{1\textsuperscript{er} cas : $m = M$.}
+  Donc $f$ est constante sur $[a, b]$. On choisit n'importe quel $c \in ]a, b[$ et on a $f'(c) = 0$.
+  \begin{center}
+  \begin{tikzpicture}[scale=0.85]
+    \draw[->, >=Stealth, thick] (-0.3,0) -- (4.2,0);
+    \draw[very thick, bleu] (0.5, 1.2) -- (3.5, 1.2);
+    \draw[dashed, gray] (0.5,0) node[below, black] {$a$} -- (0.5,1.2);
+    \draw[dashed, gray] (3.5,0) node[below, black] {$b$} -- (3.5,1.2);
+    \draw[dashed, gray] (2.0,0) node[below, black] {$c$} -- (2.0,1.2);
+    \node[left] at (0.5,1.2) {$m=M$};
+  \end{tikzpicture}
+  \end{center}
+
+  \item \cas{2\textsuperscript{e} cas : $m < M$.}
+  Alors l'une des valeurs $m$ ou $M$ au moins n'est pas égale à la valeur commune prise par $f$ en $a$ et $b$.
+  Par exemple, $m \neq f(a) (= f(b))$.
+  Donc $f$ atteint son minimum $m$ en un point $c \in ]a, b[$.
+  Comme $f$ est dérivable en $c$, qu'elle atteint en $c$ un minimum global donc \emph{a fortiori} local, et que $c$ appartient à l'intervalle ouvert $]a, b[$, $c$ est un point critique, \cad $f'(c) = 0$.
+  \begin{center}
+  \begin{tikzpicture}[scale=0.85]
+    \draw[->, >=Stealth, thick] (-0.3,0) -- (4.5,0);
+    \draw[very thick, bleu] plot[smooth, tension=0.7] coordinates {(0.5,1.5) (1.4,0.8) (2.3,0.4) (3.2,1.1) (3.9,1.5)};
+    \draw[dashed, gray] (0.5,0) node[below, black] {$a$} -- (0.5,1.5) -- (3.9,1.5) -- (3.9,0) node[below, black] {$b$};
+    \draw[dashed, gray] (2.3,0) node[below, black] {$c$} -- (2.3,0.4);
+    \draw[<->, >=Stealth, very thick, bordeaux] (1.7,0.4) -- (2.9,0.4);
+    \node[left] at (0.5,1.5) {$f(a)=f(b)$};
+    \node[below right] at (2.3,0.4) {$m$};
+  \end{tikzpicture}
+  \end{center}
+\end{itemize}
+\end{demonstration}
+
+\begin{remarque}[Interprétation cinématique et restriction aux fonctions réelles]
+\begin{itemize}
+  \item \textbf{Interprétation cinématique :} La vitesse d'un point mobile qui se déplace le long d'une droite en revenant à sa position initiale s'annule à un instant donné.
+  \begin{center}
+  \begin{tikzpicture}[scale=1]
+    \draw[very thick, bleu] (0,0) -- (4,0);
+    \fill[bleu] (1,0) circle (2pt);
+    \fill[bleu] (2.8,0) circle (2pt);
+    \draw[->, >=Stealth, thick, bordeaux] (1, 0.25) -- (2.8, 0.25);
+    \draw[->, >=Stealth, thick, vert] (2.8, 0.12) -- (1.8, 0.12);
+  \end{tikzpicture}
+  \end{center}
+  \item \textbf{Attention :} Théorème \mot{faux} pour les fonctions à valeurs complexes.
+\end{itemize}
+\end{remarque}
+
+\begin{exemple}[Contre-exemple à valeurs complexes]
+$f : [0, 2\pi] \longrightarrow \C, \ x \longmapsto \mathrm{e}^{\mathrm{i}x}$.
+On a $f(0) = f(2\pi) = 1$, mais $\forall x \in [0, 2\pi], \ f'(x) = \mathrm{i}\mathrm{e}^{\mathrm{i}x} \neq 0$.
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+  \draw[very thick, bleu] (0,0) circle (1.2);
+  \fill (0,0) circle (1.5pt) node[below left] {$0$};
+  \draw[dashed, gray] (0,0) -- (45:1.2);
+  \fill[bordeaux] (45:1.2) circle (2pt);
+  \draw[->, >=Stealth, very thick, bordeaux] (45:1.2) -- ++(135:0.8) node[above left] {$\mathrm{i}\mathrm{e}^{\mathrm{i}x}$};
+\end{tikzpicture}
+\end{center}
+\end{exemple}
+
+\begin{theoreme}[Extension du théorème de Rolle]
+\label{thm:rolle_infini}
+Soit $f : [a, +\infty[ \longrightarrow \R$ continue sur $[a, +\infty[$, dérivable sur $]a, +\infty[$, qui possède une limite en $+\infty$ égale à $f(a)$ :
+$$ \lim_{+\infty} f = f(a). $$
+Alors il existe $c \in ]a, +\infty[$ tel que $f'(c) = 0$.
+\end{theoreme}
+
+\begin{demonstration}
+Posons $\tilde{f} : \left[\Arctan(a), \dfrac{\pi}{2}\right] \longrightarrow \R$ définie par
+$$ \tilde{f}(x) = \begin{cases} f(\tan(x)) & \text{si } x \neq \dfrac{\pi}{2} \\ \lim\limits_{+\infty} f & \text{si } x = \dfrac{\pi}{2} \end{cases} $$
+Par composition, $\tilde{f}$ est continue sur $\left[\Arctan(a), \dfrac{\pi}{2}\right[$.
+De plus, $\tan x \xrightarrow[\substack{x \to \frac{\pi}{2} \\ x < \frac{\pi}{2}}]{} +\infty$ et $\lim\limits_{+\infty} f = \ell = f(a)$, donc :
+$$ \tilde{f}(x) = f(\tan(x)) \xrightarrow[\substack{x \to \frac{\pi}{2} \\ x < \frac{\pi}{2}}]{} \ell = f(a) = \tilde{f}\left(\frac{\pi}{2}\right). $$
+Donc $\tilde{f}$ est continue en $\dfrac{\pi}{2}$, d'où $\tilde{f}$ est continue sur le segment $\left[\Arctan(a), \dfrac{\pi}{2}\right]$.
+Par composition, $\tilde{f}$ est dérivable sur $\left]\Arctan(a), \dfrac{\pi}{2}\right[$.
+Enfin, $\tilde{f}(\Arctan(a)) = f(a) = \lim\limits_{+\infty} f = \tilde{f}\left(\dfrac{\pi}{2}\right)$.
+D'après le \lien{thm:rolle}{théorème de Rolle}, il existe $\gamma \in \left]\Arctan(a), \dfrac{\pi}{2}\right[$ tel que $\tilde{f}'(\gamma) = 0$, \cad
+$$ f'(\tan \gamma) \times (1 + \tan^2 \gamma) = 0. $$
+Donc $f'(\tan \gamma) = 0$.
+Posons $c = \tan \gamma$. On a $c \in ]a, +\infty[$ car $\tan\left(\left]\Arctan(a), \dfrac{\pi}{2}\right[\right) = ]a, +\infty[$.
+Donc il existe $c \in ]a, +\infty[$ tel que $f'(c) = 0$.
+\end{demonstration}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Théorème des accroissements finis}
+\label{subsec:taf}
+
+\begin{theoreme}[Théorème des accroissements finis (TAF)]
+\label{thm:taf}
+Soit $f : [a, b] \longrightarrow \R$ (où $a < b$) continue sur le segment $[a, b]$ et dérivable sur l'intervalle ouvert $]a, b[$.
+Alors il existe $c \in ]a, b[$ tel que
+$$ \cadre{f(b) - f(a) = f'(c)(b - a)} \quad \text{\cad} \quad \frac{f(b) - f(a)}{b - a} = f'(c). $$
+\end{theoreme}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.05]
+  \draw[->, >=Stealth, thick] (-0.3,0) -- (5.2,0) node[right] {$x$};
+  \draw[->, >=Stealth, thick] (0,-0.3) -- (0,3.2) node[above] {$y$};
+  \draw[very thick, bleu] plot[smooth, tension=0.7] coordinates {(0.8, 0.8) (1.5, 1.9) (2.8, 1.2) (4.3, 2.6)};
+  \coordinate (A) at (0.8, 0.8);
+  \coordinate (B) at (4.3, 2.6);
+  \coordinate (C) at (1.5, 1.9);
+  \fill[bleu] (A) circle (2pt) node[above left, black] {$A$};
+  \fill[bleu] (B) circle (2pt) node[right, black] {$B$};
+  % Corde (AB)
+  \draw[bordeaux, very thick] (A) -- (B);
+  % Tangente parallèle en c
+  \draw[vert, very thick] (0.7, 1.49) -- (2.3, 2.31);
+  % Projections
+  \draw[dashed, gray] (0.8, 0) node[below, black] {$a$} -- (A) -- (0, 0.8) node[left, black] {$f(a)$};
+  \draw[dashed, gray] (4.3, 0) node[below, black] {$b$} -- (B) -- (0, 2.6) node[left, black] {$f(b)$};
+  \draw[dashed, gray] (1.5, 0) node[below, black] {$c$} -- (C);
+\end{tikzpicture}
+\end{center}
+
+\begin{remarque}[Interprétations graphique et cinématique]
+\begin{itemize}
+  \item \textbf{Interprétation graphique :} Il existe un point du graphe de $f$ qui possède une tangente parallèle à la droite $(AB)$.
+  \item \textbf{Interprétation cinématique :} Si un mobile se déplace le long d'une droite avec une vitesse moyenne $v$, alors il existe un instant en lequel la vitesse instantanée est égale à $v$.
+\end{itemize}
+\end{remarque}
+
+\begin{demonstration}
+Posons $g : [a, b] \longrightarrow \R$ définie par
+$$ g(x) = f(x) - \left[f(a) + \frac{f(b) - f(a)}{b - a}(x - a)\right]. $$
+(\emph{NB :} $y = f(a) + \dfrac{f(b) - f(a)}{b - a}(x - a)$ est l'équation de la corde $(AB)$.)
+Alors $g$ est continue sur $[a, b]$ et dérivable sur $]a, b[$.
+De plus, $g(a) = g(b) = 0$.
+Donc par le \lien{thm:rolle}{théorème de Rolle}, il existe $c \in ]a, b[$ tel que $g'(c) = 0$.
+Or $\forall x \in ]a, b[, \ g'(x) = f'(x) - \dfrac{f(b) - f(a)}{b - a}$.
+Donc $\exists c \in ]a, b[, \ f'(c) = \dfrac{f(b) - f(a)}{b - a}$.
+\end{demonstration}
+
+\begin{proposition}[Formule des accroissements finis avec un pas $h$]
+\label{prop:taf_pas_h}
+Soit $f : I \longrightarrow \R$ dérivable sur un intervalle $I$. Étant donnés deux réels $x$ et $h$ tels que $x \in I$ et $x + h \in I$, il existe $\theta \in ]0, 1[$ tel que :
+$$ \cadre{f(x + h) = f(x) + h f'(x + \theta h)} $$
+\end{proposition}
+
+\begin{demonstration}
+Si $h = 0$, n'importe quel $\theta \in ]0, 1[$ convient.
+Supposons $h \neq 0$ (et $x, x + h \in I$).
+Alors $[x, x + h] \subset I$ si $h > 0$, et $[x + h, x] \subset I$ si $h < 0$ (car $I$ est convexe).
+$f$ est dérivable sur $I$, donc continue sur $[x, x + h]$ (resp. $[x + h, x]$) et dérivable sur $]x, x + h[$ (resp. $]x + h, x[$).
+Donc par le \lien{thm:taf}{théorème des accroissements finis}, il existe
+$$ c \in \begin{cases} ]x, x + h[ & \text{si } h > 0 \\ ]x + h, x[ & \text{si } h < 0 \end{cases} \quad \text{tel que } f(x + h) - f(x) = h f'(c). $$
+
+\begin{center}
+\begin{minipage}{0.45\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \node[brun] at (1.5, 0.5) {$h > 0$};
+  \draw[thick] (0,0) -- (3,0);
+  \draw[bleu, very thick] (0.4,-0.1) -- (0.4,0.1) node[below=4pt, black] {$x$};
+  \draw[bordeaux, very thick] (1.3,-0.1) -- (1.3,0.1) node[below=4pt, black] {$c$};
+  \draw[bleu, very thick] (2.6,-0.1) -- (2.6,0.1) node[below=4pt, black] {$x+h$};
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}{0.45\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \node[brun] at (1.5, 0.5) {$h < 0$};
+  \draw[thick] (0,0) -- (3,0);
+  \draw[bleu, very thick] (0.4,-0.1) -- (0.4,0.1) node[below=4pt, black] {$x+h$};
+  \draw[bordeaux, very thick] (1.7,-0.1) -- (1.7,0.1) node[below=4pt, black] {$c$};
+  \draw[bleu, very thick] (2.6,-0.1) -- (2.6,0.1) node[below=4pt, black] {$x$};
+\end{tikzpicture}
+\end{minipage}
+\end{center}
+
+Posons $\theta = \dfrac{c - x}{h}$. Dans les deux cas, $\theta \in ]0, 1[$.
+Comme $c = x + \theta h$, on a prouvé :
+$$ \exists \theta \in ]0, 1[, \quad f(x + h) = f(x) + h f'(x + \theta h). $$
+\end{demonstration}
+
+\begin{exemple}[Équivalent de la série harmonique $H_n$]
+Soit $f = \ln : ]0, +\infty[ \longrightarrow \R$.
+Soit $x > 0$. Il existe $\theta \in ]0, 1[$ tel que $f(x + 1) = f(x) + f'(x + \theta)$, \cad
+$$ \ln(x + 1) - \ln(x) = \frac{1}{x + \theta}. $$
+Donc :
+$$ \frac{1}{x + 1} \leq \ln(x + 1) - \ln(x) \leq \frac{1}{x}. $$
+Si $k \in \N^*$, $\dfrac{1}{k + 1} \leq \ln(k + 1) - \ln(k) \leq \dfrac{1}{k}$.
+On en déduit que :
+$$ \ln(k + 1) - \ln(k) \leq \frac{1}{k} \leq \ln(k) - \ln(k - 1) \quad (\text{la borne de droite valant pour } k \geq 2). $$
+Posons $H_n = \displaystyle\sum_{k=1}^n \frac{1}{k}$ ($n \geq 1$). On a donc (en isolant le premier terme $k=1$ à droite) :
+$$ \sum_{k=1}^n \big[\ln(k + 1) - \ln(k)\big] \leq H_n \leq 1 + \sum_{k=2}^n \big[\ln(k) - \ln(k - 1)\big]. $$
+D'où, par télescopage :
+$$ \ln(n + 1) \leq H_n \leq 1 + \ln(n). $$
+On en déduit $\dfrac{H_n}{\ln(n)} \xrightarrow[n \to +\infty]{} 1$, \cad $H_n \underset{n \to +\infty}{\sim} \ln(n)$.
+En effet, pour $n \geq 2$ :
+$$ \frac{\ln(n + 1)}{\ln(n)} \leq \frac{H_n}{\ln(n)} \leq 1 + \frac{1}{\ln(n)}. $$
+Or $1 + \dfrac{1}{\ln(n)} \xrightarrow[n \to +\infty]{} 1$, et
+$$ \frac{\ln(n + 1)}{\ln(n)} = \frac{\ln\left(n\left(1 + \frac{1}{n}\right)\right)}{\ln(n)} = \frac{\ln(n) + \ln\left(1 + \frac{1}{n}\right)}{\ln(n)} = 1 + \frac{\ln\left(1 + \frac{1}{n}\right)}{\ln(n)} \xrightarrow[n \to +\infty]{} 1. $$
+Donc par le théorème des gendarmes, $\dfrac{H_n}{\ln(n)} \xrightarrow[n \to +\infty]{} 1$.
+\end{exemple}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Application à l'étude des variations de $f$}
+\label{subsec:variations}
+
+\begin{proposition}[Caractérisation de la monotonie par le signe de la dérivée]
+\label{prop:monotonie_derivee}
+Soit $I$ un intervalle de $\R$ et $f : I \longrightarrow \R$ dérivable sur $I$.
+La fonction $f$ est \mot{croissante} (resp. \mot{décroissante}) sur $I$ si et seulement si
+$$ \forall x \in I, \ f'(x) \geq 0 \quad (\text{resp. } \forall x \in I, \ f'(x) \leq 0). $$
+\end{proposition}
+
+\begin{demonstration}
+On traite le cas $f$ croissante $\ssi f' \geq 0$ (le cas $f$ décroissante $\ssi f' \leq 0$ s'en déduit en remplaçant $f$ par $-f$).
+\begin{itemize}
+  \item \cas{$(\Rightarrow)$ :} Supposons $f$ croissante. Soit $a \in I$. Alors $\tau_a : I \setminus \{a\} \longrightarrow \R, \ x \longmapsto \dfrac{f(x) - f(a)}{x - a}$ vérifie $\forall x \in I \setminus \{a\}, \ \tau_a(x) \geq 0$.
+  Par préservation des inégalités larges à la limite, il vient
+  $$ f'(a) = \lim_{\substack{x \to a \\ x \neq a}} \tau_a(x) \geq 0. $$
+  Donc $\forall a \in I, \ f'(a) \geq 0$.
+
+  \item \cas{$(\Leftarrow)$ :} Réciproquement, supposons $f' \geq 0$.
+  Soient $x$ et $y \in I$ tels que $x < y$. Par le \lien{thm:taf}{TAF}, il existe $c \in ]x, y[$ tel que
+  $$ \frac{f(y) - f(x)}{y - x} = f'(c). $$
+  Comme $f'(c) \geq 0$ et $y - x > 0$, on en déduit que $f(y) - f(x) \geq 0$, donc $f(x) \leq f(y)$.
+  On a donc $\forall x, y \in I, \ x < y \implies f(x) \leq f(y)$, \cad $f$ est croissante.
+\end{itemize}
+\end{demonstration}
+
+\begin{corollaire}[Caractérisation des fonctions constantes]
+\label{cor:constante_derivee_nulle}
+Une fonction dérivable sur un intervalle $I$ est \mot{constante} si et seulement si sa dérivée est nulle sur $I$.
+\end{corollaire}
+
+\begin{demonstration}
+Si $f$ est constante, alors $f' = 0$.
+Réciproquement, si $f' = 0$, alors $f' \geq 0$ et $f' \leq 0$, donc $f$ est croissante et décroissante sur $I$, donc constante sur $I$.
+\end{demonstration}
+
+\begin{remarque}[Application et importance de l'hypothèse d'intervalle]
+\begin{itemize}
+  \item \textbf{Application :} Deux fonctions dérivables sur un intervalle ayant la même dérivée diffèrent d'une constante. En effet, si $f' = g'$ sur $I$, alors $(f - g)' = f' - g' = 0$, donc $f - g$ est constante sur $I$.
+  \item \textbf{Attention :} L'hypothèse « $I$ est un intervalle » est \mot{essentielle}.
+\end{itemize}
+\end{remarque}
+
+\begin{exemple}[Contre-exemple sur $\R^*$]
+$f : \R^* \longrightarrow \R, \ x \longmapsto \dfrac{1}{x}$. On a $\forall x \in \R^*, \ f'(x) = -\dfrac{1}{x^2} < 0$. Mais $f$ n'est pas décroissante sur $\R^*$ : $f(-1) = -1 < 0 < 1 = f(1)$.
+\end{exemple}
+
+\begin{proposition}[Condition suffisante de stricte monotonie]
+\label{prop:stricte_monotonie_suff}
+Si $f : I \longrightarrow \R$ est dérivable sur un intervalle $I$ et $\forall x \in I, \ f'(x) > 0$ (resp. $f'(x) < 0$), alors $f$ est \mot{strictement croissante} (resp. \mot{strictement décroissante}) sur $I$.
+\end{proposition}
+
+\begin{demonstration}
+Supposons $f' > 0$. Soient $x, y \in I$ tels que $x < y$. Par le \lien{thm:taf}{TAF}, il existe $c \in ]x, y[$ tel que $\dfrac{f(y) - f(x)}{y - x} = f'(c)$.
+Or $f'(c) > 0$ et $y - x > 0$, donc $f(x) < f(y)$.
+On a bien : $\forall x, y \in I, \ x < y \implies f(x) < f(y)$. Donc $f$ est strictement croissante.
+\end{demonstration}
+
+\begin{remarque}[Condition non nécessaire]
+\textbf{Attention :} La condition $f' > 0$ (resp. $f' < 0$) n'est pas nécessaire pour la stricte croissance (resp. décroissance). Par exemple, $f : \R \longrightarrow \R, \ x \longmapsto x^3$ est strictement croissante mais $f'(x) = 3x^2$ s'annule en $x = 0$.
+\end{remarque}
+
+\begin{proposition}[Caractérisation de la stricte monotonie]
+\label{prop:stricte_monotonie_carac}
+Soit $f : I \longrightarrow \R$ dérivable sur un intervalle $I$. Elle est \mot{strictement croissante} (resp. \mot{strictement décroissante}) sur $I$ si et seulement si les deux conditions suivantes sont vérifiées :
+\begin{enumerate}
+  \item $\forall x \in I, \ f'(x) \geq 0$ (resp. $f'(x) \leq 0$),
+  \item Il n'existe aucun sous-intervalle non trivial de $I$ sur lequel $f'$ soit identiquement nulle.
+\end{enumerate}
+\end{proposition}
+
+\begin{demonstration}
+\begin{itemize}
+  \item \cas{$(\Rightarrow)$ :} Supposons $f$ strictement croissante. Alors $1)$ est vérifiée puisque $f$ est croissante.
+  $2)$ est vérifiée par l'absurde : sinon, il existerait $a < b$ tels que $[a, b] \subset I$ et $\forall x \in [a, b], \ f'(x) = 0$. Mais alors $f$ serait constante sur $[a, b]$, donc $f(a) = f(b)$, donc $f$ ne serait pas strictement croissante.
+  \item \cas{$(\Leftarrow)$ :} Supposons $1)$ et $2)$. Alors $f$ est croissante d'après $1)$.
+  Si $f$ n'était pas strictement croissante sur $I$, il existerait $a, b \in I$ tels que $a < b$ et $f(a) = f(b)$. Mais alors, par croissance de $f$, $f$ serait constante sur $[a, b]$, donc $f'$ serait identiquement nulle sur $[a, b]$, ce qui n'est pas.
+\end{itemize}
+\end{demonstration}
+
+\begin{exemple}[Fonction strictement croissante dont la dérivée s'annule une infinité de fois]
+Soit $f : \R \longrightarrow \R, \ x \longmapsto \dfrac{x + \cos x}{2}$.
+$\forall x \in \R, \ f'(x) = \dfrac{1 - \sin x}{2} \geq 0$.
+L'ensemble des zéros $\mathcal{Z}(f') = \left\{\dfrac{\pi}{2} + 2n\pi \;\middle|\; n \in \Z\right\}$ est infini, mais ne contient aucun intervalle non trivial. $f$ vérifie $1)$ et $2)$, donc $f$ est strictement croissante.
+\end{exemple}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Inégalités des accroissements finis}
+\label{subsec:iaf}
+
+\begin{proposition}[Inégalité des accroissements finis (IAF)]
+\label{prop:iaf}
+Soit $f : [a, b] \longrightarrow \R$ continue sur le segment $[a, b]$, dérivable sur $]a, b[$, telle qu'il existe deux réels $m$ et $M$ vérifiant :
+$$ \forall x \in ]a, b[, \quad m \leq f'(x) \leq M. $$
+Alors :
+$$ \cadre{m(b - a) \leq f(b) - f(a) \leq M(b - a)} $$
+\end{proposition}
+
+\begin{demonstration}
+D'après le \lien{thm:taf}{TAF}, il existe $c \in ]a, b[$ tel que $f(b) - f(a) = f'(c)(b - a)$.
+Or $m \leq f'(c) \leq M$ et $b - a > 0$, donc
+$$ m(b - a) \leq f'(c)(b - a) \leq M(b - a), $$
+\cad $m(b - a) \leq f(b) - f(a) \leq M(b - a)$.
+\end{demonstration}
+
+\begin{corollaire}[Caractère $k$-lipschitzien d'une fonction à dérivée bornée]
+\label{cor:lipschitz}
+Si $f : I \longrightarrow \R$ est dérivable sur un intervalle $I$, et $k$ est un réel $\geq 0$ tel que
+$$ \forall x \in I, \quad |f'(x)| \leq k, $$
+alors $f$ est \mot{$k$-lipschitzienne} sur $I$, \cad
+$$ \forall (x, y) \in I^2, \quad |f(x) - f(y)| \leq k |x - y|. $$
+\end{corollaire}
+
+\begin{demonstration}
+Si $x = y$, c'est évident. Supposons $x < y$. Alors $\forall t \in ]x, y[, \ -k \leq f'(t) \leq k$.
+Donc d'après la \lien{prop:iaf}{proposition précédente},
+$$ -k(y - x) \leq f(y) - f(x) \leq k(y - x), $$
+soit $|f(x) - f(y)| \leq k(y - x)$.
+Dans tous les cas, on a $|f(y) - f(x)| \leq k |x - y|$.
+\end{demonstration}
+
+\begin{exemples}[Fonctions lipschitziennes et réciproque]
+\begin{enumerate}
+  \item $\cos$ est $1$-lipschitzienne sur $\R$.
+  \item Si $f$ est dérivable sur $[a, b]$ et $f'$ est continue sur le segment $[a, b]$ (on dit alors que $f$ est $\mathcal{C}^1$ sur $[a, b]$), alors $|f'|$ est continue sur le segment $[a, b]$ donc est majorée et bornée : on peut poser $k = \sup\limits_{[a, b]} |f'| = \max\limits_{[a, b]} |f'|$. Alors $f$ est $k$-lipschitzienne sur $[a, b]$.
+  \item Si une fonction $f : I \longrightarrow \R$ est dérivable et $k$-lipschitzienne, alors sa dérivée est bornée par $k$.
+  En effet, pour tous $x, y \in I$ avec $x \neq y$, $\left|\dfrac{f(y) - f(x)}{y - x}\right| \leq k$.
+  Si $x \in I$ est fixé, on voit que $\forall y \in I \setminus \{x\}, \ |\tau_x(y)| \leq k$.
+  Donc $|f'(x)| = \lim\limits_{\substack{y \to x \\ y \neq x}} |\tau_x(y)| \leq k$.
+  Par conséquent, une fonction dérivable dont la dérivée n'est pas bornée sur $I$ ne peut être lipschitzienne.
+\end{enumerate}
+\end{exemples}
+
+\begin{proposition}[Application aux suites récurrentes $u_{n+1} = f(u_n)$ — Point fixe répulsif]
+\label{prop:point_fixe_repulsif}
+Soient $I$ un intervalle fermé et $f : I \longrightarrow I$ dérivable sur $I$ (avec $f(I) \subset I$).
+Si $\ell$ est un point fixe de $f$ tel que $|f'(\ell)| > 1$, alors une suite récurrente $(u_n)_{n \in \N}$ définie par
+$$ \begin{cases} u_0 \in I \\ \forall n \in \N, \ u_{n+1} = f(u_n) \end{cases} $$
+ne peut converger vers $\ell$ à moins d'être \mot{stationnaire}.
+\end{proposition}
+
+\begin{demonstration}
+Supposons $u_n \xrightarrow[n \to +\infty]{} \ell$ et $(u_n)_n$ non stationnaire.
+Donc $\forall n \in \N, \ u_n \neq \ell$ (s'il existait $n_0$ tel que $u_{n_0} = \ell$, alors $\forall n \geq n_0, \ u_n = \ell$).
+Alors :
+$$ \frac{u_{n+1} - \ell}{u_n - \ell} = \frac{f(u_n) - f(\ell)}{u_n - \ell} \xrightarrow[n \to +\infty]{} f'(\ell). $$
+Donc $\dfrac{|u_{n+1} - \ell|}{|u_n - \ell|} \xrightarrow[n \to +\infty]{} |f'(\ell)| > 1$.
+Donc il existe $n_0 \in \N$ tel que $\forall n \geq n_0, \ \dfrac{|u_{n+1} - \ell|}{|u_n - \ell|} \geq 1$.
+Donc $\forall n \geq n_0, \ |u_n - \ell| \geq |u_{n_0} - \ell| > 0$, ce qui contredit $|u_n - \ell| \xrightarrow[n \to +\infty]{} 0$.
+\end{demonstration}
+
+\end{document}

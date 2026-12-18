@@ -1,0 +1,762 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\IfFileExists{french.ldf}{\usepackage[french]{babel}}{\usepackage{babel}\providecommand{\og}{\guillemotleft\,}\providecommand{\fg}{\,\guillemotright}\renewcommand{\contentsname}{Table des mati\`eres}}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath,amssymb}
+\IfFileExists{stmaryrd.sty}{\usepackage{stmaryrd}}{\newcommand{\llbracket}{[\![}\newcommand{\rrbracket}{]\!]}}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\tcbuselibrary{skins,breakable}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{microtype}
+\usepackage{mathrsfs}
+\usepackage[
+  colorlinks=true,
+  linkcolor=bleu,
+  urlcolor=bleu,
+  citecolor=vert,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=2,
+  pdfpagemode=UseOutlines
+]{hyperref}
+\usepackage{bookmark}
+
+%==================================================================
+% COULEURS
+%==================================================================
+\definecolor{brun}{RGB}{140,90,15}
+\definecolor{bordeaux}{RGB}{150,30,45}
+\definecolor{bleu}{RGB}{40,100,170}
+\definecolor{bleuclair}{RGB}{228,239,250}
+\definecolor{vert}{RGB}{30,120,80}
+\definecolor{orange}{RGB}{205,100,20}
+\definecolor{violet}{RGB}{110,60,150}
+\definecolor{grisbleu}{RGB}{55,85,115}
+
+%==================================================================
+% STYLE DES LIENS INTERNES CLIQUABLES
+%==================================================================
+\let\oldhyperref\hyperref
+\renewcommand{\hyperref}[2][]{%
+  \oldhyperref[#1]{\textcolor{bleu}{\dotuline{#2}}}%
+}
+\newcommand{\lien}[2]{\hyperref[#1]{#2}}
+
+%==================================================================
+% RACCOURCIS MATHÉMATIQUES
+%==================================================================
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\cS}{\mathscr{S}}
+\newcommand{\cB}{\mathscr{B}}
+\newcommand{\cC}{\mathscr{C}}
+\newcommand{\dd}{\,\mathrm{d}}
+\DeclareMathOperator{\Argch}{Argch}
+\DeclareMathOperator{\sgn}{signe}
+\DeclareMathOperator{\longueur}{long}
+
+% Formule mise en valeur
+\newcommand{\cadre}[1]{%
+  \tcbox[on line,enhanced,colback=white,colframe=brun,arc=3pt,boxrule=0.7pt,
+         boxsep=3pt,left=2pt,right=2pt,top=1pt,bottom=1pt]{$\displaystyle #1$}}
+
+% Mot ou expression mis en valeur dans le texte
+\newcommand{\mot}[1]{\textcolor{bordeaux}{\textbf{#1}}}
+\newcommand{\cas}[1]{\textbf{\textcolor{orange}{#1}}}
+
+%==================================================================
+% PAGE, EN-TÊTE, TITRES (Aéré, espacé, sans double numérotation TOC)
+%==================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{brun}{Mathématiques — MPSI HX4}}
+\fancyhead[R]{\small\textcolor{brun}{Chapitre 2 : Trigonométrie élémentaire}}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{14pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{brun}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt}
+\renewcommand{\labelitemi}{\textcolor{bleu}{\textbullet}}
+
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\titleformat{\section}{\Large\scshape\color{bordeaux}}{\thesection\ —\ }{0pt}{}[{\color{bordeaux}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\large\scshape\color{brun}}{\thesubsection.\ }{0pt}{}
+\titlespacing*{\section}{0pt}{20pt}{10pt}
+\titlespacing*{\subsection}{0pt}{16pt}{8pt}
+
+%==================================================================
+% BLOCS COLORÉS (Espacement vertical augmenté pour aérer)
+%==================================================================
+\newcommand{\titrebloc}[2]{\textsc{#1}\ifx\relax#2\relax\else\ \textsc{(#2)}\fi}
+\newcommand{\titreblocnum}[2]{\textsc{#1}\ifx\relax#2\relax\else~#2\fi}
+
+\tcbset{
+  bloc/.style={enhanced,breakable,arc=3pt,boxrule=0.8pt,
+    left=8pt,right=8pt,top=7pt,bottom=7pt,
+    fonttitle=\small,attach title to upper={\ \ },
+    before skip=14pt,after skip=14pt},
+  marge/.style={enhanced,breakable,frame hidden,arc=2pt,
+    left=10pt,right=6pt,top=6pt,bottom=6pt,
+    fonttitle=\small,attach title to upper={\ \ },
+    before skip=12pt,after skip=12pt}
+}
+
+\newtcolorbox{definition}[1][]{bloc, colback=brun!7,colframe=brun,coltitle=brun,colbacktitle=brun!7, title={\titrebloc{Définition}{#1}}}
+\newtcolorbox{proposition}[1][]{bloc, colback=bordeaux!5,colframe=bordeaux,coltitle=bordeaux,colbacktitle=bordeaux!5, title={\titrebloc{Proposition}{#1}}}
+\newtcolorbox{theoreme}[1][]{bloc, colback=bordeaux!8,colframe=bordeaux,boxrule=1.4pt, coltitle=bordeaux,colbacktitle=bordeaux!8, title={\titrebloc{Théorème}{#1}}}
+\newtcolorbox{demonstration}{marge, colback=bleuclair,borderline west={2.5pt}{0pt}{bleu}, before upper={\textcolor{bleu}{\small\scshape Démonstration.}\ }, after upper={\par\nopagebreak\hfill\textcolor{bleu}{$\blacksquare$}}}
+\newtcolorbox{remarque}[1][]{marge, colback=vert!6,borderline west={2.5pt}{0pt}{vert}, coltitle=vert!70!black,colbacktitle=vert!6, title={\titreblocnum{Remarque}{#1}}}
+\newtcolorbox{exemples}[1][Exemples]{marge, colback=orange!6,borderline west={2.5pt}{0pt}{orange}, coltitle=orange!85!black,colbacktitle=orange!6, title={\textsc{#1}}}
+\newtcolorbox{methode}[1][Méthode]{marge, colback=violet!6,borderline west={2.5pt}{0pt}{violet}, coltitle=violet,colbacktitle=violet!6, title={\textsc{#1}}}
+\newtcolorbox{lemme}[1][]{bloc, colback=bleu!5,colframe=bleu,coltitle=bleu,colbacktitle=bleu!5, title={\titrebloc{Lemme}{#1}}}
+\newtcolorbox{corollaire}[1][]{bloc, colback=orange!5,colframe=orange,coltitle=orange,colbacktitle=orange!5, title={\titrebloc{Corollaire}{#1}}}
+\newtcolorbox{synthese}[1][]{bloc, colback=violet!5,colframe=violet,coltitle=violet,colbacktitle=violet!5, title={\titrebloc{Synthèse}{#1}}}
+\newtcolorbox{exostd}[1][Feuille d'exercices — Exercices associés]{marge, colback=grisbleu!7,borderline west={2.5pt}{0pt}{grisbleu}, coltitle=grisbleu!90!black,colbacktitle=grisbleu!7, title={\textsc{#1}}}
+\newtcolorbox{exercice}[1][]{bloc, colback=vert!5,colframe=vert,coltitle=vert!80!black,colbacktitle=vert!5, title={\titrebloc{Exercice}{#1}}}
+
+\begin{document}
+
+%==================================================================
+% TITRE DU CHAPITRE ET SOMMAIRE
+%==================================================================
+\begin{center}
+  {\LARGE\bfseries\scshape\color{bordeaux} Trigonométrie élémentaire}\\[6pt]
+  {\color{brun}\rule{0.6\textwidth}{1pt}}
+\end{center}
+
+\vspace{6pt}
+\tableofcontents
+\vspace{10pt}
+
+%==================================================================
+% I - FONCTIONS SIN, COS ET TAN
+%==================================================================
+\newpage
+\section{Fonctions $\sin$, $\cos$ et $\tan$}
+\label{sec:fonctions_trigo}
+
+\subsection{Définitions}
+\label{subsec:definitions_trigo}
+
+On note $\Pi$ le plan euclidien, rapporté à un repère orthonormé $(O, \vec{\imath}, \vec{\jmath})$, et $\Gamma$ le \mot{cercle trigonométrique}. On note $A$ le point de coordonnées $(1, 0)$, et $B$ le point de coordonnées $(0, 1)$.
+
+\begin{definition}[Mesure d'angle orienté, cosinus et sinus]
+\label{def:cos_sin}
+Étant donné un point $M$ de $\Gamma$, une \mot{mesure $x$ de l'angle orienté $(\overrightarrow{OA}, \overrightarrow{OM})$} est, par définition, la longueur de l'arc $\widehat{AM}$, définie à un nombre de « tours » de cercles près, soit à $2\pi$ près, que l'on affecte d'un signe $+$ si la mesure est effectuée dans le sens trigonométrique, et d'un signe $-$ sinon.
+
+On note $(\overrightarrow{OA}, \overrightarrow{OM}) \equiv x \pmod{2\pi}$. Par définition des fonctions \mot{cosinus} et \mot{sinus}, $M$ a pour couple de coordonnées $(\cos x, \sin x)$.
+\end{definition}
+
+\begin{remarque}[Approche intuitive]
+Cette définition repose sur une approche (provisoirement) heuristique de la notion de longueur d'arc.
+\end{remarque}
+
+On note $P$ et $Q$ les projetés orthogonaux de $M$ sur les axes $(Ox)$ et $(Oy)$, respectivement. On a donc, en mesures algébriques sur les axes orientés par $\vec{\imath}$ et $\vec{\jmath}$ :
+\begin{enumerate}
+  \item $\overline{OP} = \cos x$
+  \item $\overline{OQ} = \sin x$
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[scale=2.5]
+  % Grille légère
+  \draw[gray!20, very thin] (-1.35,-1.35) grid[step=0.5] (1.35,1.55);
+  % Axes
+  \draw[->, thick] (-1.35,0) -- (1.45,0) node[right] {$x$};
+  \draw[->, thick] (0,-1.35) -- (0,1.55) node[above] {$y$};
+  % Tangente verticale en A
+  \draw[orange, thick, dashed] (1,-1.3) -- (1,1.5);
+  % Cercle trigonométrique
+  \draw[bleu, very thick] (0,0) circle (1);
+  % Angle x = 38 degrés
+  \pgfmathsetmacro{\ang}{38}
+  \pgfmathsetmacro{\cx}{cos(\ang)}
+  \pgfmathsetmacro{\sx}{sin(\ang)}
+  \pgfmathsetmacro{\tx}{tan(\ang)}
+  % Vecteurs unitaires
+  \draw[->, bordeaux, very thick] (0,0) -- (1,0) node[midway, below=2pt, font=\footnotesize] {$\vec{\imath}$};
+  \draw[->, bordeaux, very thick] (0,0) -- (0,1) node[midway, left=2pt, font=\footnotesize] {$\vec{\jmath}$};
+  % Rayon OM prolongé jusqu'à T
+  \draw[bordeaux, thick] (0,0) -- (1, \tx);
+  % Projections
+  \draw[vert, dashed, thick] (\cx, \sx) -- (\cx, 0) node[below, font=\small] {$\cos x$};
+  \draw[vert, dashed, thick] (\cx, \sx) -- (0, \sx) node[left, font=\small] {$\sin x$};
+  % Arc angle x
+  \draw[->, bordeaux, thick] (0.32,0) arc (0:\ang:0.32);
+  \node[bordeaux, font=\small] at (0.43, 0.14) {$x$};
+  % Points remarquables
+  \fill[bleu] (\cx, \sx) circle (0.03) node[above left, font=\small] {$M$};
+  \fill[vert] (\cx, 0) circle (0.025) node[above right, font=\footnotesize] {$P$};
+  \fill[vert] (0, \sx) circle (0.025) node[above right, font=\footnotesize] {$Q$};
+  \fill[bordeaux] (1, 0) circle (0.025) node[below right, font=\small] {$A$};
+  \fill[bordeaux] (0, 1) circle (0.025) node[above left, font=\small] {$B$};
+  \fill[orange] (1, \tx) circle (0.03) node[right, font=\small] {$T$};
+  \node[below left, font=\small] at (0,0) {$O$};
+  % Segment AT = tan x
+  \draw[orange, very thick] (1,0) -- (1,\tx) node[midway, right=2pt, font=\small] {$\tan x = \frac{\sin x}{\cos x}$};
+\end{tikzpicture}
+\end{center}
+
+\begin{proposition}[Identités trigonométriques fondamentales]
+\label{prop:identites_trigo}
+\begin{enumerate}
+  \item \mot{Relation de Pythagore :} par le théorème de Pythagore dans le triangle $OPM$ rectangle en $P$, pour tout $x \in \R$ :
+  $$ 1 = OM^2 = OP^2 + OQ^2 = \cos^2 x + \sin^2 x $$
+  \item \mot{Fonctions tangente et cotangente :} par le théorème de Thalès (pour $\cos x \neq 0$) :
+  $$ \frac{\overline{AT}}{\overline{OA}} = \frac{\overline{PM}}{\overline{OP}} \qquad \text{soit} \qquad \overline{AT} = \frac{\sin x}{\cos x} $$
+  Cette relation n'ayant un sens qu'à condition que $\cos x \neq 0$, pour tout $x \in \R \setminus \left\{\frac{\pi}{2} + k\pi \;\middle|\; k \in \Z\right\}$, on pose :
+  $$ \cadre{\tan x = \frac{\sin x}{\cos x}} $$
+  appelé \mot{tangente de $x$}. Le domaine de définition de la fonction $\tan$ est donc $\R \setminus \left(\frac{\pi}{2} + \pi\Z\right)$, et l'on a $\overline{AT} = \tan x$.
+
+  De même, la fonction \mot{cotangente}, notée $\operatorname{cotan}$, est définie sur $\R \setminus \pi\Z$ par :
+  $$ \cadre{\operatorname{cotan} x = \frac{\cos x}{\sin x}} \qquad \big(\forall x \in \R \setminus \{k\pi \mid k \in \Z\}\big) $$
+  \item \mot{Relations dérivées de Pythagore :}
+  \begin{itemize}
+    \item En divisant la relation $1 = \cos^2 x + \sin^2 x$ par $\cos^2 x$ (pour $x \notin \frac{\pi}{2} + \pi\Z$), on obtient :
+    $$ \cadre{\frac{1}{\cos^2 x} = 1 + \tan^2 x} $$
+    \item De même, en divisant par $\sin^2 x$ (pour $x \notin \pi\Z$), on obtient :
+    $$ \cadre{\frac{1}{\sin^2 x} = 1 + \operatorname{cotan}^2 x} $$
+  \end{itemize}
+\end{enumerate}
+\end{proposition}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Rappels sur le produit scalaire}
+\label{subsec:produit_scalaire}
+
+\begin{definition}[Produit scalaire géométrique]
+\label{def:produit_scalaire}
+Le \mot{produit scalaire} des vecteurs $\overrightarrow{OM}$ et $\overrightarrow{OM'}$ est défini par la relation :
+$$ \cadre{\overrightarrow{OM} \cdot \overrightarrow{OM'} = \overline{OM} \cdot \overline{OH'}} $$
+où $H' = \operatorname{proj}_{(OM)}(M')$ est le projeté orthogonal de $M'$ sur la droite $(OM)$ orientée par $\overrightarrow{OM}$.
+\end{definition}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.1]
+  \draw[->, thick, gray] (-0.5,0) -- (5.2,0);
+  \coordinate (O) at (0,0);
+  \coordinate (M) at (2.4,0);
+  \coordinate (Mp) at (3.8,2.1);
+  \coordinate (Hp) at (3.8,0);
+  \draw[->, bleu, very thick] (O) -- (M) node[midway, below=2pt] {$\overrightarrow{OM}$};
+  \draw[->, bordeaux, very thick] (O) -- (Mp) node[midway, above left] {$\overrightarrow{OM'}$};
+  \draw[vert, dashed, thick] (Mp) -- (Hp);
+  \draw[vert] (3.6,0) -- (3.6,0.2) -- (3.8,0.2);
+  \draw[->, orange, thick] (0.7,0) arc (0:28.9:0.7);
+  \node[orange, font=\small] at (0.95, 0.25) {$x$};
+  \fill (O) circle (1.5pt) node[below left] {$O$};
+  \fill[bleu] (M) circle (1.5pt) node[below] {$M$};
+  \fill[bordeaux] (Mp) circle (1.5pt) node[above right] {$M'$};
+  \fill[vert] (Hp) circle (1.5pt) node[below] {$H'$};
+\end{tikzpicture}
+\end{center}
+
+On oriente la droite $(OM)$ par le vecteur $\overrightarrow{OM}$ (supposé non nul ; si $\overrightarrow{OM} = \vec{0}$, le produit scalaire est nul). En notant $x$ une mesure de l'angle orienté $(\overrightarrow{OM}, \overrightarrow{OM'})$, on a $\overline{OH'} = OM' \cos x$, et donc $\overrightarrow{OM} \cdot \overrightarrow{OM'} = OM \cdot OM' \cos x$, soit :
+$$ \cadre{\overrightarrow{OM} \cdot \overrightarrow{OM'} = OM \cdot OM' \cos(\overrightarrow{OM}, \overrightarrow{OM'})} $$
+Puisque $\cos(-x) = \cos x$, on a $\overrightarrow{OM} \cdot \overrightarrow{OM'} = \overrightarrow{OM'} \cdot \overrightarrow{OM}$. Bien entendu, le produit scalaire de deux vecteurs $\vec{u}$ et $\vec{u}'$ ne dépend pas des choix des points $O, M$ et $M'$ tels que $\vec{u} = \overrightarrow{OM}$ et $\vec{u}' = \overrightarrow{OM'}$.
+
+\begin{proposition}[Propriétés du produit scalaire]
+\label{prop:proprietes_ps}
+\begin{itemize}
+  \item \mot{Symétrie :} $\overrightarrow{OM} \cdot \overrightarrow{OM'} = \overrightarrow{OM'} \cdot \overrightarrow{OM}$ (car $\cos(-x) = \cos x$).
+  \item \mot{Linéarité à droite :}
+  $$ \cadre{\overrightarrow{OM} \cdot (\alpha_1 \overrightarrow{OM'_1} + \alpha_2 \overrightarrow{OM'_2}) = \alpha_1 \overrightarrow{OM} \cdot \overrightarrow{OM'_1} + \alpha_2 \overrightarrow{OM} \cdot \overrightarrow{OM'_2}} $$
+  \item \mot{Linéarité à gauche :} (conséquence de la linéarité à droite et de la symétrie, i.e. bilinéarité) :
+  $$ \cadre{(\alpha_1 \overrightarrow{OM_1} + \alpha_2 \overrightarrow{OM_2}) \cdot \overrightarrow{OM'} = \alpha_1 \overrightarrow{OM_1} \cdot \overrightarrow{OM'} + \alpha_2 \overrightarrow{OM_2} \cdot \overrightarrow{OM'}} $$
+  \item \mot{Positivité :} $\overrightarrow{OM} \cdot \overrightarrow{OM} = OM^2 = \|\overrightarrow{OM}\|^2 \ge 0$.
+  \item \mot{Caractère défini (défini positif) :} $\overrightarrow{OM} \cdot \overrightarrow{OM} = 0 \iff \overrightarrow{OM} = \vec{0}$.
+  \item \mot{Expression en repère orthonormé $(O, \vec{\imath}, \vec{\jmath})$ :} si $\overrightarrow{OM} = x\vec{\imath} + y\vec{\jmath}$ et $\overrightarrow{OM'} = x'\vec{\imath} + y'\vec{\jmath}$, alors par bilinéarité :
+  $$ \cadre{\overrightarrow{OM} \cdot \overrightarrow{OM'} = x x' \underbrace{\vec{\imath} \cdot \vec{\imath}}_{=1} + x y' \underbrace{\vec{\imath} \cdot \vec{\jmath}}_{=0} + y x' \underbrace{\vec{\jmath} \cdot \vec{\imath}}_{=0} + y y' \underbrace{\vec{\jmath} \cdot \vec{\jmath}}_{=1} = xx' + yy'} $$
+\end{itemize}
+\end{proposition}
+
+\begin{demonstration}[Preuve de la linéarité à droite]
+On a $\overrightarrow{OM} \cdot (\alpha_1 \overrightarrow{OM'_1} + \alpha_2 \overrightarrow{OM'_2}) = \overline{OM} \cdot \overline{OH'}$ où $OH' = \operatorname{proj}_{(OM)}(\alpha_1 \overrightarrow{OM'_1} + \alpha_2 \overrightarrow{OM'_2})$. La projection orthogonale étant linéaire, on a :
+$$ \operatorname{proj}_{(OM)}(\alpha_1 \overrightarrow{OM'_1} + \alpha_2 \overrightarrow{OM'_2}) = \alpha_1 \operatorname{proj}_{(OM)}(\overrightarrow{OM'_1}) + \alpha_2 \operatorname{proj}_{(OM)}(\overrightarrow{OM'_2}) $$
+soit $\overline{OH'} = \alpha_1 \overline{OH'_1} + \alpha_2 \overline{OH'_2}$. Par suite :
+\begin{align*}
+\overrightarrow{OM} \cdot (\alpha_1 \overrightarrow{OM'_1} + \alpha_2 \overrightarrow{OM'_2}) &= \overline{OM} \cdot (\alpha_1 \overline{OH'_1} + \alpha_2 \overline{OH'_2}) \\
+&= \alpha_1 \overline{OM} \cdot \overline{OH'_1} + \alpha_2 \overline{OM} \cdot \overline{OH'_2} \\
+&= \alpha_1 \overrightarrow{OM} \cdot \overrightarrow{OM'_1} + \alpha_2 \overrightarrow{OM} \cdot \overrightarrow{OM'_2}
+\end{align*}
+\end{demonstration}
+
+\begin{proposition}[Application 1 : Formule d'addition $\cos(a + b)$]
+\label{prop:cos_addition}
+Pour tous réels $a, b \in \R$ :
+$$ \cadre{\cos(a + b) = \cos a \cos b - \sin a \sin b} $$
+\end{proposition}
+
+\begin{demonstration}
+On note $A$ et $B$ les points du cercle trigonométrique tels que $(\vec{\imath}, \overrightarrow{OA}) \equiv -a \pmod{2\pi}$ et $(\vec{\imath}, \overrightarrow{OB}) \equiv b \pmod{2\pi}$. Alors :
+\begin{itemize}
+  \item D'une part, en repère orthonormé $(O, \vec{\imath}, \vec{\jmath})$, $\overrightarrow{OA}$ a pour composantes $(\cos(-a), \sin(-a)) = (\cos a, -\sin a)$ et $\overrightarrow{OB}$ a pour composantes $(\cos b, \sin b)$. Donc :
+  $$ \overrightarrow{OA} \cdot \overrightarrow{OB} = \cos a \cos b - \sin a \sin b $$
+  \item D'autre part, par relation de Chasles sur les angles orientés :
+  $$ (\overrightarrow{OA}, \overrightarrow{OB}) \equiv (\vec{\imath}, \overrightarrow{OB}) - (\vec{\imath}, \overrightarrow{OA}) \equiv b - (-a) \equiv a + b \pmod{2\pi} $$
+  Ainsi, par définition géométrique du produit scalaire :
+  $$ \overrightarrow{OA} \cdot \overrightarrow{OB} = OA \cdot OB \cos(\overrightarrow{OA}, \overrightarrow{OB}) = 1 \cdot 1 \cdot \cos(a + b) = \cos(a + b) $$
+\end{itemize}
+Par identification des deux expressions de $\overrightarrow{OA} \cdot \overrightarrow{OB}$, on obtient :
+$$ \cos(a + b) = \cos a \cos b - \sin a \sin b $$
+
+\begin{center}
+\begin{tikzpicture}[scale=1.7]
+  \draw[->, thick] (-1.25,0) -- (1.35,0);
+  \draw[->, thick] (0,-1.25) -- (0,1.35);
+  \draw[bleu, thick] (0,0) circle (1);
+  \draw[->, bordeaux, very thick] (0,0) -- (1,0) node[midway, below=1pt, font=\footnotesize] {$\vec{\imath}$};
+  \pgfmathsetmacro{\anga}{-32}
+  \pgfmathsetmacro{\angb}{52}
+  \draw[vert, very thick] (0,0) -- ({cos(\anga)}, {sin(\anga)}) node[below right, font=\small] {$A$};
+  \draw[orange, very thick] (0,0) -- ({cos(\angb)}, {sin(\angb)}) node[above right, font=\small] {$B$};
+  \draw[->, vert, thick] (0.35,0) arc (0:\anga:0.35);
+  \node[vert, font=\footnotesize] at (0.52, -0.14) {$-a$};
+  \draw[->, orange, thick] (0.28,0) arc (0:\angb:0.28);
+  \node[orange, font=\footnotesize] at (0.4, 0.22) {$b$};
+  \node[below left, font=\small] at (0,0) {$O$};
+\end{tikzpicture}
+\end{center}
+\end{demonstration}
+
+\begin{proposition}[Application 2 : Limite usuelle $\lim\limits_{h \to 0} \frac{\sin h}{h} = 1$]
+\label{prop:lim_sin_sur_h}
+$$ \cadre{\lim_{h \to 0} \frac{\sin h}{h} = 1} $$
+\end{proposition}
+
+\begin{demonstration}
+Soit $h \in \left]0, \frac{\pi}{2}\right[$. Sur le cercle trigonométrique, considérons le point $A(1, 0)$, le point $M$ tel que $(\vec{\imath}, \overrightarrow{OM}) \equiv h \pmod{2\pi}$, le projeté orthogonal $P(\cos h, 0)$ de $M$ sur $(Ox)$, et le point $T(1, \tan h)$ intersection de $(OM)$ avec la tangente en $A$.
+
+\begin{center}
+\begin{tikzpicture}[scale=2.2]
+  \draw[->, thick] (-0.3,0) -- (1.45,0);
+  \draw[->, thick] (0,-0.3) -- (0,1.45);
+  \draw[bleu, very thick] (0,0) circle (1);
+  \draw[orange, dashed, thick] (1,-0.2) -- (1,1.35);
+  \pgfmathsetmacro{\ang}{42}
+  \pgfmathsetmacro{\cx}{cos(\ang)}
+  \pgfmathsetmacro{\sx}{sin(\ang)}
+  \pgfmathsetmacro{\tx}{tan(\ang)}
+  \draw[bordeaux, thick] (0,0) -- (1, \tx);
+  \draw[vert, thick] (\cx, \sx) -- (\cx, 0) node[below, font=\footnotesize] {$P$};
+  \draw[->, bordeaux, thick] (0.3,0) arc (0:\ang:0.3);
+  \node[bordeaux, font=\footnotesize] at (0.42, 0.14) {$h$};
+  \fill[bleu] (\cx, \sx) circle (0.028) node[above left, font=\small] {$M$};
+  \fill[bordeaux] (1, 0) circle (0.028) node[below right, font=\small] {$A$};
+  \fill[orange] (1, \tx) circle (0.028) node[right, font=\small] {$T$};
+  \node[below left, font=\small] at (0,0) {$O$};
+\end{tikzpicture}
+\end{center}
+
+Comparons les longueurs (ou les aires des triangles $OAM$, du secteur circulaire $OAM$ et du triangle $OAT$) :
+\begin{itemize}
+  \item Dans le triangle rectangle $APM$, $PM \le AM$ (l'hypoténuse $AM$ est plus grande que le côté $PM$), et la corde $AM$ est plus courte que l'arc $\widehat{AM} = h$, d'où :
+  $$ \sin h = PM \le AM \le \widehat{AM} = h $$
+  \item Par comparaison des aires $\mathcal{A}(\text{secteur } OAM) \le \mathcal{A}(\text{triangle } OAT)$, on a $\frac{1}{2} \cdot 1^2 \cdot h \le \frac{1}{2} \cdot OA \cdot AT = \frac{1}{2} \tan h$, d'où :
+  $$ h \le \tan h = \frac{\sin h}{\cos h} $$
+\end{itemize}
+Ainsi, pour tout $h \in \left]0, \frac{\pi}{2}\right[$ :
+$$ 0 < \sin h \le h \le \frac{\sin h}{\cos h} $$
+En divisant par $\sin h > 0$ puis en passant à l'inverse (strictement décroissant sur $\R_+^*$), il vient :
+$$ 1 \le \frac{h}{\sin h} \le \frac{1}{\cos h} \iff \cos h \le \frac{\sin h}{h} \le 1 $$
+Par parité de $h \mapsto \cos h$ et de $h \mapsto \frac{\sin h}{h}$ (quotient de deux fonctions impaires), cet encadrement reste valable pour tout $h \in \left]-\frac{\pi}{2}, \frac{\pi}{2}\right[ \setminus \{0\}$ :
+$$ \forall h \in \left]-\frac{\pi}{2}, \frac{\pi}{2}\right[ \setminus \{0\}, \quad \cos h \le \frac{\sin h}{h} \le 1 $$
+Or $\lim\limits_{h \to 0} \cos h = \cos 0 = 1$ (par continuité de $\cos$ en $0$). D'après le théorème des gendarmes, on conclut :
+$$ \lim_{h \to 0} \frac{\sin h}{h} = 1 $$
+\end{demonstration}
+
+\begin{theoreme}[Application 3 : Relations métriques dans le triangle (Théorème d'Al-Kashi)]
+\label{thm:al_kashi}
+Soit $ABC$ un triangle quelconque. On pose $a = BC$, $b = AC$, $c = AB$, et on note $\widehat{A}, \widehat{B}, \widehat{C} \in [0, \pi]$ les mesures géométriques des angles du triangle. Alors :
+$$ \cadre{a^2 = b^2 + c^2 - 2bc \cos \widehat{A}} $$
+\end{theoreme}
+
+\begin{demonstration}
+Exprimons $a^2 = BC^2 = \overrightarrow{BC} \cdot \overrightarrow{BC}$ à l'aide de la relation de Chasles $\overrightarrow{BC} = \overrightarrow{BA} + \overrightarrow{AC} = \overrightarrow{AC} - \overrightarrow{AB}$ :
+\begin{align*}
+a^2 &= \overrightarrow{BC} \cdot \overrightarrow{BC} \\
+    &= (\overrightarrow{AC} - \overrightarrow{AB}) \cdot (\overrightarrow{AC} - \overrightarrow{AB}) \\
+    &= \overrightarrow{AC}^2 - 2 \overrightarrow{AC} \cdot \overrightarrow{AB} + \overrightarrow{AB}^2 \\
+    &= AC^2 + AB^2 - 2 \, AC \cdot AB \cos(\overrightarrow{AB}, \overrightarrow{AC}) \\
+    &= b^2 + c^2 - 2bc \cos \widehat{A}
+\end{align*}
+\end{demonstration}
+
+%==================================================================
+% II - FORMULAIRE
+%==================================================================
+\newpage
+\section{Formulaire}
+\label{sec:formulaire}
+
+\begin{synthese}[Formulaire fondamental de trigonométrie]
+\label{syn:formulaire_trigo}
+\begin{enumerate}
+  \item \mot{Formules d'addition :} pour tous $a, b \in \R$,
+  \begin{align*}
+  \cos(a + b) &= \cos a \cos b - \sin a \sin b \\
+  \cos(a - b) &= \cos a \cos b + \sin a \sin b \\
+  \sin(a + b) &= \sin a \cos b + \cos a \sin b \\
+  \sin(a - b) &= \sin a \cos b - \cos a \sin b
+  \end{align*}
+  Pour $a, b, a+b \notin \frac{\pi}{2} + \pi\Z$ :
+  $$ \tan(a + b) = \frac{\tan a + \tan b}{1 - \tan a \tan b} \qquad \text{et} \qquad \tan(a - b) = \frac{\tan a - \tan b}{1 + \tan a \tan b} $$
+
+  \item \mot{Formules de duplication :} pour tout $a \in \R$,
+  \begin{align*}
+  \cos(2a) &= \cos^2 a - \sin^2 a = 2\cos^2 a - 1 = 1 - 2\sin^2 a \\
+  \sin(2a) &= 2\sin a \cos a \\
+  \tan(2a) &= \frac{2\tan a}{1 - \tan^2 a} \qquad \left(a, 2a \notin \frac{\pi}{2} + \pi\Z\right)
+  \end{align*}
+
+  \item \mot{Formules de linéarisation :} pour tous $a, b \in \R$,
+  \begin{align*}
+  \cos^2 a &= \frac{1 + \cos(2a)}{2}, \qquad \sin^2 a = \frac{1 - \cos(2a)}{2} \\
+  \cos a \cos b &= \frac{1}{2}\big(\cos(a+b) + \cos(a-b)\big) \\
+  \sin a \sin b &= \frac{1}{2}\big(\cos(a-b) - \cos(a+b)\big) \\
+  \sin a \cos b &= \frac{1}{2}\big(\sin(a+b) + \sin(a-b)\big)
+  \end{align*}
+
+  \item \mot{Formules de factorisation (transformation somme $\to$ produit) :} pour tous $p, q \in \R$,
+  \begin{align*}
+  \cos p + \cos q &= 2\cos\left(\frac{p+q}{2}\right)\cos\left(\frac{p-q}{2}\right) \\
+  \cos p - \cos q &= -2\sin\left(\frac{p+q}{2}\right)\sin\left(\frac{p-q}{2}\right) \\
+  \sin p + \sin q &= 2\sin\left(\frac{p+q}{2}\right)\cos\left(\frac{p-q}{2}\right) \\
+  \sin p - \sin q &= 2\sin\left(\frac{p-q}{2}\right)\cos\left(\frac{p+q}{2}\right)
+  \end{align*}
+
+  \item \mot{Paramétrage rationnel (« formules en $t = \tan(x/2)$ ») :} pour tout $x \notin \pi + 2\pi\Z$, en posant $t = \tan\left(\frac{x}{2}\right)$ :
+  $$ \cos x = \frac{1 - t^2}{1 + t^2}, \qquad \sin x = \frac{2t}{1 + t^2}, \qquad \tan x = \frac{2t}{1 - t^2} \quad \left(x \notin \frac{\pi}{2} + \pi\Z\right) $$
+\end{enumerate}
+\end{synthese}
+
+%==================================================================
+% III - GRAPHES ET FONCTIONS TRIGONOMÉTRIQUES RÉCIPROQUES
+%==================================================================
+\newpage
+\section{Graphes}
+\label{sec:graphes}
+
+\subsection{Fonctions $\sin$, $\cos$ et leurs réciproques $\arcsin$, $\arccos$}
+\label{subsec:sin_cos_arcsin_arccos}
+
+\begin{proposition}[Périodicité, parité et dérivabilité de $\cos$ et $\sin$]
+\label{prop:prop_cos_sin}
+\begin{itemize}
+  \item La fonction $\cos$ est $2\pi$-périodique et \mot{paire}. Elle est dérivable sur $\R$ et :
+  $$ \forall x \in \R, \quad \cos'(x) = -\sin x \qquad \text{i.e.} \qquad \cadre{\cos' = -\sin} $$
+  \item La fonction $\sin$ est $2\pi$-périodique et \mot{impaire}. Elle est dérivable sur $\R$ et :
+  $$ \forall x \in \R, \quad \sin'(x) = \cos x \qquad \text{i.e.} \qquad \cadre{\sin' = \cos} $$
+\end{itemize}
+\end{proposition}
+
+\begin{remarque}[Graphes $\Gamma_{\cos}$ et $\Gamma_{\sin}$ et convexité]
+Notons $\Gamma_{\cos}$ et $\Gamma_{\sin}$ les graphes de $\cos$ et $\sin$, respectivement. Il résulte de la relation :
+$$ \forall x \in \R, \quad \sin\left(x + \frac{\pi}{2}\right) = \cos x $$
+que $\Gamma_{\cos}$ est l'image de $\Gamma_{\sin}$ par la translation de vecteur $-\frac{\pi}{2}\vec{\imath}$.
+
+Par ailleurs, la fonction $\sin$ est concave sur $[0, \pi]$ (car $\sin''(x) = -\sin x \le 0$) et convexe sur $[-\pi, 0]$ (car $\sin''(x) = -\sin x \ge 0$), présentant un point d'inflexion en $0$ où la tangente a pour équation $y = x$ : la courbe $\Gamma_{\sin}$ se situe ainsi au-dessus de sa tangente sur $[-\pi, 0]$ et en dessous sur $[0, \pi]$.
+\end{remarque}
+
+\begin{center}
+\begin{tikzpicture}
+  \begin{axis}[
+    width=13cm, height=6.4cm,
+    axis lines=middle,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=-6.6, xmax=6.6,
+    ymin=-1.45, ymax=1.55,
+    xtick={-6.28318, -4.71239, -3.14159, -1.5708, 1.5708, 3.14159, 4.71239, 6.28318},
+    xticklabels={$-2\pi$, $-\frac{3\pi}{2}$, $-\pi$, $-\frac{\pi}{2}$, $\frac{\pi}{2}$, $\pi$, $\frac{3\pi}{2}$, $2\pi$},
+    ytick={-1, -0.5, 0.5, 1},
+    tick label style={font=\footnotesize},
+    grid=both,
+    major grid style={gray!25},
+    legend pos=north east,
+    legend style={font=\footnotesize, fill=white, fill opacity=0.9, draw=gray!50}
+  ]
+    \addplot[domain=-6.4:6.4, samples=250, bleu, very thick] {cos(deg(x))};
+    \addlegendentry{$y = \cos x$}
+    \addplot[domain=-6.4:6.4, samples=250, bordeaux, very thick] {sin(deg(x))};
+    \addlegendentry{$y = \sin x$}
+    \addplot[domain=-1.35:1.35, samples=50, vert, dashed, thick] {x};
+    \addlegendentry{Tangente $y = x$ en $0$}
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+
+\begin{definition}[Fonction arcsinus]
+\label{def:arcsin}
+La restriction de $\sin$ à $\left[-\frac{\pi}{2}, \frac{\pi}{2}\right]$ est continue et strictement croissante ; d'après le théorème de la bijection, elle réalise une \mot{bijection} de $\left[-\frac{\pi}{2}, \frac{\pi}{2}\right]$ sur $[-1, 1]$ :
+$$ \left[-\frac{\pi}{2}, \frac{\pi}{2}\right] \longrightarrow [-1, 1], \qquad x \longmapsto \sin x $$
+L'unique antécédent de $y \in [-1, 1]$ par la fonction $\sin$ qui appartient à $\left[-\frac{\pi}{2}, \frac{\pi}{2}\right]$ s'appelle l'\mot{arcsinus de $y$} et se note $x = \arcsin y$.
+
+On définit ainsi la fonction $\arcsin : [-1, 1] \to \left[-\frac{\pi}{2}, \frac{\pi}{2}\right], \; y \mapsto \arcsin y$, caractérisée pour tout $y \in [-1, 1]$ et tout $x \in \R$ par l'équivalence fondamentale :
+$$ \cadre{x = \arcsin y \iff \begin{cases} x \in \left[-\frac{\pi}{2}, \frac{\pi}{2}\right] \\ \sin x = y \end{cases}} $$
+\end{definition}
+
+\begin{remarque}[Importance de la condition d'intervalle]
+Dans l'équivalence $x = \arcsin y \iff x \in \left[-\frac{\pi}{2}, \frac{\pi}{2}\right] \text{ et } \sin x = y$, l'appartenance à l'intervalle $\left[-\frac{\pi}{2}, \frac{\pi}{2}\right]$ est indispensable : sans cette condition d'unicité de l'antécédent, il n'y a pas équivalence (car $\sin(x + 2k\pi) = \sin(\pi - x + 2k\pi) = \sin x$).
+\end{remarque}
+
+\begin{definition}[Fonction arccosinus]
+\label{def:arccos}
+La restriction de $\cos$ à $[0, \pi]$ est continue et strictement décroissante ; elle réalise donc une \mot{bijection} de $[0, \pi]$ sur $[-1, 1]$ :
+$$ [0, \pi] \longrightarrow [-1, 1], \qquad x \longmapsto \cos x $$
+L'unique antécédent de $y \in [-1, 1]$ par la fonction $\cos$ qui appartient à $[0, \pi]$ s'appelle l'\mot{arccosinus de $y$} et se note $x = \arccos y$.
+
+Pour tout $y \in [-1, 1]$ et tout $x \in \R$, on a l'équivalence fondamentale :
+$$ \cadre{x = \arccos y \iff \begin{cases} x \in [0, \pi] \\ \cos x = y \end{cases}} $$
+\end{definition}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Fonction $\tan$ et sa réciproque $\arctan$}
+\label{subsec:tan_arctan}
+
+\begin{proposition}[Propriétés analytiques de $\tan$]
+\label{prop:prop_tan}
+\begin{itemize}
+  \item La fonction $\tan$ est définie sur $\R \setminus \left(\frac{\pi}{2} + \pi\Z\right)$ (ensemble des réels non congrus à $\frac{\pi}{2}$ modulo $\pi$). Elle est \mot{impaire} et \mot{$\pi$-périodique} (et $\pi$ est sa plus petite période strictement positive) :
+  $$ \forall x \in \R \setminus \left(\frac{\pi}{2} + \pi\Z\right), \quad \tan(-x) = -\tan x \qquad \text{et} \qquad \tan(x + \pi) = \tan x $$
+  \item La fonction $\tan$ est dérivable sur son domaine de définition et :
+  $$ \forall x \in \R \setminus \left(\frac{\pi}{2} + \pi\Z\right), \quad \cadre{\tan'(x) = \frac{1}{\cos^2 x} = 1 + \tan^2 x > 0} $$
+  \item On en déduit que la restriction de $\tan$ à tout intervalle ouvert de la forme $\left]-\frac{\pi}{2} + k\pi, \frac{\pi}{2} + k\pi\right[$ (avec $k \in \Z$) est \mot{strictement croissante} (attention : $\tan$ n'est pas croissante sur tout son domaine de définition, mais uniquement sur chacun de ces intervalles).
+  \item On a les limites aux bornes :
+  $$ \cadre{\lim_{\substack{x \to \frac{\pi}{2} \\ x < \frac{\pi}{2}}} \tan x = +\infty} \qquad \text{et} \qquad \cadre{\lim_{\substack{x \to -\frac{\pi}{2} \\ x > -\frac{\pi}{2}}} \tan x = -\infty} $$
+  \textit{(Justification : lorsque $x \to \frac{\pi}{2}^-$, $\sin x \to 1$ et $\cos x \to 0^+$, donc $\tan x = \frac{\sin x}{\cos x} \to +\infty$ ; par imparité, $\lim_{x \to -\frac{\pi}{2}^+} \tan x = -\infty$.)}
+\end{itemize}
+\end{proposition}
+
+\textbf{Tableau de variations sur $\left]-\frac{\pi}{2}, \frac{\pi}{2}\right[$ et graphe :}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.0]
+  % Tableau de variations
+  \draw[thick] (0,0) rectangle (8.5,3.2);
+  \draw[thick] (0,2.4) -- (8.5,2.4);
+  \draw[thick] (0,1.4) -- (8.5,1.4);
+  \draw[thick] (2.2,0) -- (2.2,3.2);
+  % Doubles barres aux bornes
+  \draw[thick] (2.55,0) -- (2.55,2.4);
+  \draw[thick] (2.63,0) -- (2.63,2.4);
+  \draw[thick] (8.05,0) -- (8.05,2.4);
+  \draw[thick] (8.13,0) -- (8.13,2.4);
+  % Ligne x
+  \node at (1.1, 2.8) {$x$};
+  \node at (2.6, 2.8) {$-\frac{\pi}{2}$};
+  \node at (5.3, 2.8) {$0$};
+  \node at (8.1, 2.8) {$\frac{\pi}{2}$};
+  % Ligne tan'(x)
+  \node[font=\small] at (1.1, 1.9) {$\tan'(x) = 1+\tan^2 x$};
+  \node at (4.0, 1.9) {$+$};
+  \draw[dashed, gray] (5.3, 1.4) -- (5.3, 2.4);
+  \node at (6.7, 1.9) {$+$};
+  % Ligne tan(x)
+  \node at (1.1, 0.7) {$\tan x$};
+  \node[font=\small] at (3.1, 0.25) {$-\infty$};
+  \node[font=\small] at (5.3, 0.7) {$0$};
+  \node[font=\small] at (7.55, 1.15) {$+\infty$};
+  \draw[->, bordeaux, thick] (3.5, 0.3) -- (5.0, 0.65);
+  \draw[->, bordeaux, thick] (5.6, 0.75) -- (7.1, 1.1);
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}
+  \begin{axis}[
+    width=12.5cm, height=6.4cm,
+    axis lines=middle,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=-5.2, xmax=5.2,
+    ymin=-4.2, ymax=4.2,
+    xtick={-4.71239, -3.14159, -1.5708, 1.5708, 3.14159, 4.71239},
+    xticklabels={$-\frac{3\pi}{2}$, $-\pi$, $-\frac{\pi}{2}$, $\frac{\pi}{2}$, $\pi$, $\frac{3\pi}{2}$},
+    ytick={-3, -1, 1, 3},
+    tick label style={font=\footnotesize},
+    grid=major,
+    grid style={gray!20},
+    legend pos=north west,
+    legend style={font=\footnotesize, fill=white, fill opacity=0.9}
+  ]
+    % Branches de tan x
+    \addplot[domain=-4.45:-1.83, samples=150, bleu, very thick] {tan(deg(x))};
+    \addlegendentry{$y = \tan x$}
+    \addplot[domain=-1.31:1.31, samples=150, bleu, very thick, forget plot] {tan(deg(x))};
+    \addplot[domain=1.83:4.45, samples=150, bleu, very thick, forget plot] {tan(deg(x))};
+    % Asymptotes verticales
+    \draw[bordeaux, dashed, thick] (axis cs:-4.71239, -4.2) -- (axis cs:-4.71239, 4.2);
+    \draw[bordeaux, dashed, thick] (axis cs:-1.5708, -4.2) -- (axis cs:-1.5708, 4.2);
+    \draw[bordeaux, dashed, thick] (axis cs:1.5708, -4.2) -- (axis cs:1.5708, 4.2);
+    \draw[bordeaux, dashed, thick] (axis cs:4.71239, -4.2) -- (axis cs:4.71239, 4.2);
+    % Tangente en 0
+    \addplot[domain=-2.5:2.5, samples=50, vert, dashed, thick] {x};
+    \addlegendentry{Tangente $y = x$ en $0$}
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+
+\begin{definition}[Fonction arctangente]
+\label{def:arctan}
+D'après l'étude des variations ci-dessus, la fonction $\tan$ réalise, par restriction, une \mot{bijection} (continue et strictement croissante) de $\left]-\frac{\pi}{2}, \frac{\pi}{2}\right[$ sur $\R$ :
+$$ \forall y \in \R, \quad \exists! x \in \left]-\frac{\pi}{2}, \frac{\pi}{2}\right[, \quad y = \tan x $$
+Pour tout réel $y \in \R$, l'unique antécédent $x$ de $y$ par $\tan$ qui appartient à $\left]-\frac{\pi}{2}, \frac{\pi}{2}\right[$ s'appelle l'\mot{arctangente de $y$} et se note $x = \arctan y$.
+
+Ainsi, pour tout $y \in \R$ et tout $x \in \R$, on a l'équivalence fondamentale :
+$$ \cadre{x = \arctan y \iff \begin{cases} x \in \left]-\frac{\pi}{2}, \frac{\pi}{2}\right[ \\ \tan x = y \end{cases}} $$
+\end{definition}
+
+%==================================================================
+% IV - ÉQUATION A cos x + B sin x = C
+%==================================================================
+\newpage
+\section{Équation $A \cos x + B \sin x = C$}
+\label{sec:equation_trigo}
+
+Soit $(A, B) \in \R^2 \setminus \{(0, 0)\}$ et $C \in \R$. On souhaite résoudre sur $\R$ l'équation trigonométrique :
+$$ (E) : \qquad A \cos x + B \sin x = C $$
+
+\begin{methode}[Transformation de $A \cos x + B \sin x$ en $R \cos(x - \varphi)$]
+\label{meth:transformation_acos_bsin}
+Puisque $(A, B) \neq (0, 0)$, on a $A^2 + B^2 > 0$, donc $\sqrt{A^2 + B^2} \neq 0$. On peut alors former le couple :
+$$ \left(\frac{A}{\sqrt{A^2 + B^2}}, \; \frac{B}{\sqrt{A^2 + B^2}}\right) $$
+Ce point appartient au cercle trigonométrique $\Gamma$, puisque :
+$$ \left(\frac{A}{\sqrt{A^2 + B^2}}\right)^2 + \left(\frac{B}{\sqrt{A^2 + B^2}}\right)^2 = \frac{A^2 + B^2}{A^2 + B^2} = 1 $$
+Il existe donc un réel $\varphi \in \R$ (unique modulo $2\pi$) tel que :
+$$ \begin{cases}
+\cos \varphi = \dfrac{A}{\sqrt{A^2 + B^2}} \\[10pt]
+\sin \varphi = \dfrac{B}{\sqrt{A^2 + B^2}}
+\end{cases} $$
+Alors, pour tout $x \in \R$, par formule d'addition du cosinus :
+$$ A \cos x + B \sin x = \sqrt{A^2 + B^2} \big(\cos \varphi \cos x + \sin \varphi \sin x\big) = \cadre{\sqrt{A^2 + B^2} \cos(x - \varphi)} $$
+\end{methode}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.9]
+  \draw[->, thick] (-1.25,0) -- (1.85,0);
+  \draw[->, thick] (0,-1.25) -- (0,1.65);
+  \draw[bleu, thick] (0,0) circle (1);
+  \pgfmathsetmacro{\ang}{38}
+  \pgfmathsetmacro{\cx}{cos(\ang)}
+  \pgfmathsetmacro{\sx}{sin(\ang)}
+  \draw[gray, dashed] (0,0) -- (1.65*\cx, 1.65*\sx);
+  \draw[bordeaux, very thick] (0,0) -- (\cx, \sx);
+  \draw[vert, dashed] (\cx, \sx) -- (\cx, 0) node[below, font=\tiny] {$\frac{A}{\sqrt{A^2+B^2}}$};
+  \draw[vert, dashed] (\cx, \sx) -- (0, \sx) node[left, font=\tiny] {$\frac{B}{\sqrt{A^2+B^2}}$};
+  \draw[->, orange, thick] (0.32,0) arc (0:\ang:0.32);
+  \node[orange, font=\small] at (0.45, 0.14) {$\varphi$};
+  \fill[bordeaux] (\cx, \sx) circle (0.028) node[above left, font=\tiny] {$\left(\frac{A}{\sqrt{A^2+B^2}}, \frac{B}{\sqrt{A^2+B^2}}\right)$};
+  \fill[grisbleu] (1.5*\cx, 1.5*\sx) circle (0.028) node[right, font=\footnotesize] {$(A, B)$};
+  \node[below left, font=\small] at (0,0) {$O$};
+\end{tikzpicture}
+\end{center}
+
+\begin{theoreme}[Résolution complète de $A \cos x + B \sin x = C$]
+\label{thm:resolution_acos_bsin}
+Soient $(A, B) \in \R^2 \setminus \{(0, 0)\}$ et $C \in \R$, et soit $\varphi \in \R$ défini comme ci-dessus. Pour tout $x \in \R$ :
+$$ (E) \iff \sqrt{A^2 + B^2} \cos(x - \varphi) = C \iff \cos(x - \varphi) = \frac{C}{\sqrt{A^2 + B^2}} $$
+On distingue trois cas selon la valeur de $\left|\frac{C}{\sqrt{A^2 + B^2}}\right|$ :
+\begin{enumerate}
+  \item \cas{Premier cas : $\left|\dfrac{C}{\sqrt{A^2 + B^2}}\right| > 1$} (c'est-à-dire $|C| > \sqrt{A^2 + B^2}$).
+
+  Comme la fonction $\cos$ est à valeurs dans $[-1, 1]$, l'équation n'admet \mot{aucune solution} :
+  $$ \mathcal{S} = \emptyset $$
+
+  \item \cas{Deuxième cas : $\left|\dfrac{C}{\sqrt{A^2 + B^2}}\right| < 1$} (c'est-à-dire $|C| < \sqrt{A^2 + B^2}$).
+
+  Il existe un unique $\theta \in \,]0, \pi[$ tel que $\cos \theta = \frac{C}{\sqrt{A^2 + B^2}}$ (à savoir $\theta = \arccos\left(\frac{C}{\sqrt{A^2 + B^2}}\right)$). Alors :
+  \begin{align*}
+  (E) \iff \cos(x - \varphi) = \cos \theta &\iff \begin{cases} x - \varphi \equiv \theta \pmod{2\pi} \\ \text{ou} \\ x - \varphi \equiv -\theta \pmod{2\pi} \end{cases} \\
+  &\iff \big(\exists k \in \Z, \; x = \varphi + \theta + 2k\pi\big) \quad \text{ou} \quad \big(\exists k \in \Z, \; x = \varphi - \theta + 2k\pi\big)
+  \end{align*}
+  L'ensemble des solutions est alors la réunion de \mot{deux classes de congruence modulo $2\pi$ disjointes} (puisque $\theta \notin \pi\Z$) :
+  $$ \cadre{\mathcal{S} = \big\{\varphi + \theta + 2k\pi \;\big|\; k \in \Z\big\} \cup \big\{\varphi - \theta + 2k\pi \;\big|\; k \in \Z\big\}} $$
+
+  \item \cas{Troisième cas : $\left|\dfrac{C}{\sqrt{A^2 + B^2}}\right| = 1$} (cas limites $\cos \theta = 1$ ou $\cos \theta = -1$).
+  \begin{itemize}
+    \item Si $\dfrac{C}{\sqrt{A^2 + B^2}} = 1$ :
+    $$ (E) \iff \cos(x - \varphi) = 1 \iff x - \varphi \equiv 0 \pmod{2\pi} \iff \exists k \in \Z, \; x = \varphi + 2k\pi $$
+    D'où une \mot{unique classe de congruence modulo $2\pi$} :
+    $$ \mathcal{S} = \big\{\varphi + 2k\pi \;\big|\; k \in \Z\big\} $$
+    \item De manière analogue, si $\dfrac{C}{\sqrt{A^2 + B^2}} = -1$ :
+    $$ (E) \iff \cos(x - \varphi) = -1 \iff x - \varphi \equiv \pi \pmod{2\pi} \iff \exists k \in \Z, \; x = \varphi + \pi + 2k\pi $$
+    D'où une \mot{unique classe de congruence modulo $2\pi$} :
+    $$ \mathcal{S} = \big\{\varphi + \pi + 2k\pi \;\big|\; k \in \Z\big\} $$
+  \end{itemize}
+\end{enumerate}
+\end{theoreme}
+
+\begin{remarque}[Cas particulier où $A = B = 0$]
+Si $(A, B) = (0, 0)$, l'équation $(E)$ se réduit à $0 = C$ : elle admet $\mathcal{S} = \R$ si $C = 0$, et $\mathcal{S} = \emptyset$ si $C \neq 0$.
+\end{remarque}
+
+%==================================================================
+% V - EXERCICES D'APPLICATION DIRECTE (ÉCHAUFFEMENT)
+%==================================================================
+\newpage
+\section{Exercices d'application directe (Échauffement)}
+\label{sec:exercices_application}
+
+\begin{exercice}[Calculs trigonométriques et angles associés — Bibm@th]
+Simplifier au maximum les expressions suivantes pour tout $x \in \R$ (en précisant le domaine de validité lorsque $\tan$ intervient) :
+\begin{enumerate}
+  \item $A(x) = \cos(\pi - x) + \sin\left(\frac{\pi}{2} + x\right) + \cos\left(\frac{3\pi}{2} - x\right) + \sin(\pi + x)$
+  \item $B(x) = \frac{\sin(2x)}{1 + \cos(2x)}$
+  \item $C(x) = \cos^4 x - \sin^4 x$
+\end{enumerate}
+\textbf{Source :} Bibm@th — \href{https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mathsup/feuillesexo/trigo&type=fexo}{Voir sur Bibm@th}
+\end{exercice}
+
+\begin{exercice}[Formules d'addition et de linéarisation — Exo7]
+\begin{enumerate}
+  \item À l'aide des formules d'addition, calculer les valeurs exactes de $\cos\left(\frac{\pi}{12}\right)$, $\sin\left(\frac{\pi}{12}\right)$ et $\tan\left(\frac{\pi}{12}\right)$.
+  \item Linéariser l'expression $\cos^3 x \sin^2 x$ pour tout $x \in \R$.
+\end{enumerate}
+\textbf{Source :} Exo7 — \href{https://exo7.emath.fr/ficpdf/fic00008.pdf}{Voir sur Exo7}
+\end{exercice}
+
+\begin{exercice}[Équations trigonométriques de base — Bibm@th]
+Résoudre dans $\R$, puis dans $]-\pi, \pi]$, les équations suivantes :
+\begin{enumerate}
+  \item $\cos(3x) = \sin\left(x + \frac{\pi}{4}\right)$
+  \item $\cos(2x) + 3\cos x + 2 = 0$
+  \item $\tan(2x) = \frac{1}{\sqrt{3}}$
+\end{enumerate}
+\textbf{Source :} Bibm@th — \href{https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mpsi/feuillesexo/trigo&type=fexo}{Voir sur Bibm@th}
+\end{exercice}
+
+\begin{exercice}[Équation du type $A\cos x + B\sin x = C$ — Maths-France]
+Résoudre dans $\R$ les équations suivantes en transformant le membre de gauche sous la forme $R\cos(x - \varphi)$ :
+\begin{enumerate}
+  \item $\sqrt{3}\cos x - \sin x = \sqrt{2}$
+  \item $\cos x + \sin x = 2$
+  \item $3\cos x + 4\sin x = 5$
+\end{enumerate}
+\textbf{Source :} Maths-France — \href{https://maths-france.fr/math-sup/exercices/}{Voir sur Maths-France}
+\end{exercice}
+
+\begin{exercice}[Manipulation des fonctions $\arcsin$, $\arccos$ et $\arctan$ — Exo7]
+\begin{enumerate}
+  \item Déterminer les valeurs exactes de $\arcsin\left(\sin\frac{4\pi}{3}\right)$, $\arccos\left(\cos\left(-\frac{\pi}{4}\right)\right)$ et $\arctan\left(\tan\frac{5\pi}{6}\right)$.
+  \item Simplifier $\cos(\arcsin x)$ pour tout $x \in [-1, 1]$, puis $\sin(\arctan x)$ pour tout $x \in \R$.
+\end{enumerate}
+\textbf{Source :} Exo7 — \href{https://exo7.emath.fr/ficpdf/fic00010.pdf}{Voir sur Exo7}
+\end{exercice}
+
+\end{document}
