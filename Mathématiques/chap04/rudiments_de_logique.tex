@@ -1,0 +1,1023 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\IfFileExists{french.ldf}{\usepackage[french]{babel}}{\usepackage{babel}\providecommand{\og}{\guillemotleft\,}\providecommand{\fg}{\,\guillemotright}\renewcommand{\contentsname}{Table des mati\`eres}}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath,amssymb}
+\IfFileExists{stmaryrd.sty}{\usepackage{stmaryrd}}{\newcommand{\llbracket}{[\![}\newcommand{\rrbracket}{]\!]}}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\tcbuselibrary{skins,breakable}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{microtype}
+\usepackage{mathrsfs}
+\usepackage[
+  colorlinks=true,
+  linkcolor=bleu,
+  urlcolor=bleu,
+  citecolor=vert,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=2,
+  pdfpagemode=UseOutlines
+]{hyperref}
+\usepackage{bookmark}
+\usepackage{tocloft}
+\setlength{\cftsecnumwidth}{2.2em}
+
+%==================================================================
+% COULEURS
+%==================================================================
+\definecolor{brun}{RGB}{140,90,15}
+\definecolor{bordeaux}{RGB}{150,30,45}
+\definecolor{bleu}{RGB}{40,100,170}
+\definecolor{bleuclair}{RGB}{228,239,250}
+\definecolor{vert}{RGB}{30,120,80}
+\definecolor{orange}{RGB}{205,100,20}
+\definecolor{violet}{RGB}{110,60,150}
+\definecolor{grisbleu}{RGB}{55,85,115}
+
+%==================================================================
+% STYLE DES LIENS INTERNES CLIQUABLES
+%==================================================================
+\let\oldhyperref\hyperref
+\renewcommand{\hyperref}[2][]{%
+  \oldhyperref[#1]{\textcolor{bleu}{\dotuline{#2}}}%
+}
+\newcommand{\lien}[2]{\hyperref[#1]{#2}}
+
+%==================================================================
+% RACCOURCIS MATHÉMATIQUES
+%==================================================================
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\cS}{\mathscr{S}}
+\newcommand{\cB}{\mathscr{B}}
+\newcommand{\cC}{\mathscr{C}}
+\newcommand{\dd}{\,\mathrm{d}}
+\DeclareMathOperator{\Argch}{Argch}
+\DeclareMathOperator{\sgn}{signe}
+\DeclareMathOperator{\longueur}{long}
+
+% Formule mise en valeur
+\newcommand{\cadre}[1]{%
+  \tcbox[on line,enhanced,colback=white,colframe=brun,arc=3pt,boxrule=0.7pt,
+         boxsep=3pt,left=2pt,right=2pt,top=1pt,bottom=1pt]{$\displaystyle #1$}}
+
+% Mot ou expression mis en valeur dans le texte
+\newcommand{\mot}[1]{\textcolor{bordeaux}{\textbf{#1}}}
+\newcommand{\cas}[1]{\textbf{\textcolor{orange}{#1}}}
+
+%==================================================================
+% PAGE, EN-TÊTE, TITRES (Aéré, espacé, sans double numérotation TOC)
+%==================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{brun}{Mathématiques — MPSI HX4}}
+\fancyhead[R]{\small\textcolor{brun}{Chapitre 4 : Rudiments de Logique}}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{14pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{brun}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt}
+\renewcommand{\labelitemi}{\textcolor{bleu}{\textbullet}}
+
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\titleformat{\section}{\Large\scshape\color{bordeaux}}{\thesection\ —\ }{0pt}{}[{\color{bordeaux}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\large\scshape\color{brun}}{\thesubsection.\ }{0pt}{}
+\titlespacing*{\section}{0pt}{20pt}{10pt}
+\titlespacing*{\subsection}{0pt}{16pt}{8pt}
+
+%==================================================================
+% BLOCS COLORÉS (Espacement vertical augmenté pour aérer)
+%==================================================================
+\newcommand{\titrebloc}[2]{\textsc{#1}\ifx\relax#2\relax\else\ \textsc{(#2)}\fi}
+\newcommand{\titreblocnum}[2]{\textsc{#1}\ifx\relax#2\relax\else~#2\fi}
+
+\tcbset{
+  bloc/.style={enhanced,breakable,arc=3pt,boxrule=0.8pt,
+    left=8pt,right=8pt,top=7pt,bottom=7pt,
+    fonttitle=\small,attach title to upper={\ \ },
+    before skip=14pt,after skip=14pt},
+  marge/.style={enhanced,breakable,frame hidden,arc=2pt,
+    left=10pt,right=6pt,top=6pt,bottom=6pt,
+    fonttitle=\small,attach title to upper={\ \ },
+    before skip=12pt,after skip=12pt}
+}
+
+\newtcolorbox{definition}[1][]{bloc, colback=brun!7,colframe=brun,coltitle=brun,colbacktitle=brun!7, title={\titrebloc{Définition}{#1}}}
+\newtcolorbox{proposition}[1][]{bloc, colback=bordeaux!5,colframe=bordeaux,coltitle=bordeaux,colbacktitle=bordeaux!5, title={\titrebloc{Proposition}{#1}}}
+\newtcolorbox{theoreme}[1][]{bloc, colback=bordeaux!8,colframe=bordeaux,boxrule=1.4pt, coltitle=bordeaux,colbacktitle=bordeaux!8, title={\titrebloc{Théorème}{#1}}}
+\newtcolorbox{demonstration}{marge, colback=bleuclair,borderline west={2.5pt}{0pt}{bleu}, before upper={\textcolor{bleu}{\small\scshape Démonstration.}\ }, after upper={\par\nopagebreak\hfill\textcolor{bleu}{$\blacksquare$}}}
+\newtcolorbox{remarque}[1][]{marge, colback=vert!6,borderline west={2.5pt}{0pt}{vert}, coltitle=vert!70!black,colbacktitle=vert!6, title={\titreblocnum{Remarque}{#1}}}
+\newtcolorbox{exemples}[1][Exemples]{marge, colback=orange!6,borderline west={2.5pt}{0pt}{orange}, coltitle=orange!85!black,colbacktitle=orange!6, title={\textsc{#1}}}
+\newtcolorbox{methode}[1][Méthode]{marge, colback=violet!6,borderline west={2.5pt}{0pt}{violet}, coltitle=violet,colbacktitle=violet!6, title={\textsc{#1}}}
+\newtcolorbox{lemme}[1][]{bloc, colback=bleu!5,colframe=bleu,coltitle=bleu,colbacktitle=bleu!5, title={\titrebloc{Lemme}{#1}}}
+\newtcolorbox{corollaire}[1][]{bloc, colback=orange!5,colframe=orange,coltitle=orange,colbacktitle=orange!5, title={\titrebloc{Corollaire}{#1}}}
+\newtcolorbox{synthese}[1][]{bloc, colback=violet!5,colframe=violet,coltitle=violet,colbacktitle=violet!5, title={\titrebloc{Synthèse}{#1}}}
+\newtcolorbox{exostd}[1][Feuille d'exercices — Exercices associés]{marge, colback=grisbleu!7,borderline west={2.5pt}{0pt}{grisbleu}, coltitle=grisbleu!90!black,colbacktitle=grisbleu!7, title={\textsc{#1}}}
+\newtcolorbox{exercice}[1][]{bloc, colback=vert!5,colframe=vert,coltitle=vert!80!black,colbacktitle=vert!5, title={\titrebloc{Exercice}{#1}}}
+
+\begin{document}
+
+%==================================================================
+% TITRE DU CHAPITRE ET SOMMAIRE
+%==================================================================
+\begin{center}
+  {\LARGE\bfseries\scshape\color{bordeaux} Chapitre 4 : Rudiments de Logique}\\[6pt]
+  {\color{brun}\rule{0.6\textwidth}{1pt}}
+\end{center}
+
+\vspace{6pt}
+\tableofcontents
+\vspace{10pt}
+
+%==================================================================
+% I - ÉLÉMENTS DE LOGIQUE
+%==================================================================
+\newpage
+\section{Éléments de logique}
+\label{sec:elements_logique}
+
+\subsection{Assertions et prédicats}
+\label{subsec:assertions_predicats}
+
+\begin{definition}[Assertion]
+\label{def:assertion}
+La notion d'assertion est une notion primitive : on ne peut la définir sans utiliser des termes qu'il faudrait à leur tour définir. Disons qu'une \mot{assertion} est un énoncé mathématique :
+\begin{enumerate}
+  \item qui a un sens,
+  \item qui ne dépend pas de variables,
+  \item et qui admet l'une ou l'autre des valeurs de vérité : \mot{vrai} ou \mot{faux}.
+\end{enumerate}
+\end{definition}
+
+\begin{exemples}[Exemples d'assertions]
+\begin{itemize}
+  \item « $1 > 0$ » est une assertion vraie.
+  \item « Pour tout réel $x$, $x^2$ est un réel positif ou nul » est une assertion vraie. En dépit des apparences, elle ne dépend pas d'une variable (cf. \lien{subsec:predicats_quantificateurs}{la notion de prédicat et de quantificateur}).
+  \item « Tout entier pair supérieur ou égal à $4$ est la somme de deux nombres premiers » est une assertion, dont on ignore si elle est vraie ou fausse (conjecture de Goldbach, 1732, mathématicien allemand, 1690--1764).
+\end{itemize}
+\end{exemples}
+
+\begin{remarque}[Langage formel et langage naturel]
+Toute assertion mathématique peut se formuler par un assemblage de signes logiques (les connecteurs, cf. \lien{subsec:connecteurs_logiques}{\S\,1.2}), de lettres, de quantificateurs ($\forall, \exists$) et des signes spécifiques de la théorie des ensembles (l'égalité $=$ et l'appartenance $\in$), et il est possible de donner des règles qui font que ces assemblages ont un sens. Toutefois, l'usage de ces signes n'est pas systématique, et encore moins souhaitable, car le mathématicien, pour rester intelligible, préfère s'exprimer dans sa langue, tout en respectant les règles de la logique. \mot{Apprendre à raisonner dans une langue claire et respectueuse des règles de la logique est un enjeu essentiel de la formation mathématique de cette première année !}
+\end{remarque}
+
+\begin{remarque}[Logique classique et principe du tiers exclu]
+On présente la logique dans le cadre que l'on utilise en mathématiques (c'est-à-dire en théorie des ensembles), qui postule le \mot{« tiers exclu »} : toute assertion $A$ est vraie ou fausse. Il faudrait dire plutôt que $A$ ou sa négation est vraie. Une approche plus générale de la logique (approche sémantique) consiste à ne jamais parler de « vrai » ou de « faux », mais à donner des règles qui permettent de former uniquement des assertions valides (ou assertions « vraies ») de la théorie logique, que l'on appelle alors \mot{relations} (cf. Bourbaki, \textit{Théorie des Ensembles}).
+\end{remarque}
+
+\begin{definition}[Convention d'énonciation]
+\label{def:convention_assertion}
+Soit $A$ une assertion. On dira « on a $A$ », ou simplement « $A$ » pour dire que l'assertion $A$ est vraie. Autrement dit, celui qui formule une assertion affirme qu'elle est vraie.
+\end{definition}
+
+\begin{definition}[Prédicat, arité et référentiel]
+\label{def:predicat}
+On appelle \mot{prédicat} un énoncé mathématique faisant intervenir une ou plusieurs variables, dont les valeurs ne sont pas précisées (on parle de \mot{variables libres}), tel qu'en substituant des valeurs à ces variables on obtienne une assertion.
+
+On note $A(x)$ un prédicat dépendant d'une variable $x$, $A(x, y)$ un prédicat dépendant de deux variables $x$ et $y$, etc.
+
+L'\mot{arité} d'un prédicat est le nombre de variables libres qu'il fait intervenir.
+
+Le champ des valeurs de substitution de la ou les variables d'un prédicat est appelé le \mot{référentiel}. Dans la plupart des cas, il s'agit d'un ensemble. Une assertion peut être considérée comme un prédicat d'arité nulle.
+\end{definition}
+
+\begin{exemples}[Exemples de prédicats]
+\begin{itemize}
+  \item $x$ désignant un réel, $A(x) \stackrel{\text{déf}}{=} \text{« } x \ge 1 \text{ »}$ est un prédicat. Le référentiel est $\R$.
+  Un prédicat à $1$ variable $x$ donne lieu à une application du référentiel dans l'ensemble $\{V, F\}$ où $V$ désigne le vrai et $F$ le faux. Ici, $A(0)$ est faux, $A(2)$ est vrai.
+  \item $x$ et $y$ désignant des réels, « $x > y$ » est un prédicat binaire, ainsi que « $x^2 + y^2 = 1$ ».
+  \item $n$ désignant un entier naturel, « $n > n + 1$ » est un prédicat à une variable, toujours faux.
+\end{itemize}
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Connecteurs logiques}
+\label{subsec:connecteurs_logiques}
+
+Dans ce qui suit, nous utiliserons le terme \mot{proposition} pour désigner indifféremment une assertion ou un prédicat. Étant donné deux propositions (en particulier deux assertions) $A$ et $B$, on peut définir $5$ nouvelles propositions, qui sont :
+$$ \text{non } A, \qquad A \text{ et } B, \qquad A \text{ ou } B, \qquad A \implies B, \qquad A \iff B $$
+
+\begin{definition}[Connecteurs logiques et tables de vérité]
+\label{def:connecteurs_logiques}
+Les symboles ou conjonctions $\text{non}$ ($\neg$), $\text{et}$ ($\wedge$), $\text{ou}$ ($\vee$), $\implies$ et $\iff$ sont appelés \mot{connecteurs logiques}.
+
+Les nouvelles propositions obtenues sont définies par leurs \mot{tables de vérité} (lorsque $A$ et $B$ sont des prédicats, on désigne encore par $A$ et $B$ les assertions obtenues en substituant à leurs variables libres des valeurs du référentiel) :
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+$A$ & $\text{non } A$ \\
+\hline
+$V$ & $F$ \\
+$F$ & $V$ \\
+\hline
+\end{tabular}
+\qquad\qquad
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+$A$ & $B$ & $A \text{ et } B$ & $A \text{ ou } B$ & $A \implies B$ & $A \iff B$ \\
+\hline
+$V$ & $V$ & $V$ & $V$ & $V$ & $V$ \\
+$V$ & $F$ & $F$ & $V$ & $F$ & $F$ \\
+$F$ & $V$ & $F$ & $V$ & $V$ & $F$ \\
+$F$ & $F$ & $F$ & $F$ & $V$ & $V$ \\
+\hline
+\end{tabular}
+\end{center}
+\end{definition}
+
+L'introduction du connecteur de négation permet d'éliminer le concept du faux. En effet, dire que $A$ est fausse est une façon de dire que $\text{non } A$ est vraie.
+
+Insistons sur le fait que l'on se place d'emblée dans le cadre de la logique classique, qui est la logique que l'on pratique en mathématiques. Elle est basée sur le \mot{principe du tiers exclu} : étant donné une assertion $A$, $A$ est vraie ou sa négation $\text{non } A$ est vraie. (A contrario, la logique intuitionniste rejette le principe du tiers exclu : étant donné une assertion $A$, on peut avoir $A$ vraie, ou $\text{non } A$ vraie, ou ni $A$ ni $\text{non } A$ vraies !)
+
+On note aussi :
+\begin{itemize}
+  \item $\neg A$ pour $\text{non } A$ : \mot{connecteur de négation} ;
+  \item $A \wedge B$ pour $A \text{ et } B$ : \mot{connecteur de conjonction} ;
+  \item $A \vee B$ pour $A \text{ ou } B$ : \mot{connecteur de disjonction} ;
+  \item $A \implies B$ : \mot{connecteur d'implication logique} ;
+  \item $A \iff B$ : \mot{connecteur d'équivalence logique}.
+\end{itemize}
+
+\begin{remarque}[Absence de lien de causalité dans l'implication]
+L'assertion $A \implies B$ peut être vraie sans qu'il y ait de lien de cause à effet entre $A$ et $B$.
+\end{remarque}
+
+\begin{exemples}[Exemples d'implications vraies]
+\begin{itemize}
+  \item « $1 > 0 \implies \text{il existe une infinité de nombres premiers}$ » est une assertion vraie.
+  \item « $1 < 0 \implies \text{il existe une infinité de nombres premiers}$ » est une assertion vraie, ainsi que « $1 < 0 \implies \text{il n'existe qu'un nombre fini de nombres premiers}$ » !
+\end{itemize}
+\end{exemples}
+
+\begin{remarque}[Piège fondamental sur l'usage de $A \implies B$ et le modus ponens]
+\textbf{Une remarque TRÈS importante :} Quand on écrit $A \implies B$, on écrit que l'assertion $A \implies B$ est vraie. Comme cette assertion peut être vraie sans que $B$ le soit (cas où $A$ est fausse), celui qui écrit $A \implies B$ en pensant qu'il écrit que $B$ est vraie commet une grave erreur de raisonnement. En fait, il faudrait dire plutôt que \mot{« On a $A$, or $A \implies B$, donc on a $B$ »} (c'est le « syllogisme », ou « modus ponens », l'ingrédient essentiel utilisé dans une démonstration).
+
+Ce qui, très souvent, peut être rédigé de façon plus légère en : « On a $A$, donc $B$ » (si l'implication $A \implies B$ est suffisamment évidente pour ne pas être rappelée).
+\end{remarque}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Propriétés des connecteurs}
+\label{subsec:proprietes_connecteurs}
+
+Des propositions $A, B, C, \dots$, peuvent être \mot{combinées} entre elles au moyen des connecteurs pour former de nouvelles propositions, notées $P(A, B, C, \dots)$, dont on connaît la table de vérité en fonction des valeurs logiques des propositions $A, B, C, \dots$
+
+\begin{definition}[Équivalence tautologique]
+\label{def:equivalence_tautologique}
+On dit que deux combinaisons $P(A, B, C, \dots)$ et $Q(A, B, C, \dots)$ sont \mot{tautologiquement équivalentes}, ou simplement \mot{équivalentes}, lorsqu'elles ont mêmes tables de vérité, dressées en fonction des valeurs logiques des propositions $A, B, C, \dots$ qui la composent.
+
+Cela revient à dire que la proposition $P(A, B, C, \dots) \iff Q(A, B, C, \dots)$ admet la valeur logique « vrai » quelles que soient les valeurs logiques de $A, B, C, \dots$
+
+On note :
+$$ P(A, B, C, \dots) \equiv Q(A, B, C, \dots) $$
+\end{definition}
+
+\begin{exemples}[Équivalences tautologiques fondamentales]
+\begin{itemize}
+  \item Double négation et idempotence :
+  $$ A \equiv \neg(\neg A) \, ; \qquad A \equiv A \vee A \, ; \qquad A \equiv A \wedge A $$
+  \item Commutativité :
+  $$ A \wedge B \equiv B \wedge A \, ; \qquad A \vee B \equiv B \vee A $$
+  \item Associativité :
+  $$ (A \wedge B) \wedge C \equiv A \wedge (B \wedge C) \, ; \qquad (A \vee B) \vee C \equiv A \vee (B \vee C) $$
+  \item Implication et double implication :
+  $$ \cadre{A \implies B \equiv \neg A \vee B} \qquad\qquad \cadre{A \iff B \equiv (A \implies B) \wedge (B \implies A)} $$
+  \item Lois de De Morgan :
+  $$ \neg(A \vee B) \equiv \neg A \wedge \neg B \, ; \qquad \neg(A \wedge B) \equiv \neg A \vee \neg B $$
+\end{itemize}
+
+Vérifions par exemple la première équivalence encadrée $A \implies B \equiv \neg A \vee B$ à l'aide des tables de vérité :
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$A$ & $\neg A$ & $B$ & $A \implies B$ & $\neg A \vee B$ \\
+\hline
+$V$ & $F$ & $V$ & $V$ & $V$ \\
+$V$ & $F$ & $F$ & $F$ & $F$ \\
+$F$ & $V$ & $V$ & $V$ & $V$ \\
+$F$ & $V$ & $F$ & $V$ & $V$ \\
+\hline
+\end{tabular}
+\end{center}
+Les deux dernières colonnes sont identiques, d'où l'équivalence tautologique.
+\end{exemples}
+
+On accordera une attention particulière aux deux équivalences encadrées. La première dit que « $A$ implique $B$ » est équivalent à « non $A$ ou $B$ ». La seconde est d'un usage courant dans les démonstrations. Elle dit que pour montrer une équivalence matérielle « $A \iff B$ », on peut raisonner par \mot{double implication} : on montre que « $A$ implique $B$ » et que « $B$ implique $A$ ».
+
+Signalons également l'équivalence suivante, pour le rôle qu'elle joue dans les principes de raisonnement courants :
+$$ \cadre{A \implies B \equiv \neg B \implies \neg A} $$
+qui est à la base du \mot{raisonnement par contraposée} (à ne pas confondre avec le raisonnement par l'absurde, cf. \lien{subsec:absurde}{\S\,2.6}).
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Tautologies. Principes de raisonnement}
+\label{subsec:tautologies}
+
+\begin{definition}[Tautologie]
+\label{def:tautologie}
+Une \mot{tautologie} est une proposition combinée $P(A, B, C, \dots)$ qui prend la valeur logique « vrai » quelles que soient les valeurs logiques des propositions qui la composent. En particulier, toute équivalence tautologique $P(A, B, C, \dots) \equiv Q(A, B, C, \dots)$ correspond à la tautologie :
+$$ P(A, B, C, \dots) \iff Q(A, B, C, \dots) $$
+\end{definition}
+
+Certaines \mot{tautologies} sont à la base de principes de raisonnement tels que :
+\begin{itemize}
+  \item \mot{le tiers exclu :} $A \vee \neg A$ ;
+  \item \mot{le modus ponens :} $\big(A \text{ et } (A \implies B)\big) \implies B$. Ainsi, pour démontrer que $B$ est un théorème (c'est-à-dire que $B$ est vrai), il suffit de démontrer que $A$ et $A \implies B$ sont vrais ;
+  \item \mot{la transitivité de l'implication :} $(A \implies B \text{ et } B \implies C) \implies (A \implies C)$ ;
+  \item \mot{la contraposée} (cf. \lien{subsec:proprietes_connecteurs}{plus haut}) : $(A \implies B) \iff (\neg B \implies \neg A)$ ;
+  \item \mot{le raisonnement par l'absurde :} $(\neg A \implies B \text{ et } \neg A \implies \neg B) \implies A$. Ainsi, pour démontrer $A$, on peut montrer que sa négation $\neg A$ entraîne une assertion $B$ et son contraire $\neg B$, c'est-à-dire une contradiction.
+\end{itemize}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Prédicats et quantificateurs}
+\label{subsec:predicats_quantificateurs}
+
+\subsubsection*{a) Quantificateurs}
+
+Étant donné un prédicat à une variable $A(x)$, le champ des valeurs de substitution de la variable $x$ est appelé le \mot{référentiel}. Dans la plupart des cas, il s'agit d'un ensemble.
+
+\begin{definition}[Quantificateurs universel et existentiel]
+\label{def:quantificateurs}
+À partir du prédicat $A(x)$, on peut former deux assertions :
+\begin{itemize}
+  \item « $\forall x, \; A(x)$ » (lire : « pour tout $x$, $A(x)$ ») signifie : « l'assertion $A(a)$ est vraie pour tout $a$ appartenant au référentiel ». Lorsque le contexte ne met pas en évidence le référentiel, on peut le préciser en écrivant :
+  $$ \forall_E x, \; A(x) $$
+  ou encore, quand le référentiel est un ensemble $E$ :
+  $$ \forall x \in E, \; A(x) $$
+  \item « $\exists x, \; A(x)$ » (lire : « il existe $x$ tel que $A(x)$ ») signifie : « il existe au moins un objet $a$ du référentiel tel que l'assertion $A(a)$ soit vraie ». En cas d'ambiguïté sur le référentiel, on note : $\exists_E x, \; A(x)$ ou $\exists x \in E, \; A(x)$.
+\end{itemize}
+Les symboles $\forall$ et $\exists$ sont respectivement appelés \mot{quantificateur universel} et \mot{quantificateur existentiel}.
+\end{definition}
+
+Plus généralement, si $A(x, y, \dots)$ est un prédicat $n$-aire, on obtient deux prédicats $(n - 1)$-aires en considérant $\forall x, \; A(x, y, \dots)$ et $\exists x, \; A(x, y, \dots)$.
+
+Par exemple, si $A(x)$ est le prédicat à une place $x^2 \ge 0$, où $x$ appartient à $\R$, on peut former l'assertion $\forall x \in \R, \; x^2 \ge 0$. Elle est vraie.
+
+On dit qu'un quantificateur \mot{mutifie} la variable qui le suit (elle cesse d'être une variable libre pour devenir une variable muette).
+
+\begin{exemples}[Exemple d'assertion quantifiée et décomposition par prédicats]
+Exprimons qu'une fonction réelle $f$ d'une variable réelle est continue en tout point. Dire qu'elle est continue en un point $a$, c'est dire que, quel que soit $\varepsilon > 0$, il existe $\eta > 0$ tel que, pour tout réel $x$, $|x - a| \le \eta$ entraîne $|f(x) - f(a)| \le \varepsilon$. Autrement dit $f$ est continue en $a$ si l'assertion suivante est vraie :
+$$ \forall \varepsilon > 0, \quad \exists \eta > 0, \quad \forall x \in \R, \quad \big(|x - a| \le \eta \implies |f(x) - f(a)| \le \varepsilon\big) $$
+On peut observer comment chaque quantificateur réduit successivement l'arité des prédicats de droite à gauche :
+\begin{align*}
+P(a, x, \varepsilon, \eta) &: \quad |x - a| \le \eta \implies |f(x) - f(a)| \le \varepsilon \\
+&\qquad (\text{prédicat à } 4 \text{ variables}) \\
+Q(a, \varepsilon, \eta) &: \quad \forall x \in \R, \; P(a, x, \varepsilon, \eta) \\
+&\qquad (\text{prédicat à } 3 \text{ variables}) \\
+R(a, \varepsilon) &: \quad \exists \eta > 0, \; Q(a, \varepsilon, \eta) \\
+&\qquad (\text{prédicat à } 2 \text{ variables}) \\
+S(a) &: \quad \forall \varepsilon > 0, \; R(a, \varepsilon) \\
+&\qquad (\text{prédicat à } 1 \text{ variable : « } f \text{ est continue en } a \text{ »})
+\end{align*}
+\textbf{Noter que l'ordre des quantificateurs n'est pas indifférent !}
+
+Si l'on veut maintenant exprimer que $f$ est continue en tout point de $\R$, on écrira :
+\begin{align*}
+&f \text{ est continue sur } \R \\
+&\qquad \iff \forall a \in \R, \; S(a) \\
+&\qquad \iff \forall a \in \R, \; \forall \varepsilon > 0, \; \exists \eta > 0, \; \forall x \in \R, \; |x - a| \le \eta \implies |f(x) - f(a)| \le \varepsilon
+\end{align*}
+\end{exemples}
+
+\subsubsection*{b) Propositions plusieurs fois quantifiées}
+
+Étant donné un prédicat à $2$ variables $P(x, y)$, on peut former $8$ assertions par quantification de $x$ et $y$, en combinant les possibilités $\forall x, \exists x$ et $\forall y, \exists y$.
+
+Considérons la proposition : $\forall x, \; (\forall y, \; P(x, y))$. Elle signifie : « Pour tout $x$, la proposition "pour tout $y$, $P(x, y)$" est vraie ». Le bon sens montre qu'il revient au même de dire : « Pour tout $y$, la proposition "pour tout $x$, $P(x, y)$" est vraie ». D'où la :
+
+\begin{proposition}[Règle 1 — Commutation de deux quantificateurs identiques]
+\label{prop:commutation_quantificateurs}
+\begin{itemize}
+  \item \textbf{Règle 1 :} Les propositions « $\forall x \in X, \; (\forall y \in Y, \; P(x, y))$ » et « $\forall y \in Y, \; (\forall x \in X, \; P(x, y))$ » sont tautologiquement équivalentes.
+  \item \textbf{Règle 1 bis :} Les propositions « $\exists x \in X, \; (\exists y \in Y, \; P(x, y))$ » et « $\exists y \in Y, \; (\exists x \in X, \; P(x, y))$ » sont tautologiquement équivalentes.
+\end{itemize}
+Dans la pratique, on n'écrit pas les parenthèses.
+\end{proposition}
+
+\mot{En revanche, les symboles $\forall$ et $\exists$ ne commutent pas !}
+
+\begin{exemples}[Non-commutation de $\forall$ et $\exists$]
+Définition d'une suite bornée : $\exists M > 0, \; \forall n \in \N, \; |u_n| \le M$, tandis que la proposition « $\forall n \in \N, \; \exists M > 0, \; |u_n| \le M$ » est toujours vraie (que la suite soit bornée ou non ! En effet, pour chaque $n \in \N$, il suffit de choisir $M = |u_n| + 1 > 0$, qui dépend de $n$).
+\end{exemples}
+
+\begin{proposition}[Règle 2 — Implication entre $\exists\forall$ et $\forall\exists$]
+\label{prop:ordre_exists_forall}
+On a toujours :
+$$ \cadre{\exists x, \; \forall y, \; P(x, y) \implies \forall y, \; \exists x, \; P(x, y)} $$
+mais l'implication réciproque « $\forall y, \; \exists x, \; P(x, y) \implies \exists x, \; \forall y, \; P(x, y)$ » est fausse en général.
+\end{proposition}
+
+\begin{demonstration}
+Démontrons « $\exists x, \; \forall y, \; P(x, y) \implies \forall y, \; \exists x, \; P(x, y)$ ». Pour démontrer $A \implies B$, on doit supposer $A$ et en déduire $B$.
+
+Supposons donc $\exists x, \; \forall y, \; P(x, y)$. On peut donc choisir un élément $x_0$ tel que pour tout $y$, on ait $P(x_0, y)$. Montrons alors que $\forall y, \; \exists x, \; P(x, y)$. Soit $y$ un élément quelconque. On sait que l'on a $P(x_0, y)$, donc il existe un élément $x$ (à savoir $x = x_0$) tel que l'on ait $P(x, y)$. On a bien prouvé l'assertion « $\forall y, \; \exists x, \; P(x, y)$ ».
+\end{demonstration}
+
+La seconde implication est fausse en général ; par exemple, en considérant une suite non bornée $(u_n)$, on a bien $\forall n \in \N, \; \exists M > 0, \; |u_n| \le M$, alors que $\exists M > 0, \; \forall n \in \N, \; |u_n| \le M$ est fausse !
+
+On aura bien compris le problème : lorsque $\forall y, \; \exists x, \; P(x, y)$ est vraie, pour tout $y$, il existe un élément $x$ tel que l'on ait $P(x, y)$, mais \mot{cet élément $x$ peut dépendre de $y$}.
+
+\subsubsection*{c) Négation d'une proposition quantifiée}
+
+\begin{proposition}[Règle 3 — Négation d'un quantificateur]
+\label{prop:negation_un_quantificateur}
+La proposition $\neg(\exists x, \; P(x))$ a le même sens que la proposition $\forall x, \; \neg P(x)$ et la proposition $\neg(\forall x, \; P(x))$ a le même sens que $\exists x, \; \neg P(x)$. En d'autres termes, on a les équivalences tautologiques :
+\begin{align*}
+&\neg\big(\exists x, \; P(x)\big) \\
+&\qquad \equiv \forall x, \; \neg P(x)
+\end{align*}
+et
+\begin{align*}
+&\neg\big(\forall x, \; P(x)\big) \\
+&\qquad \equiv \exists x, \; \neg P(x)
+\end{align*}
+\end{proposition}
+
+Dans le cas général d'un énoncé qui contient un certain nombre de quantificateurs, on a le théorème suivant :
+
+\begin{theoreme}[Négation d'une proposition plusieurs fois quantifiée]
+\label{thm:negation_quantificateurs}
+La négation d'une proposition contenant un certain nombre de fois les quantificateurs $\forall, \exists$, et ensuite l'énoncé d'une proposition $P$, s'obtient en remplaçant chaque quantificateur $\forall$ par le quantificateur $\exists$ et vice versa, et la proposition $P$ par sa négation $\neg P$.
+\end{theoreme}
+
+\begin{demonstration}
+Supposons qu'il n'y ait qu'un seul quantificateur, par exemple $\forall$. La proposition $P$ s'écrit :
+$$ (\forall x \text{ vérifiant } Q) \quad R $$
+Sa négation est donc :
+$$ (\exists x \text{ vérifiant } Q) \quad \neg R $$
+Le théorème est prouvé dans ce cas, et de manière analogue dans le cas où il n'y a qu'un quantificateur $\exists$. Il suffit alors de faire une \mot{récurrence sur le nombre de quantificateurs}. Supposons le théorème démontré lorsqu'il y a $n - 1$ quantificateurs, et démontrons-le lorsqu'il y en a $n$. La propriété $P$ s'écrit, par exemple :
+$$ (\forall x \text{ vérifiant } Q) \quad R $$
+où $R$ est une proposition contenant $n - 1$ quantificateurs. Sa négation est donc :
+$$ (\exists x \text{ vérifiant } Q) \quad \neg R $$
+D'après l'hypothèse de récurrence, le théorème s'applique pour $R$, et le théorème est démontré pour $P$ dans ce cas. Il en est de même si le premier quantificateur est $\exists$. L'hypothèse de récurrence est donc vraie au rang $n$. En conclusion, le théorème est démontré.
+\end{demonstration}
+
+\begin{exemples}[Négation de la continuité en un point et de la convergence d'une suite]
+\begin{enumerate}
+  \item \textbf{Négation de « $f$ est continue en $a$ »}, où $f$ est une fonction d'une variable réelle :
+  \begin{align*}
+  &\neg\big(\forall \varepsilon > 0, \; \exists \eta > 0, \; \forall x \in \R, \; |x - a| \le \eta \implies |f(x) - f(a)| \le \varepsilon\big) \\
+  &\qquad \equiv \exists \varepsilon > 0, \; \neg R(a, \varepsilon) \\
+  &\qquad \equiv \exists \varepsilon > 0, \; \forall \eta > 0, \; \neg Q(a, \varepsilon, \eta) \\
+  &\qquad \equiv \exists \varepsilon > 0, \; \forall \eta > 0, \; \exists x \in \R, \; \neg P(a, x, \varepsilon, \eta) \\
+  &\qquad \equiv \exists \varepsilon > 0, \; \forall \eta > 0, \; \exists x \in \R, \; \neg\big(|x - a| \le \eta \implies |f(x) - f(a)| \le \varepsilon\big) \\
+  &\qquad \equiv \exists \varepsilon > 0, \; \forall \eta > 0, \; \exists x \in \R, \; \big(|x - a| \le \eta \text{ et } |f(x) - f(a)| > \varepsilon\big)
+  \end{align*}
+  \item \textbf{Négation de « la suite $(u_n)$ converge vers $0$ »} :
+  \begin{align*}
+  &\neg\big(\forall \varepsilon > 0, \; \exists N \in \N, \; \forall n \in \N, \; n \ge N \implies |u_n| \le \varepsilon\big) \\
+  &\qquad \equiv \exists \varepsilon > 0, \; \forall N \in \N, \; \exists n \in \N, \; \neg\big(n \ge N \implies |u_n| \le \varepsilon\big) \\
+  &\qquad \equiv \exists \varepsilon > 0, \; \forall N \in \N, \; \exists n \ge N, \; |u_n| > \varepsilon
+  \end{align*}
+\end{enumerate}
+\end{exemples}
+
+%==================================================================
+% II - PRATIQUE DU RAISONNEMENT
+%==================================================================
+\newpage
+\section{Pratique du raisonnement}
+\label{sec:pratique_raisonnement}
+
+Le mathématicien démontre des théorèmes, c'est-à-dire des assertions vraies. Un théorème se présente le plus souvent sous la forme d'une proposition $A \implies B$ : si les hypothèses du théorème sont vraies (si $A$ est une assertion vraie), alors la conclusion est vraie ($B$ est une assertion vraie). La démonstration de $A \implies B$ consiste en une suite convenablement agencée d'assertions vraies. À chaque étape de la démonstration, il faut justifier que la nouvelle assertion énoncée est vraie, en s'appuyant soit sur les schémas que nous avons déjà rencontrés (tiers exclu, modus ponens, transitivité de l'implication, etc.) soit sur des théorèmes déjà établis. Le modus ponens est l'ingrédient essentiel d'une démonstration. Ainsi, la locution la plus fréquente dans une démonstration est « or\dots\ donc » : « Or, on a $A$, donc on a $B$ ».
+
+\subsection{Implication}
+\label{subsec:implication}
+
+\begin{methode}[Démontrer une implication $A \implies B$]
+Pour démontrer $A \implies B$, il suffit, d'après la table de vérité de cette assertion, de \mot{supposer $A$ et de démontrer $B$}. On rédige en écrivant : « Supposons $A$. Alors \dots\ Donc $B$. »
+\end{methode}
+
+\begin{exemples}[Démonstration d'une implication]
+Montrer que $\forall x, y \in \R, \; x^2 + y^2 + xy = 0 \implies x = y = 0$.
+
+\begin{demonstration}
+L'assertion étant quantifiée par $\forall$, il faut commencer par écrire : « Soit $x, y \in \R$. »
+
+Ensuite, il faut prouver que $x^2 + y^2 + xy = 0 \implies x = y = 0$. La formule introductive de la démonstration par implication est : « Supposons que $x^2 + y^2 + xy = 0$. » Ensuite, on écrit :
+
+« Puisque $x^2 + y^2 + xy = \left(x + \frac{y}{2}\right)^2 + \frac{3}{4} y^2$, on a $\left(x + \frac{y}{2}\right)^2 + \frac{3}{4} y^2 = 0$. Or, la somme de deux carrés de nombres réels est nulle si, et seulement si, chacun des deux réels est nul. Donc $x + \frac{y}{2} = 0$ et $y = 0$. Par suite, $x = y = 0$. »
+\end{demonstration}
+\end{exemples}
+
+Le raisonnement a été formulé en français. Il serait possible de le formuler en n'utilisant que des symboles de la logique mathématique, mais ce n'est pas souhaitable. On remarque qu'au cours de la démonstration on a invoqué et utilisé un théorème (la somme de deux carrés de nombres réels est nulle si, et seulement si, chacun des deux réels est nul). Noter que l'on utilise fréquemment le « modus ponens » : on a $A$, or $A \implies B$, donc on a $B$. Noter enfin que la locution « Par suite » est synonyme de « Donc », et est utilisée ici pour éviter une répétition.
+
+Rappelons que $A \implies B$ ne dit pas que $A$ est vraie. Mais si on a $A$ et $A \implies B$, alors on a $B$ (modus ponens).
+
+\begin{methode}[Transitivité de l'implication — Raisonnement par déduction]
+Si on a $A \implies B$ et $B \implies C$, alors on a $A \implies C$. Cette tautologie est à la base du \mot{raisonnement par déduction}, qui est constamment utilisé dans les démonstrations.
+\end{methode}
+
+\begin{methode}[Contraposition]
+Pour prouver $A \implies B$, il est parfois plus facile de prouver la \mot{contraposée} $\neg B \implies \neg A$.
+\end{methode}
+
+\begin{exemples}[Raisonnement par contraposition]
+Prouver que pour tout $n \in \N$, $n^2 \text{ impair} \implies n \text{ impair}$.
+
+\begin{demonstration}
+On raisonne par contraposition. Soit $n \in \N$. Supposons $n$ pair, et montrons que $n^2$ est pair. Il existe $k \in \N$ tel que $n = 2k$, donc $n^2 = 4k^2 = 2(2k^2)$ est pair.
+\end{demonstration}
+\end{exemples}
+
+\begin{definition}[Condition nécessaire, condition suffisante]
+\label{def:cn_cs}
+Étant donné $2$ propositions $A$ et $B$, on dit que $A$ est une \mot{condition suffisante} de $B$, ou que $B$ est une \mot{condition nécessaire} de $A$, lorsque $A \implies B$ est vraie.
+
+On dit aussi :
+\begin{itemize}
+  \item « Pour que $B$ soit vrai, il suffit que $A$ soit vrai », ou : « Si $A$ est vrai, alors $B$ est vrai. »
+  \item « Pour que $A$ soit vrai, il est nécessaire (ou il faut) que $B$ soit vrai. »
+\end{itemize}
+\end{definition}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{L'équivalence logique (ou équivalence matérielle)}
+\label{subsec:equivalence}
+
+Rappelons l'équivalence tautologique $A \iff B \equiv (A \implies B) \wedge (B \implies A)$.
+
+Pour exprimer que $A$ et $B$ sont équivalentes, on dit :
+\begin{itemize}
+  \item « $A$ (est vraie) si, et seulement si, $B$ est vraie », ou
+  \item « $A$ est une condition nécessaire et suffisante de $B$ », ou
+  \item « $B$ est une condition nécessaire et suffisante de $A$ », ou
+  \item « Pour que $A$ soit vrai, il faut et il suffit que $B$ soit vrai », ou
+  \item « Pour que $B$ soit vrai, il faut et il suffit que $A$ soit vrai ».
+\end{itemize}
+
+\begin{methode}[Trois méthodes pour prouver une équivalence]
+Pour prouver une équivalence $A \iff B$ (ou entre plusieurs propositions), on peut :
+\begin{enumerate}
+  \item \mot{Raisonner directement} en démontrant une suite finie d'équivalences : $A \iff A_1, \; A_1 \iff A_2, \dots, A_n \iff B$.
+  On limitera l'usage du raisonnement direct par équivalences à la résolution des équations et des propriétés simples.
+  \item \mot{Raisonner par double implication} en prouvant $A \implies B$ et $B \implies A$.
+  \textit{Rédaction type :} « Supposons $A$. Alors \dots\ (corps de la démonstration). Donc on a $B$. Réciproquement, supposons $B$. Alors \dots\ (corps de la démonstration). Donc on a $A$. Ainsi, par double implication, $A \iff B$. »
+  \item \mot{Raisonner par cycle d'implications :} pour prouver l'équivalence de plusieurs propositions $P_1, P_2, \dots, P_n$, on peut prouver la suite cyclique des implications :
+  $$ P_1 \implies P_2, \quad P_2 \implies P_3, \quad \dots, \quad P_{n-1} \implies P_n, \quad P_n \implies P_1 $$
+  Il convient d'ordonner les propositions $P_1, \dots, P_n$ de sorte que chaque démonstration $P_i \implies P_{i+1}$ soit relativement aisée.
+\end{enumerate}
+\end{methode}
+
+\begin{remarque}[Usage du symbole $\iff$ et rédaction sans connecteur]
+\begin{itemize}
+  \item L'usage de $\iff$ a tout son sens dans les raisonnements directs par équivalences successives, par exemple :
+  \begin{align*}
+  &\forall x \in \R, \quad 2x + 1 \ge 3 \\
+  &\qquad \iff 2x \ge 2 \\
+  &\qquad \iff x \ge 1
+  \end{align*}
+  \item Insistons sur le fait que la démonstration de $A \implies B$ et $B \implies A$ se fait \mot{SANS L'USAGE DU CONNECTEUR $\implies$}, puisque dans un cas, on suppose $A$, et dans l'autre on suppose $B$.
+\end{itemize}
+\end{remarque}
+
+\begin{exemples}[Résolution d'une équation irrationnelle par équivalences successives]
+Résoudre l'équation $2x = \sqrt{x^2 + 1}$, $x$ désignant un réel.
+
+\begin{demonstration}
+On a les équivalences successives :
+\begin{align*}
+&2x = \sqrt{x^2 + 1} \\
+&\qquad \iff x \ge 0 \wedge (2x)^2 = x^2 + 1 \\
+&\qquad \iff x \ge 0 \wedge 3x^2 = 1 \\
+&\qquad \iff x = \frac{1}{\sqrt{3}}
+\end{align*}
+Donc $\frac{1}{\sqrt{3}}$ est l'unique solution de l'équation.
+\end{demonstration}
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Le contre-exemple}
+\label{subsec:contre_exemple}
+
+\begin{methode}[Réfuter une assertion universelle par contre-exemple]
+Pour prouver que la proposition $\forall x \in E, \; A(x)$ est fausse, on prouve que sa négation est vraie, i.e. $\exists x \in E, \; \neg A(x)$.
+
+Il suffit donc d'exhiber un \mot{contre-exemple}, i.e. une valeur de $x$ telle que $\neg A(x)$.
+\end{methode}
+
+\begin{exemples}[Exhibition d'un contre-exemple]
+L'assertion $\forall x \in \R, \; x < 2 \implies x^2 < 4$ est fausse, car sa négation $\exists x \in \R, \; x < 2 \text{ et } x^2 \ge 4$ est vraie. En effet, $x = -3$ vérifie $-3 < 2$ et $(-3)^2 = 9 \ge 4$.
+\end{exemples}
+
+\begin{remarque}[Syntaxe et lecture du quantificateur existentiel $\exists$]
+\begin{itemize}
+  \item Insistons sur le fait que le quantificateur $\exists$ doit être suivi d'une \mot{lettre}, et non d'une formule. Par exemple, « $\exists x = -3 < 2, \; x^2 \ge 4$ » ou encore « $\exists -3 < 2, \; (-3)^2 \ge 4$ » ne sont pas des énoncés mathématiques corrects.
+  \item En toute rigueur, il faudrait distinguer la lecture de l'énoncé $\exists x, \; P(x)$ : « il existe un $x$ tel que $P(x)$ », de son sens : « on peut trouver (ou choisir) un $x$ tel que $P(x)$ ». Ainsi, dans une démonstration où $\exists x, \; P(x)$ est un théorème, il faudrait dire : « Il existe $x$ tel que $P(x)$. On peut donc choisir (fixer) un $x_0$ tel que $P(x_0)$ ». Cependant, vu la lourdeur d'une telle rédaction, on écrit souvent « il existe $x$ tel que $P(x)$ » pour dire à la fois qu'il existe $x$ tel que $P(x)$ et que l'on en choisit un.
+\end{itemize}
+\end{remarque}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Le raisonnement par récurrence}
+\label{subsec:recurrence}
+
+C'est l'un des raisonnements les plus courants en mathématiques. Il s'appuie sur le fait que l'ensemble des entiers naturels est bien ordonné : toute partie non vide de $\N$ admet un plus petit élément.
+
+\begin{theoreme}[Principe de récurrence simple]
+\label{thm:recurrence_simple}
+Soit $n_0 \in \N$. On appelle \mot{hypothèse de récurrence} un prédicat à une variable, noté $HR(n)$, $n$ appartenant au référentiel $\N_{\ge n_0} = \{n \in \N \mid n \ge n_0\}$.
+
+Si $HR(n_0)$ est vraie et si, pour tout $n \ge n_0$, on a $HR(n) \implies HR(n+1)$, alors pour tout $n \ge n_0$, $HR(n)$ est vraie.
+\end{theoreme}
+
+\begin{methode}[Règles de rédaction d'une démonstration par récurrence]
+\begin{enumerate}
+  \item \mot{Formuler clairement l'hypothèse de récurrence $HR(n)$.} \textbf{Attention !} Le prédicat $HR(n)$ ne contient pas la quantification $\forall n$ (sinon, ce n'est plus un prédicat, puisque le quantificateur $\forall$ mutifie la variable $n$).
+  \begin{itemize}
+    \item \textit{Exemple correct :} $HR(n) : \text{« } \forall a, b \in \C, \; (a + b)^n = \sum\limits_{k=0}^n \binom{n}{k} a^k b^{n-k} \text{ »}$.
+    \item \textit{Exemple incorrect :} $HR(n) : \text{« } \forall n \in \N, \; \forall a, b \in \C, \; (a + b)^n = \sum\limits_{k=0}^n \binom{n}{k} a^k b^{n-k} \text{ »}$.
+  \end{itemize}
+  \item \mot{Initialisation :} on vérifie que $HR(n_0)$ est vraie.
+  \item \mot{Hérédité :} on prouve que, pour $n \ge n_0$, $HR(n) \implies HR(n+1)$. Pratiquement, on suppose $HR(n)$ et on montre $HR(n+1)$, en indiquant clairement l'étape du raisonnement où l'hypothèse $HR(n)$ intervient (modus ponens).
+\end{enumerate}
+\end{methode}
+
+\subsubsection*{Récurrence double, multiple. Récurrence forte.}
+
+Il est parfois nécessaire de recourir à une version légèrement différente du raisonnement par récurrence.
+
+\begin{theoreme}[Principe de récurrence double]
+\label{thm:recurrence_double}
+La démonstration par \mot{récurrence double} consiste à :
+\begin{enumerate}
+  \item \mot{Initialisation :} Vérifier que la propriété est vraie pour les deux premiers rangs (initialisation sur les $2$ premiers rangs).
+  \item \mot{Hérédité :} Prouver que pour tout $n \ge n_0$, si $HR(n)$ et $HR(n+1)$ sont vraies, alors $HR(n+2)$ est vraie.
+\end{enumerate}
+Alors la propriété est vraie pour tout $n \ge n_0$.
+\end{theoreme}
+
+\begin{exemples}[Applications de la récurrence double]
+\begin{enumerate}
+  \item \textbf{Suite de Fibonacci} définie par $\begin{cases} u_0 = 0, \; u_1 = 1 \\ \forall n \ge 0, \; u_{n+2} = u_{n+1} + u_n \end{cases}$. Montrer que $\forall n \in \N, \; u_n \le 2^n$.
+
+  \begin{demonstration}
+  Soit $HR(n)$ ($n \in \N$) l'hypothèse au rang $n$ : $u_n \le 2^n$.
+  \begin{itemize}
+    \item \cas{Initialisation :} $u_0 = 0 \le 1 = 2^0$ et $u_1 = 1 \le 2 = 2^1$, donc $HR(0)$ et $HR(1)$ sont vraies.
+    \item \cas{Hérédité :} Soit $n \ge 0$. Supposons $HR(n)$ et $HR(n+1)$ vraies, et montrons $HR(n+2)$.
+    On a $u_{n+2} = u_{n+1} + u_n$. Or $u_{n+1} \le 2^{n+1}$ et $u_n \le 2^n$ d'après $HR(n+1)$ et $HR(n)$, donc :
+    \begin{align*}
+    u_{n+2} &\le 2^{n+1} + 2^n \\
+    &\le 2^{n+1} + 2^{n+1} \\
+    &= 2^{n+2}
+    \end{align*}
+    Donc $HR(n+2)$ est vraie.
+    \item \cas{Conclusion :} $HR(n)$ est vraie pour tout $n \in \N$.
+  \end{itemize}
+  \end{demonstration}
+
+  \item \textbf{Polynômes de Tchebychev.} On définit la suite de polynômes $(T_n(X))_{n \in \N}$ tels que $T_0(X) = 1$, $T_1(X) = X$, et $\forall n \in \N, \; T_{n+2}(X) + T_n(X) = 2X T_{n+1}(X)$ (relation obtenue à partir de $\cos((n+1)x) + \cos((n-1)x) = 2\cos(x)\cos(nx)$ et de $T_n(\cos x) = \cos(nx)$ pour tout $x \in \R$, ce qui donne l'égalité polynomiale sur $[-1, 1]$ donc sur $\R[X]$ car un polynôme non nul n'a qu'un nombre fini de racines).
+
+  Montrer que $\forall n \in \N, \; \deg(T_n(X)) = n$ et $\forall n \in \N^*, \; \mathrm{cd}(T_n(X)) = 2^{n-1}$.
+
+  \begin{demonstration}
+  \cas{Étape 1 : Degré de $T_n(X)$ par récurrence double.}
+  On note $HR(n)$ : « $\deg(T_n(X)) = n$ ». On prouve $HR(n)$ pour tout $n \in \N$ par récurrence double.
+  \begin{itemize}
+    \item \textit{Initialisation :} $HR(0)$ et $HR(1)$ sont vraies car $T_0(X) = 1$ (degré $0$) et $T_1(X) = X$ (degré $1$).
+    \item \textit{Hérédité :} Soit $n \in \N$. Supposons $HR(n)$ et $HR(n+1)$, et montrons $HR(n+2)$. On a :
+    $$ T_{n+2}(X) = 2X T_{n+1}(X) - T_n(X) $$
+    D'après $HR(n+1)$, $\deg(T_{n+1}(X)) = n+1$, donc $\deg(2X T_{n+1}(X)) = n+2$. D'après $HR(n)$, $\deg(T_n(X)) = n$. Comme $n+2 > n$, il n'y a pas de compensation des termes de plus haut degré, d'où :
+    \begin{align*}
+    \deg(T_{n+2}(X)) &= \max\big(\deg(2X T_{n+1}(X)), \, \deg(T_n(X))\big) \\
+    &= n + 2
+    \end{align*}
+    Ce qui prouve $HR(n) \wedge HR(n+1) \implies HR(n+2)$.
+    \item \textit{Conclusion :} $\forall n \in \N, \; \deg(T_n(X)) = n$.
+  \end{itemize}
+
+  \cas{Étape 2 : Coefficient dominant de $T_n(X)$.}
+  Pour tout $n \in \N$, écrivons $T_{n+1}(X) = a_{n+1} X^{n+1} + \sum\limits_{k=0}^n \alpha_k X^k$ avec $a_{n+1} = \mathrm{cd}(T_{n+1}(X))$. Puisque $\deg(T_n(X)) = n < n+2$, le terme dominant de $T_{n+2}(X) = 2X T_{n+1}(X) - T_n(X)$ provient uniquement de $2X T_{n+1}(X)$ et vaut $2 a_{n+1} X^{n+2}$. Ainsi, pour tout $n \in \N$ :
+  \begin{align*}
+  \mathrm{cd}(T_{n+2}(X)) &= \mathrm{cd}\big(2X T_{n+1}(X) - T_n(X)\big) \\
+  &= \mathrm{cd}\big(2X T_{n+1}(X)\big) \\
+  &= 2\,\mathrm{cd}(T_{n+1}(X))
+  \end{align*}
+  Par changement d'indice, on a donc :
+  $$ \forall n \ge 1, \quad \mathrm{cd}(T_{n+1}(X)) = 2\,\mathrm{cd}(T_n(X)) $$
+  Par récurrence immédiate, puisque $\mathrm{cd}(T_1(X)) = \mathrm{cd}(X) = 1$, on obtient pour tout $n \ge 1$ :
+  \begin{align*}
+  \mathrm{cd}(T_n(X)) &= 2^{n-1} \,\mathrm{cd}(T_1(X)) \\
+  &= 2^{n-1}
+  \end{align*}
+  \end{demonstration}
+\end{enumerate}
+\end{exemples}
+
+\begin{theoreme}[Principe de récurrence forte]
+\label{thm:recurrence_forte}
+La \mot{récurrence forte} consiste à :
+\begin{enumerate}
+  \item \mot{Initialisation :} Vérifier que la propriété est vraie au rang $n_0$.
+  \item \mot{Hérédité :} Prouver que si $n$ est un entier quelconque $\ge n_0$ tel que $HR(k)$ est vraie pour tout $k \in \llbracket n_0, n \rrbracket$, alors $HR(n+1)$ est vraie.
+\end{enumerate}
+Alors la propriété $HR(n)$ est vraie pour tout $n \ge n_0$.
+\end{theoreme}
+
+\begin{exemples}[Applications de la récurrence forte]
+\begin{enumerate}
+  \item Soit $(u_n)_{n \in \N}$ la suite définie par $\begin{cases} u_0 = 1 \\ \forall n \in \N, \; u_{n+1} = \sum\limits_{k=0}^n u_k \end{cases}$. Prouver que $\forall n \in \N^*, \; u_n = 2^{n-1}$.
+
+  \begin{demonstration}
+  Pour $n \in \N^*$, notons $H(n) : \text{« } u_n = 2^{n-1} \text{ »}$.
+  \begin{itemize}
+    \item \cas{Initialisation :} $H(1)$ est vraie car $u_1 = \sum\limits_{k=0}^0 u_k = u_0 = 1 = 2^{1-1}$.
+    \item \cas{Hérédité :} Soit $n \ge 1$. Supposons que pour tout $k \in \llbracket 1, n \rrbracket$, $H(k)$ soit vraie. Alors :
+    \begin{align*}
+    u_{n+1} &= \sum_{k=0}^n u_k \\
+    &= u_0 + \sum_{k=1}^n u_k \\
+    &= 1 + \sum_{k=1}^n 2^{k-1} \\
+    &= 1 + \frac{2^n - 1}{2 - 1} \\
+    &= 1 + 2^n - 1 \\
+    &= 2^n
+    \end{align*}
+    Donc $H(n+1)$ est vraie.
+    \item \cas{Conclusion :} Par récurrence forte, on en conclut que $\forall n \ge 1, \; u_n = 2^{n-1}$.
+  \end{itemize}
+  \end{demonstration}
+
+  \item Soit $n \ge 1$ un entier naturel. Montrer que $n$ peut s'écrire sous la forme $n = 2^p (2r + 1)$ avec $(p, r) \in \N^2$.
+
+  \begin{demonstration}
+  Pour $n \in \N^*$, notons $HR(n)$ : « $\exists (p, r) \in \N^2, \; n = 2^p(2r + 1)$ ».
+  \begin{itemize}
+    \item \cas{Initialisation :} Pour $n = 1$, en choisissant $p = 0$ et $r = 0$, on a bien $2^0(2 \times 0 + 1) = 1$, donc $HR(1)$ est vraie.
+    \item \cas{Hérédité :} Soit $n \ge 1$. Supposons que $HR(k)$ soit vraie pour tout $k \in \llbracket 1, n \rrbracket$, et montrons $HR(n+1)$. Distinguons selon la parité de $n + 1$ :
+    \begin{itemize}
+      \item Si $n + 1$ est impair, il existe $r \in \N$ tel que $n + 1 = 2r + 1 = 2^0(2r + 1)$, ce qui prouve $HR(n+1)$ avec $p = 0$.
+      \item Si $n + 1$ est pair, il existe $k \in \N^*$ tel que $n + 1 = 2k$. Comme $1 \le k \le n$, l'hypothèse de récurrence s'applique au rang $k$ : il existe $(p', r) \in \N^2$ tel que $k = 2^{p'}(2r + 1)$. Alors $n + 1 = 2k = 2^{p'+1}(2r + 1)$, ce qui prouve $HR(n+1)$ en posant $p = p' + 1 \in \N$.
+    \end{itemize}
+    \item \cas{Conclusion :} Par récurrence forte, la propriété est vraie pour tout $n \in \N^*$.
+  \end{itemize}
+  \end{demonstration}
+\end{enumerate}
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Le raisonnement par disjonction des cas}
+\label{subsec:disjonction_cas}
+
+\begin{methode}[Raisonnement par disjonction des cas]
+Supposons que l'on ait $P \text{ ou } Q$. Alors on a la tautologie :
+$$ \big((P \text{ ou } Q) \text{ et } (P \implies R) \text{ et } (Q \implies R)\big) \implies R $$
+(et plus généralement $(P \implies R) \text{ et } (Q \implies R) \equiv (P \vee Q) \implies R$).
+
+Ainsi, pour prouver $R$, on raisonne par \mot{disjonction des cas} :
+\begin{itemize}
+  \item \cas{$1^{\text{er}}$ cas :} on suppose $P$. Alors on montre $R$.
+  \item \cas{$2^{\text{nd}}$ cas :} on suppose $Q$. Alors on montre $R$.
+\end{itemize}
+\end{methode}
+
+\begin{exemples}[Parité du produit de deux entiers consécutifs]
+Pour tout $n \in \N$, $n(n+1)$ est un entier pair.
+
+\begin{demonstration}
+On procède par disjonction des cas selon la parité de $n$ :
+\begin{itemize}
+  \item \cas{Si $n$ est pair :} il existe $k \in \N$ tel que $n = 2k$, d'où $n(n+1) = 2k(2k+1)$ est pair.
+  \item \cas{Si $n$ est impair :} il existe $k \in \N$ tel que $n = 2k+1$, alors $n+1 = 2k+2 = 2(k+1)$, d'où $n(n+1) = 2(2k+1)(k+1)$ est pair.
+\end{itemize}
+Dans tous les cas, $n(n+1)$ est pair.
+\end{demonstration}
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Le raisonnement par l'absurde}
+\label{subsec:absurde}
+
+\begin{methode}[Principe du raisonnement par l'absurde]
+Le \mot{raisonnement par l'absurde} repose sur la tautologie :
+$$ (\neg A \implies B) \wedge (\neg A \implies \neg B) \implies A $$
+La démonstration de cette tautologie repose elle-même sur le principe du tiers exclu : pour toute proposition $A$, on a $A \vee \neg A$. Si $\neg A$ implique $B$ et $\neg B$, alors $\neg A$ implique $B \wedge \neg B$, qui est faux (d'après le principe de non-contradiction). C'est donc que $\neg A$ est fausse, et d'après le principe du tiers exclu, $A$ est vraie.
+\end{methode}
+
+\begin{remarque}[Logique intuitionniste et élimination de la double négation]
+Signalons que, contrairement à la logique classique que nous utilisons en mathématiques, certaines logiques (comme la logique intuitionniste) rejettent le principe du tiers exclu, et donc le raisonnement par l'absurde.
+
+De nombreuses démonstrations « par l'absurde » peuvent être retournées en démonstrations « directes ».
+
+En toute rigueur, si on démontre $A \implies \text{faux}$ (i.e. une contradiction) pour en déduire $\neg A$, on n'a pas fait une démonstration par l'absurde. En effet, $A \implies \text{faux}$ est la définition de $\neg A$. Une démonstration par l'absurde doit reposer sur l'élimination de la double négation, c'est-à-dire $\neg\neg A \equiv A$. Ainsi, démontrer $\neg A \implies \text{faux}$ pour en déduire $A$ est, quant à elle, une « bonne » démonstration par l'absurde.
+
+Pourtant, on cite très souvent comme exemple de démonstration par l'absurde la démonstration d'Euclide de l'irrationalité de $\sqrt{2}$. Elle consiste à prouver que $\sqrt{2} \text{ est rationnel} \implies \text{faux}$, dont on déduit la négation de la rationalité de $\sqrt{2}$. Il n'y a nulle part une élimination de la double négation, ce n'est donc pas une démonstration par l'absurde au sens strict !
+\end{remarque}
+
+\begin{exemples}[Exemples classiques]
+\begin{enumerate}
+  \item \textbf{Montrer « par l'absurde » que $\sqrt{2}$ est irrationnel.}
+
+  \begin{demonstration}
+  Supposons $\sqrt{2}$ rationnel. Alors il existe $a, b \in \N^*$ tels que :
+  $$ \sqrt{2} = \frac{a}{b} $$
+  Quitte à diviser $a$ et $b$ par une puissance de $2$ adéquate (en écrivant $a = a' 2^\alpha$ et $b = b' 2^\beta$ avec $a', b'$ impairs, ou encore en choisissant la fraction irréductible avec $a$ et $b$ premiers entre eux), on peut supposer que $a$ et $b$ ne sont pas tous les deux pairs.
+
+  Alors $2 = \frac{a^2}{b^2}$, donc $a^2 = 2b^2$. Ainsi $a^2$ est pair, donc $a$ est pair (par contraposée du fait que le carré d'un entier impair est impair).
+
+  Il existe donc $a' \in \N^*$ tel que $a = 2a'$, d'où $(2a')^2 = 2b^2$, soit $4a'^2 = 2b^2$ et donc $b^2 = 2a'^2$. Ainsi $b^2$ est pair, donc $b$ est pair également.
+
+  Ainsi, $a$ et $b$ seraient tous les deux pairs : contradiction ! Par conséquent, $\sqrt{2}$ est irrationnel.
+  \end{demonstration}
+
+  \item \textbf{Montrer par l'absurde qu'une suite convergente possède une limite unique.}
+
+  \begin{demonstration}
+  Soit $(u_n)_{n \in \N}$ une suite convergente. Il existe $\ell \in \R$ tel que :
+  $$ \forall \varepsilon > 0, \quad \exists N \in \N, \quad \forall n \in \N, \quad (n \ge N \implies |u_n - \ell| \le \varepsilon) $$
+  Montrons qu'un tel $\ell$ est alors unique. Par l'absurde, supposons qu'il existe $\ell_1, \ell_2 \in \R$ avec $\ell_1 \neq \ell_2$ tels que :
+  $$ \forall \varepsilon > 0, \quad \exists N \in \N, \quad \forall n \in \N, \quad (n \ge N \implies |u_n - \ell_1| \le \varepsilon) $$
+  et
+  $$ \forall \varepsilon > 0, \quad \exists N \in \N, \quad \forall n \in \N, \quad (n \ge N \implies |u_n - \ell_2| \le \varepsilon) $$
+  Posons $\varepsilon = \frac{|\ell_1 - \ell_2|}{3}$, qui est strictement positif car $\ell_1 \neq \ell_2$.
+
+  On peut donc choisir $N_1 \in \N$ tel que $\forall n \ge N_1, \; |u_n - \ell_1| \le \varepsilon$, ainsi que $N_2 \in \N$ tel que $\forall n \ge N_2, \; |u_n - \ell_2| \le \varepsilon$.
+
+  Posons $n = \max(N_1, N_2)$. Cet entier vérifie simultanément $|u_n - \ell_1| \le \varepsilon$ et $|u_n - \ell_2| \le \varepsilon$. Alors, par inégalité triangulaire :
+  \begin{align*}
+  |\ell_1 - \ell_2| &= |(\ell_1 - u_n) + (u_n - \ell_2)| \\
+  &\le |\ell_1 - u_n| + |u_n - \ell_2| \\
+  &\le \varepsilon + \varepsilon \\
+  &= 2\varepsilon \\
+  &= \frac{2}{3} |\ell_1 - \ell_2|
+  \end{align*}
+  Donc $\left(1 - \frac{2}{3}\right) |\ell_1 - \ell_2| \le 0$, soit $\frac{1}{3} |\ell_1 - \ell_2| \le 0$, d'où $|\ell_1 - \ell_2| \le 0$. Ainsi $|\ell_1 - \ell_2| = 0$, donc $\ell_1 = \ell_2$ : contradiction ! L'hypothèse $\ell_1 \neq \ell_2$ est donc fausse, ce qui achève la démonstration par l'absurde.
+  \end{demonstration}
+\end{enumerate}
+\end{exemples}
+
+\begin{remarque}[Distinction entre absurde et contraposition]
+De nombreuses démonstrations dites « par l'absurde » d'assertions de la forme $A \implies B$ sont souvent des démonstrations par contraposition (on prouve $\neg B \implies \neg A$).
+\end{remarque}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Le raisonnement par analyse-synthèse}
+\label{subsec:analyse_synthese}
+
+C'est une méthode, très usitée en mathématiques, pour déterminer l'ensemble des solutions d'un problème donné.
+
+\begin{methode}[Les deux temps du raisonnement par analyse-synthèse]
+Un raisonnement par \mot{analyse-synthèse} procède en $2$ temps :
+\begin{enumerate}
+  \item \mot{L'analyse :} on suppose qu'un objet vérifiant les propriétés demandées (le cahier des charges, en somme) existe, et on essaie d'en déduire des conditions ou propriétés que doit vérifier cet objet.
+  Dans cette phase du raisonnement, on démontre une ou des implications de la forme $A \implies B$ (où $A$ est l'assertion : « il existe un objet $X$ vérifiant le cahier des charges du problème »), sans que l'on sache si $A$ est vraie.
+  Il s'agit donc de déterminer des \mot{conditions nécessaires} de $A$. À ce titre, le raisonnement par analyse-synthèse est un raisonnement par conditions nécessaires.
+  Il peut arriver, en fin d'analyse, que les propriétés obtenues déterminent plusieurs candidats aux solutions du problème. En revanche, si on a trouvé un seul candidat, on sait déjà que, si l'objet $X$ existe, \mot{il est unique} (sans qu'il soit encore prouvé qu'il existe).
+  \item \mot{La synthèse :} Elle consiste à examiner si le ou les candidats déterminés dans la phase d'analyse sont solutions ou non du problème. D'un point de vue logique, il s'agit de vérifier si les conditions nécessaires de $A$ déterminées dans l'analyse sont des \mot{conditions suffisantes} (on établit la réciproque).
+  On élimine ceux qui ne le sont pas, et on retient ceux qui le sont. Si aucun des candidats n'est solution, le problème n'a pas de solution.
+\end{enumerate}
+\end{methode}
+
+\begin{exemples}[Décomposition unique d'une fonction en somme d'une fonction paire et d'une fonction impaire]
+Prouver que toute fonction $f : \R \to \R$ s'écrit de façon unique comme la somme d'une fonction paire et d'une fonction impaire :
+$$ \forall f \in \mathcal{F}(\R, \R), \quad \exists!\,(p, i) \in \mathscr{P}(\R, \R) \times \mathscr{I}(\R, \R), \quad f = p + i $$
+où $\mathscr{P}(\R, \R)$ désigne l'ensemble des fonctions paires de $\R$ dans $\R$, et $\mathscr{I}(\R, \R)$ l'ensemble des fonctions impaires de $\R$ dans $\R$.
+
+\begin{demonstration}
+Soit $f \in \mathcal{F}(\R, \R)$. Montrons par analyse-synthèse qu'il existe un unique couple $(p, i) \in \mathscr{P}(\R, \R) \times \mathscr{I}(\R, \R)$ tel que $f = p + i$.
+
+\begin{itemize}
+  \item \cas{Analyse :} Supposons qu'il existe $(p, i) \in \mathscr{P}(\R, \R) \times \mathscr{I}(\R, \R)$ tel que $f = p + i$.
+  Alors, pour tout $x \in \R$ :
+  $$ f(x) = p(x) + i(x) \qquad (1) $$
+  En évaluant en $-x$ (pour tout $x \in \R$) et en utilisant la parité de $p$ ($p(-x) = p(x)$) ainsi que l'imparité de $i$ ($i(-x) = -i(x)$), on obtient :
+  $$ f(-x) = p(-x) + i(-x) = p(x) - i(x) \qquad (2) $$
+  En formant $(1) + (2)$ et $(1) - (2)$, il vient :
+  $$ f(x) + f(-x) = 2p(x) \qquad \text{et} \qquad f(x) - f(-x) = 2i(x) $$
+  Donc, pour tout $x \in \R$ :
+  $$ p(x) = \frac{1}{2}\big(f(x) + f(-x)\big) \qquad \text{et} \qquad i(x) = \frac{1}{2}\big(f(x) - f(-x)\big) $$
+  En notant $\tilde{f} : \R \to \R, \; x \mapsto f(-x)$, on a $p = \frac{1}{2}(f + \tilde{f})$ et $i = \frac{1}{2}(f - \tilde{f})$, ce qui prouve l'unicité de $(p, i)$ sous réserve d'existence.
+
+  \item \cas{Synthèse :} Posons $p = \frac{1}{2}(f + \tilde{f})$ et $i = \frac{1}{2}(f - \tilde{f})$, c'est-à-dire pour tout $x \in \R$ :
+  $$ p(x) = \frac{1}{2}\big(f(x) + f(-x)\big) \qquad \text{et} \qquad i(x) = \frac{1}{2}\big(f(x) - f(-x)\big) $$
+  Clairement, $p + i = \frac{1}{2}(f + \tilde{f}) + \frac{1}{2}(f - \tilde{f}) = f$.
+
+  De plus, pour tout $x \in \R$ :
+  \begin{align*}
+  p(-x) &= \frac{1}{2}\big(f(-x) + \tilde{f}(-x)\big) \\
+  &= \frac{1}{2}\big(f(-x) + f(x)\big) \\
+  &= p(x)
+  \end{align*}
+  et :
+  \begin{align*}
+  i(-x) &= \frac{1}{2}\big(f(-x) - \tilde{f}(-x)\big) \\
+  &= \frac{1}{2}\big(f(-x) - f(x)\big) \\
+  &= -\frac{1}{2}\big(f(x) - f(-x)\big) \\
+  &= -i(x)
+  \end{align*}
+  Donc $p$ est paire ($p \in \mathscr{P}(\R, \R)$) et $i$ est impaire ($i \in \mathscr{I}(\R, \R)$). Ainsi $(p, i)$ satisfait les conditions demandées, ce qui achève la synthèse.
+
+  \item \cas{Conclusion :} Il existe un et un seul couple $(p, i) \in \mathscr{P}(\R, \R) \times \mathscr{I}(\R, \R)$ tel que $f = p + i$.
+\end{itemize}
+
+\textbf{Exemple :} Pour $f = \exp : \R \to \R, \; x \mapsto \mathrm{e}^x$, sa partie paire est le cosinus hyperbolique $\mathrm{ch} : x \mapsto \frac{1}{2}(\mathrm{e}^x + \mathrm{e}^{-x})$ et sa partie impaire est le sinus hyperbolique $\mathrm{sh} : x \mapsto \frac{1}{2}(\mathrm{e}^x - \mathrm{e}^{-x})$, d'où $\mathrm{e}^x = \mathrm{ch}(x) + \mathrm{sh}(x)$.
+\end{demonstration}
+\end{exemples}
+
+\begin{center}
+\begin{tikzpicture}
+  \begin{axis}[
+    width=10.5cm, height=4.4cm,
+    axis lines=middle,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=-2.4, xmax=2.4,
+    ymin=-2.6, ymax=4.6,
+    xtick={-2, -1, 0, 1, 2},
+    ytick={-2, -1, 1, 2, 3, 4},
+    grid=major,
+    grid style={gray!20},
+    legend style={at={(0.5,-0.25)}, anchor=north, legend columns=3, font=\footnotesize}
+  ]
+    \addplot[domain=-2.3:1.5, samples=200, bordeaux, very thick] {exp(x)};
+    \addlegendentry{$\exp(x) = \mathrm{ch}(x) + \mathrm{sh}(x)$}
+    \addplot[domain=-2.1:2.1, samples=200, bleu, dashed, thick] {cosh(x)};
+    \addlegendentry{$\mathrm{ch}(x) = \frac{\mathrm{e}^x + \mathrm{e}^{-x}}{2}$ (paire)}
+    \addplot[domain=-2.1:2.1, samples=200, vert, dashed, thick] {sinh(x)};
+    \addlegendentry{$\mathrm{sh}(x) = \frac{\mathrm{e}^x - \mathrm{e}^{-x}}{2}$ (impaire)}
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+
+%==================================================================
+% III - EXERCICES D'APPLICATION DIRECTE (ÉCHAUFFEMENT)
+%==================================================================
+\newpage
+\section{Exercices d'application directe (Échauffement)}
+\label{sec:exercices_application}
+
+\begin{exercice}[Négation de propositions quantifiées — Bibm@th]
+Nier les assertions suivantes :
+\begin{enumerate}
+  \item $\forall x \in \R, \; f(x) \neq 0$.
+  \item $\forall M > 0, \; \exists A > 0, \; \forall x \ge A, \; f(x) > M$.
+  \item $\forall x \in \R, \; \big(f(x) > 0 \implies x \le 0\big)$.
+  \item $\forall \varepsilon > 0, \; \exists \eta > 0, \; \forall (x, y) \in I^2, \; \big(|x - y| \le \eta \implies |f(x) - f(y)| \le \varepsilon\big)$.
+\end{enumerate}
+\textbf{Source :} Bibm@th — \href{https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mpsi/feuillesexo/logique&type=fexo}{Voir sur Bibm@th}
+\end{exercice}
+
+\begin{exercice}[Ordre des quantificateurs et contre-exemples — Exo7]
+Les quatre assertions suivantes sont-elles vraies ou fausses ? Justifier et écrire leur négation :
+\begin{enumerate}
+  \item $\exists x \in \R, \; \forall y \in \R, \; x + y > 0$ ;
+  \item $\forall x \in \R, \; \exists y \in \R, \; x + y > 0$ ;
+  \item $\forall x \in \R, \; \forall y \in \R, \; x + y > 0$ ;
+  \item $\exists x \in \R, \; \forall y \in \R, \; y^2 > x$.
+\end{enumerate}
+\textbf{Source :} Exo7 — \href{https://exo7.emath.fr/ficpdf/fic00002.pdf}{Voir sur Exo7}
+\end{exercice}
+
+\begin{exercice}[Raisonnement par contraposition — Bibm@th]
+Soit $n \in \N$. Démontrer par contraposition que si $n^2 - 1$ n'est pas divisible par $8$, alors $n$ est pair.
+
+\textbf{Source :} Bibm@th — \href{https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mpsi/feuillesexo/logique&type=fexo}{Voir sur Bibm@th}
+\end{exercice}
+
+\begin{exercice}[Raisonnement par l'absurde et irrationalité — Bibm@th]
+On rappelle que $\sqrt{2}$ est un nombre irrationnel.
+\begin{enumerate}
+  \item Démontrer que si $a$ et $b$ sont deux entiers relatifs tels que $a + b\sqrt{2} = 0$, alors $a = b = 0$.
+  \item En déduire que si $m, n, p$ et $q$ sont des entiers relatifs, alors :
+  $$ m + n\sqrt{2} = p + q\sqrt{2} \iff (m = p \text{ et } n = q) $$
+\end{enumerate}
+\textbf{Source :} Bibm@th — \href{https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mpsi/feuillesexo/logique&type=fexo}{Voir sur Bibm@th}
+\end{exercice}
+
+\begin{exercice}[Récurrence double — Bibm@th]
+Soit $(u_n)_{n \in \N}$ la suite définie par $u_0 = 2$, $u_1 = 3$ et, pour tout $n \in \N$, $u_{n+2} = 3 u_{n+1} - 2 u_n$.
+
+Démontrer que pour tout $n \in \N$, $u_n = 1 + 2^n$.
+
+\textbf{Source :} Bibm@th — \href{https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mpsi/feuillesexo/logique&type=fexo}{Voir sur Bibm@th}
+\end{exercice}
+
+\begin{exercice}[Raisonnement par analyse-synthèse — Bibm@th]
+Déterminer toutes les fonctions $f : \R \to \R$ telles que, pour tous $x, y \in \R$ :
+$$ f\big(x - f(y)\big) = 2 - x - y $$
+\textbf{Source :} Bibm@th — \href{https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mpsi/colles/logique&type=fexo}{Voir sur Bibm@th}
+\end{exercice}
+
+\end{document}

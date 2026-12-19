@@ -1,0 +1,2103 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\IfFileExists{french.ldf}{\usepackage[french]{babel}}{\usepackage{babel}\providecommand{\og}{\guillemotleft\,}\providecommand{\fg}{\,\guillemotright}\renewcommand{\contentsname}{Table des mati\`eres}}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath,amssymb,mathtools}
+\providecommand{\up}[1]{\textsuperscript{#1}}
+\IfFileExists{stmaryrd.sty}{\usepackage{stmaryrd}}{\newcommand{\llbracket}{[\![}\newcommand{\rrbracket}{]\!]}}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\tcbuselibrary{skins,breakable}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{microtype}
+\usepackage{mathrsfs}
+\usepackage[
+  colorlinks=true,
+  linkcolor=bleu,
+  urlcolor=bleu,
+  citecolor=vert,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=2,
+  pdfpagemode=UseOutlines
+]{hyperref}
+\usepackage{bookmark}
+
+%==================================================================
+% COULEURS
+%==================================================================
+\definecolor{brun}{RGB}{140,90,15}
+\definecolor{bordeaux}{RGB}{150,30,45}
+\definecolor{bleu}{RGB}{40,100,170}
+\definecolor{bleuclair}{RGB}{228,239,250}
+\definecolor{vert}{RGB}{30,120,80}
+\definecolor{orange}{RGB}{205,100,20}
+\definecolor{violet}{RGB}{110,60,150}
+\definecolor{grisbleu}{RGB}{55,85,115}
+
+%==================================================================
+% STYLE DES LIENS INTERNES CLIQUABLES
+%==================================================================
+\let\oldhyperref\hyperref
+\renewcommand{\hyperref}[2][]{%
+  \oldhyperref[#1]{\textcolor{bleu}{\dotuline{#2}}}%
+}
+\newcommand{\lien}[2]{\hyperref[#1]{#2}}
+
+%==================================================================
+% RACCOURCIS MATHÉMATIQUES
+%==================================================================
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\cS}{\mathscr{S}}
+\newcommand{\cB}{\mathscr{B}}
+\newcommand{\cC}{\mathscr{C}}
+\newcommand{\dd}{\,\mathrm{d}}
+\DeclareMathOperator{\Argch}{Argch}
+\DeclareMathOperator{\sgn}{signe}
+\DeclareMathOperator{\longueur}{long}
+
+% Formule mise en valeur
+\newcommand{\cadre}[1]{%
+  \tcbox[on line,enhanced,colback=white,colframe=brun,arc=3pt,boxrule=0.7pt,
+         boxsep=3pt,left=2pt,right=2pt,top=1pt,bottom=1pt]{$\displaystyle #1$}}
+
+% Mot ou expression mis en valeur dans le texte
+\newcommand{\mot}[1]{\textcolor{bordeaux}{\textbf{#1}}}
+\newcommand{\cas}[1]{\textbf{\textcolor{orange}{#1}}}
+
+%==================================================================
+% PAGE, EN-TÊTE, TITRES (Aéré, espacé, sans double numérotation TOC)
+%==================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{brun}{Mathématiques — MPSI HX4}}
+\fancyhead[R]{\small\textcolor{brun}{Ensembles et applications}}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{14pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{brun}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt}
+\renewcommand{\labelitemi}{\textcolor{bleu}{\textbullet}}
+
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\titleformat{\section}{\Large\scshape\color{bordeaux}}{\thesection\ —\ }{0pt}{}[{\color{bordeaux}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\large\scshape\color{brun}}{\thesubsection.\ }{0pt}{}
+\titlespacing*{\section}{0pt}{20pt}{10pt}
+\titlespacing*{\subsection}{0pt}{16pt}{8pt}
+
+%==================================================================
+% BLOCS COLORÉS (Espacement vertical augmenté pour aérer)
+%==================================================================
+\newcommand{\titrebloc}[2]{\textsc{#1}\ifx\relax#2\relax\else\ \textsc{(#2)}\fi}
+\newcommand{\titreblocnum}[2]{\textsc{#1}\ifx\relax#2\relax\else~#2\fi}
+
+\tcbset{
+  bloc/.style={enhanced,breakable,arc=3pt,boxrule=0.8pt,
+    left=8pt,right=8pt,top=7pt,bottom=7pt,
+    fonttitle=\small,attach title to upper={\ \ },
+    before skip=14pt,after skip=14pt},
+  marge/.style={enhanced,breakable,frame hidden,arc=2pt,
+    left=10pt,right=6pt,top=6pt,bottom=6pt,
+    fonttitle=\small,attach title to upper={\ \ },
+    before skip=12pt,after skip=12pt}
+}
+
+\newtcolorbox{definition}[1][]{bloc, colback=brun!7,colframe=brun,coltitle=brun,colbacktitle=brun!7, title={\titrebloc{Définition}{#1}}}
+\newtcolorbox{proposition}[1][]{bloc, colback=bordeaux!5,colframe=bordeaux,coltitle=bordeaux,colbacktitle=bordeaux!5, title={\titrebloc{Proposition}{#1}}}
+\newtcolorbox{theoreme}[1][]{bloc, colback=bordeaux!8,colframe=bordeaux,boxrule=1.4pt, coltitle=bordeaux,colbacktitle=bordeaux!8, title={\titrebloc{Théorème}{#1}}}
+\newtcolorbox{demonstration}{marge, colback=bleuclair,borderline west={2.5pt}{0pt}{bleu}, before upper={\textcolor{bleu}{\small\scshape Démonstration.}\ }, after upper={\par\nopagebreak\hfill\textcolor{bleu}{$\blacksquare$}}}
+\newtcolorbox{remarque}[1][]{marge, colback=vert!6,borderline west={2.5pt}{0pt}{vert}, coltitle=vert!70!black,colbacktitle=vert!6, title={\titreblocnum{Remarque}{#1}}}
+\newtcolorbox{exemples}[1][Exemples]{marge, colback=orange!6,borderline west={2.5pt}{0pt}{orange}, coltitle=orange!85!black,colbacktitle=orange!6, title={\textsc{#1}}}
+\newtcolorbox{methode}[1][Méthode]{marge, colback=violet!6,borderline west={2.5pt}{0pt}{violet}, coltitle=violet,colbacktitle=violet!6, title={\textsc{#1}}}
+\newtcolorbox{lemme}[1][]{bloc, colback=bleu!5,colframe=bleu,coltitle=bleu,colbacktitle=bleu!5, title={\titrebloc{Lemme}{#1}}}
+\newtcolorbox{corollaire}[1][]{bloc, colback=orange!5,colframe=orange,coltitle=orange,colbacktitle=orange!5, title={\titrebloc{Corollaire}{#1}}}
+\newtcolorbox{synthese}[1][]{bloc, colback=violet!5,colframe=violet,coltitle=violet,colbacktitle=violet!5, title={\titrebloc{Synthèse}{#1}}}
+\newtcolorbox{exostd}[1][Feuille d'exercices — Exercices associés]{marge, colback=grisbleu!7,borderline west={2.5pt}{0pt}{grisbleu}, coltitle=grisbleu!90!black,colbacktitle=grisbleu!7, title={\textsc{#1}}}
+\newtcolorbox{exercice}[1][]{bloc, colback=vert!5,colframe=vert,coltitle=vert!80!black,colbacktitle=vert!5, title={\titrebloc{Exercice}{#1}}}
+
+\begin{document}
+
+%==================================================================
+% TITRE DU CHAPITRE ET SOMMAIRE
+%==================================================================
+\begin{center}
+  {\LARGE\bfseries\scshape\color{bordeaux} Ensembles et applications}\\[6pt]
+  {\color{brun}\rule{0.6\textwidth}{1pt}}
+\end{center}
+
+\vspace{6pt}
+\tableofcontents
+\vspace{10pt}
+
+%==================================================================
+% I - ÉLÉMENTS DE THÉORIE DES ENSEMBLES
+%==================================================================
+\newpage
+\section{Éléments de théorie des ensembles}
+\label{sec:theorie_ensembles}
+
+La notion d'\mot{ensemble} est une notion primitive. Intuitivement, un ensemble $E$ est une collection d'objets, qui n'est pas « trop grosse ». La collection de tous les ensembles n'est pas un ensemble, pas plus que la collection de tous les anneaux, la collection de tous les groupes, la collection de tous les espaces vectoriels, etc.
+
+La notion d'\mot{appartenance} à un ensemble est, elle aussi, primitive. La relation d'appartenance se note $\in$. L'ensemble $X$ appartient à l'ensemble $Y$ se note $X \in Y$. L'ensemble $X$ est alors appelé \mot{élément} de $Y$.
+
+\begin{remarque}[Nature ensembliste des objets mathématiques]
+\textbf{N.B.} Les éléments d'un ensemble sont eux-mêmes des ensembles (en théorie des ensembles, tous les objets mathématiques sont des ensembles). Cependant, lorsqu'on s'intéresse à un ensemble, et donc à ses éléments, on ne se soucie pas vraiment de comprendre les éléments comme ensembles. Par exemple, quand on considère l'ensemble des entiers naturels $\N$, on pense aux éléments $0, 1, 2, \dots$ avec l'intuition ordinaire que l'on a des entiers. On oublie (d'ailleurs, on ne le savait même pas !) que ces éléments $0, 1, 2, \dots$ sont eux-mêmes des ensembles.
+\end{remarque}
+
+Si les deux notions d'ensemble et d'appartenance ne sont pas définies, en revanche on s'impose des règles de manipulation de ces deux notions. Ces règles sont les \mot{axiomes de la théorie des ensembles} ; ils sont dus à Zermelo et Fraenkel. On compte $7$ axiomes, plus un huitième, appelé \mot{axiome du choix}.
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Deux façons de définir un ensemble : par extension ou par compréhension}
+\label{subsec:extension_comprehension}
+
+\begin{definition}[Axiome d'extensionnalité]
+\label{def:axiome_extensionnalite}
+L'\mot{axiome d'extensionnalité} garantit l'unicité d'un ensemble déterminé par ses éléments. Il dit que deux ensembles sont égaux si, et seulement si, ils ont les mêmes éléments, ou encore qu'un ensemble est parfaitement défini par ses éléments :
+$$ \cadre{\forall a, \; \forall b, \quad a = b \iff \big(\forall x, \; (x \in a \iff x \in b)\big)} $$
+\end{definition}
+
+Un ensemble dont les éléments sont notés $\alpha, \beta, \gamma, \dots$ est noté $E = \{\alpha, \beta, \gamma, \dots\}$. On dit que $E$ est donné \mot{par extension}, car on a pu donner la liste de ses éléments (notation un peu abusive lorsqu'on utilise des points de suspension « $\dots$ »).
+
+\begin{definition}[Inclusion]
+\label{def:inclusion}
+On dit que l'ensemble $B$ est une \mot{partie} ou un \mot{sous-ensemble} de l'ensemble $A$, ou que $B$ est \mot{inclus dans $A$}, si tout élément de $B$ est aussi un élément de $A$. On note $B \subset A$ :
+$$ \cadre{B \subset A \iff \big(\forall x, \; (x \in B \implies x \in A)\big)} $$
+\end{definition}
+
+\begin{remarque}[Distinction fondamentale entre appartenance $\in$ et inclusion $\subset$]
+\textbf{N.B.} Ne pas confondre les relations $X \in Y$ et $X \subset Y$ :
+\begin{itemize}
+  \item $B \subset A$ signifie que tous les éléments de $B$ sont éléments de $A$.
+  \item $B \in A$ signifie que $B$ lui-même est un élément de $A$ (on ne s'intéresse pas aux éléments de $B$).
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.0]
+  % Diagramme patatoïdal pour B inclus dans A
+  \draw[bleu, very thick, fill=bleu!6] (0,0) ellipse (2.6cm and 1.65cm);
+  \draw[bordeaux, very thick, fill=bordeaux!10] (-0.3,-0.1) ellipse (1.25cm and 0.85cm);
+
+  % Éléments dans B
+  \fill[bordeaux] (-0.6, 0.1) circle (1.5pt);
+  \fill[bordeaux] (-0.1, -0.3) circle (1.5pt);
+  \fill[bordeaux] (-0.4, -0.45) circle (1.5pt);
+
+  % Éléments dans A \ B
+  \fill[bleu] (1.3, 0.6) circle (1.5pt);
+  \fill[bleu] (1.6, -0.2) circle (1.5pt);
+  \fill[bleu] (-1.7, -0.7) circle (1.5pt);
+
+  % Légendes extérieures reliées par des flèches
+  \node[bordeaux, font=\bfseries] (lblB) at (-2.4, -2.2) {$B$};
+  \draw[->, bordeaux, thick] (lblB) -- (-0.9, -0.8);
+
+  \node[bleu, font=\bfseries] (lblA) at (2.4, -2.2) {$A$};
+  \draw[->, bleu, thick] (lblA) -- (1.8, -1.1);
+
+  \node[font=\small] at (0, 2.05) {Illustration de $B \subset A$};
+\end{tikzpicture}
+\end{center}
+\end{remarque}
+
+\begin{exemples}[Inclusions classiques et piège d'écriture]
+\begin{itemize}
+  \item On a $\N \subset \Z$, $\Q \subset \R$, etc. Par exemple, $\N \subset \R$ car $0, 1, 2, \dots$ sont en particulier des nombres réels ; en revanche, il est faux d'écrire que $\N \in \R$, car $\N$ n'est pas un nombre réel !
+  \item Soient $x = \{1, 2\}$ et $A = \big\{\{1, 2\}, 3\big\}$. Alors $x \in A$ est \mot{vraie}, tandis que $x \subset A$ est \mot{fausse} (car $1 \in x$ mais $1 \notin A$ et $2 \in x$ mais $2 \notin A$).
+\end{itemize}
+\end{exemples}
+
+L'\lien{def:axiome_extensionnalite}{axiome d'extensionnalité} peut aussi s'énoncer en terme de \mot{double inclusion} :
+$$ \cadre{\forall a, \; \forall b, \quad \big(a = b \iff (a \subset b \text{ et } b \subset a)\big)} $$
+
+\begin{definition}[Axiome de sélection ou de compréhension]
+\label{def:axiome_selection}
+Étant donné un prédicat unaire $P(x)$, la collection de tous les objets $x$ vérifiant $P(x)$ n'est pas nécessairement un ensemble, comme le montre le \mot{paradoxe de Russell} (du nom du philosophe et logicien Bertrand Russell, 1872--1970) :
+
+Considérons le prédicat $P(x) : x \notin x$. Raisonnons par l'absurde, et supposons qu'il existe un ensemble $A$ tel que $\forall x, \; x \in A \iff P(x)$. Autrement dit, $A = \{x \mid P(x)\}$. En remplaçant $x$ par $A$, on obtient :
+$$ A \in A \iff A \notin A $$
+ce qui est une contradiction (elle est tautologiquement équivalente à $(A \in A \text{ et } A \notin A)$ ou $(A \notin A \text{ et } A \in A)$, en utilisant l'élimination de la double négation). Donc $A$ n'est pas un ensemble.
+
+L'\mot{axiome de sélection} est un garde-fou qui empêche de considérer des « collections » trop grosses, mais autorise les ensembles construits à partir d'un ensemble donné, en sélectionnant les éléments vérifiant une propriété donnée. Plus précisément, étant donné un prédicat à une place $P(x)$ et un ensemble $a$, il existe un ensemble $b$ dont les éléments sont ceux, parmi les éléments de $a$, qui vérifient $P(x)$. Autrement dit :
+$$ \cadre{\forall a, \; \exists b, \; \forall x, \quad \big[(x \in a \text{ et } P(x)) \iff x \in b\big]} $$
+D'après l'axiome d'extensionnalité, l'ensemble $b$ est alors unique. On note :
+$$ b = \{x \in a \mid P(x)\} $$
+\end{definition}
+
+\begin{exemples}[Définition en compréhension]
+L'ensemble des réels positifs s'écrit en compréhension :
+$$ \R_+ = \{x \in \R \mid x \ge 0\} $$
+\end{exemples}
+
+\begin{theoreme}[Inexistence de l'ensemble de tous les ensembles]
+\label{thm:pas_ensemble_tous_ensembles}
+Il n'existe pas d'ensemble ayant pour éléments tous les ensembles.
+\end{theoreme}
+
+\begin{demonstration}
+Par l'absurde. Supposons qu'un tel ensemble $A$ existe. D'après l'\lien{def:axiome_selection}{axiome de sélection}, on peut définir l'ensemble $B = \{x \in A \mid x \notin x\}$. Ainsi :
+$$ \forall x, \quad x \in B \iff (x \in A \text{ et } x \notin x) $$
+En particulier, $B \in B \iff (B \in A \text{ et } B \notin B)$, et comme, par définition de $A$, on a $B \in A$, on obtient l'équivalence :
+$$ B \in B \iff B \notin B $$
+ce qui est une contradiction.
+\end{demonstration}
+
+\begin{theoreme}[Existence et unicité de l'ensemble vide]
+\label{thm:ensemble_vide}
+La théorie ZF suppose l'existence d'au moins un ensemble. Au moyen des axiomes de compréhension et d'extensionnalité, il existe un ensemble unique noté $\emptyset$ n'ayant aucun élément, appelé l'\mot{ensemble vide}. Il est contenu dans n'importe quel ensemble :
+$$ \cadre{\forall X, \quad \emptyset \subset X} $$
+\end{theoreme}
+
+\begin{demonstration}
+Choisissons un ensemble $X$. D'après l'axiome de sélection, il existe un ensemble, noté $\emptyset$, défini par :
+$$ \emptyset = \{x \in X \mid x \neq x\} $$
+Pour $X$ donné, cet ensemble est unique d'après l'axiome d'extensionnalité.
+\begin{itemize}
+  \item Pour tout $x$, on a $x = x$, donc $x$ n'appartient pas à $\emptyset$. Ainsi, $\emptyset$ est un ensemble ne contenant aucun élément.
+  \item Montrons que $\emptyset$ est l'unique ensemble ne contenant aucun élément. Soit $a$ un tel ensemble. On a $\forall x, \; x \in a \iff x \in \emptyset$ puisque les prédicats $x \in a$ et $x \in \emptyset$ sont faux pour toute valeur de $x$. Donc $a = \emptyset$.
+  \item Enfin, soit $Y$ un ensemble. Prouvons l'inclusion $\emptyset \subset Y$, c'est-à-dire :
+  $$ \forall x, \quad x \in \emptyset \implies x \in Y $$
+  Cette assertion est vraie, puisque l'implication $P(x) \implies Q(x)$ est vraie dès que son antécédent $P(x)$ est faux (ici $x \in \emptyset$ est toujours faux).
+\end{itemize}
+\end{demonstration}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Réunion, intersection}
+\label{subsec:reunion_intersection}
+
+\begin{definition}[Axiome de la paire et singleton]
+\label{def:paire_singleton}
+\begin{itemize}
+  \item \textbf{Axiome de la paire :} Étant donné deux ensembles $a$ et $b$, il existe un ensemble $c$ qui a pour éléments $a$ et $b$ et eux seulement. Cet ensemble est unique par extensionnalité :
+  $$ \cadre{\forall a, \; \forall b, \; \exists c, \; \forall x, \quad \big[x \in c \iff (x = a \text{ ou } x = b)\big]} $$
+  \item \textbf{Paire et singleton :} Soient $a$ et $b$ deux ensembles. On appelle \mot{paire} (non ordonnée) formée par $a$ et $b$, l'ensemble noté $\{a, b\}$ défini grâce à l'axiome de la paire. On appelle \mot{singleton} formé par $a$ l'ensemble $\{a, a\} = \{a\}$ ayant pour unique élément l'ensemble $a$.
+\end{itemize}
+\end{definition}
+
+\begin{remarque}[Distinction entre $a$ et $\{a\}$]
+Il faut soigneusement distinguer l'ensemble $a$ du singleton $\{a\}$. On a toujours $a \in \{a\}$. Si $a = \emptyset$, l'ensemble $\{\emptyset\}$ n'est pas vide ($\{\emptyset\} \neq \emptyset$) : il possède un (et un seul) élément, à savoir $\emptyset$.
+\end{remarque}
+
+\begin{definition}[Axiome de la réunion et réunion des éléments d'un ensemble]
+\label{def:reunion_generale}
+\begin{itemize}
+  \item \textbf{Axiome de la réunion :} Étant donné une collection\footnote{$a$ désigne bien un ensemble, le terme « collection » étant utilisé pour rendre l'énoncé plus intelligible.} $a$ (un ensemble contenant des ensembles), il existe un ensemble $b$ dont les éléments sont les ensembles qui appartiennent à l'un des ensembles de la collection $a$ :
+  $$ \cadre{\forall a, \; \exists b, \; \forall x, \quad \big[(x \in b) \iff \exists c, \; ((c \in a) \text{ et } (x \in c))\big]} $$
+  Cet ensemble $b$ est unique d'après l'axiome d'extensionnalité.
+  \item \textbf{Réunion :} Soit $a$ un ensemble. On appelle \mot{réunion des éléments de $a$} l'ensemble noté
+  $$ \bigcup_{x \in a} x $$
+  formé des éléments qui appartiennent à l'un des ensembles de $a$.
+\end{itemize}
+\end{definition}
+
+\begin{exemples}[Réunion des éléments d'un ensemble d'ensembles]
+Soit $a = \big\{\{0, 2, 4\}, \{2, 3, 5, 7\}\big\}$. L'ensemble $a$ a deux éléments qui sont les ensembles $\{0, 2, 4\}$ et $\{2, 3, 5, 7\}$. La réunion des éléments de $a$ est l'ensemble :
+$$ c = \bigcup_{x \in a} x = \{0, 2, 4\} \cup \{2, 3, 5, 7\} = \{0, 2, 3, 4, 5, 7\} $$
+Il possède $6$ éléments.
+\end{exemples}
+
+\begin{proposition}[Réunion de deux ensembles]
+\label{prop:reunion_deux_ensembles}
+Étant donné deux ensembles $A$ et $B$, il existe un ensemble unique dont les éléments sont les ensembles qui sont des éléments de $A$ ou de $B$. On le note $A \cup B$. Ainsi :
+$$ \cadre{\forall x, \quad x \in A \cup B \iff x \in A \text{ ou } x \in B} $$
+\end{proposition}
+
+\begin{demonstration}
+Par l'\lien{def:paire_singleton}{axiome de la paire}, on forme l'ensemble $c = \{A, B\}$. Par l'\lien{def:reunion_generale}{axiome de la réunion}, l'ensemble $A \cup B$ n'est autre que la réunion des éléments de la paire $\{A, B\}$ :
+$$ A \cup B = \bigcup_{x \in \{A, B\}} x $$
+L'ensemble $A \cup B$ est unique par l'axiome d'extensionnalité.
+\end{demonstration}
+
+\begin{proposition}[Intersection de deux ensembles]
+\label{prop:intersection_deux_ensembles}
+Contrairement à la réunion, l'intersection peut se définir sans le recours à un nouvel axiome : étant donné deux ensembles $A$ et $B$, il existe un ensemble unique dont les éléments sont les ensembles qui sont à la fois éléments de $A$ et de $B$. On le note $A \cap B$. Ainsi :
+$$ \cadre{\forall x, \quad x \in A \cap B \iff x \in A \text{ et } x \in B} $$
+\end{proposition}
+
+\begin{demonstration}
+Par l'\lien{def:axiome_selection}{axiome de sélection}, on peut définir l'ensemble $A \cap B = \{x \in A \mid x \in B\}$. On a bien :
+$$ \forall x, \quad x \in A \cap B \iff x \in A \text{ et } x \in B $$
+Par l'axiome d'extensionnalité, un tel ensemble est unique.
+\end{demonstration}
+
+\begin{exemples}[Intersection de deux ensembles]
+Soient $A = \{0, 2, 4\}$ et $B = \{2, 3, 5, 7\}$. L'intersection de $A$ et $B$ est $A \cap B = \{2\}$. C'est un singleton.
+\end{exemples}
+
+\begin{proposition}[Généralisation : intersection des éléments d'un ensemble non vide]
+\label{prop:intersection_generale}
+Soit $a$ un ensemble non vide. Il existe un ensemble unique $b$ dont les éléments sont les ensembles qui appartiennent à tous les ensembles de la collection $a$. On l'appelle l'\mot{intersection des éléments de $a$}, et on le note $\bigcap a$ ou $\bigcap\limits_{c \in a} c$ (notation très courante). On a donc :
+$$ \cadre{\forall x, \quad x \in \bigcap_{c \in a} c \iff \forall c \in a, \; x \in c} $$
+\end{proposition}
+
+\begin{demonstration}
+L'ensemble $a$ étant non vide, on choisit $A \in a$ (c'est un ensemble qui compte, c'est-à-dire un élément de $a$). Par l'axiome de sélection, on peut définir l'ensemble $b = \{x \in A \mid \forall c \in a, \; x \in c\}$. L'ensemble $b$ vérifie :
+$$ \forall x, \quad x \in b \iff \forall c \in a, \; x \in c $$
+L'ensemble $b$ est unique par l'axiome d'extensionnalité.
+\end{demonstration}
+
+\begin{theoreme}[Propriétés algébriques de la réunion et de l'intersection]
+\label{thm:prop_reunion_intersection}
+Les propriétés de la réunion sont les suivantes :
+\begin{align*}
+\text{(i)} &\quad A \cup \emptyset = A & \text{(ii)} &\quad A \cup A = A \\
+\text{(iii)} &\quad A \cup B = B \cup A \quad \text{(commutativité)} & \text{(iv)} &\quad (A \cup B) \cup C = A \cup (B \cup C) \quad \text{(associativité)}
+\end{align*}
+Les propriétés de l'intersection sont les suivantes :
+\begin{align*}
+\text{(i)} &\quad A \cap \emptyset = \emptyset & \text{(ii)} &\quad A \cap A = A \\
+\text{(iii)} &\quad A \cap B = B \cap A \quad \text{(commutativité)} & \text{(iv)} &\quad (A \cap B) \cap C = A \cap (B \cap C) \quad \text{(associativité)}
+\end{align*}
+\end{theoreme}
+
+\begin{demonstration}
+Les points (ii), (iii) et (iv) découlent des tautologies :
+\begin{align*}
+(P \text{ ou } P) &\iff P, & (P \text{ et } P) &\iff P \\
+(P \text{ ou } Q) &\iff (Q \text{ ou } P), & (P \text{ et } Q) &\iff (Q \text{ et } P) \\
+(P \text{ ou } Q) \text{ ou } R &\iff P \text{ ou } (Q \text{ ou } R), & (P \text{ et } Q) \text{ et } R &\iff P \text{ et } (Q \text{ et } R)
+\end{align*}
+appliquées aux prédicats $P : x \in A$, $Q : x \in B$, et $R : x \in C$.
+\begin{itemize}
+  \item Pour (i) de la réunion : $\forall x, \; x \in A \cup \emptyset \iff x \in A \text{ ou } x \in \emptyset \iff x \in A$, puisque $x \in \emptyset$ est toujours faux. Donc $A \cup \emptyset = A$.
+  \item Pour (i) de l'intersection : $\forall x, \; x \in A \cap \emptyset \iff x \in A \text{ et } x \in \emptyset \iff x \in \emptyset$, puisque $x \in \emptyset$ est toujours faux. Un argument plus concis consiste à dire que l'inclusion $\emptyset \subset A$ étant vraie, on a $\emptyset \cap A = \emptyset$, en invoquant la proposition suivante.
+\end{itemize}
+\end{demonstration}
+
+\begin{proposition}[Caractérisation de l'inclusion par l'intersection]
+\label{prop:carac_inclusion_inter}
+Soient $A$ et $B$ deux ensembles. On a :
+$$ \cadre{A \cap B = B \iff B \subset A} $$
+\end{proposition}
+
+\begin{demonstration}
+Prouvons cette équivalence par double implication :
+\begin{itemize}
+  \item \cas{($\Longleftarrow$) :} Supposons $B \subset A$. Comme $X \subset Y \implies X \cap Z \subset Y \cap Z$, en intersectant par $B$ on obtient $B \cap B \subset A \cap B$, c'est-à-dire $B \subset A \cap B$. L'inclusion réciproque $A \cap B \subset B$ étant toujours vraie, par double inclusion on en déduit $A \cap B = B$.
+  \item \cas{($\Longrightarrow$) :} Supposons $A \cap B = B$. Comme $A \cap B \subset A$, on a immédiatement $B \subset A$.
+\end{itemize}
+Par double implication, on conclut que $B \subset A \iff A \cap B = B$.
+\end{demonstration}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{L'ensemble des parties d'un ensemble}
+\label{subsec:ensemble_parties}
+
+\subsubsection*{1.3.1. Axiome de l'ensemble des parties}
+
+\begin{definition}[Axiome de l'ensemble des parties]
+\label{def:ensemble_parties}
+Étant donné un ensemble $E$, il existe un ensemble, unique, noté $\mathscr{P}(E)$, dont les éléments sont les parties de $E$ :
+$$ \cadre{\forall E, \; \exists \mathscr{P}, \; \forall x, \quad (x \in \mathscr{P} \iff x \subset E)} $$
+\end{definition}
+
+\begin{exemples}[Exemples d'ensembles des parties]
+\begin{itemize}
+  \item $\mathscr{P}(\emptyset) = \{\emptyset\}$
+  \item $\mathscr{P}(\{a\}) = \big\{\emptyset, \{a\}\big\}$
+  \item $\mathscr{P}(\{a, b\}) = \big\{\emptyset, \{a\}, \{b\}, \{a, b\}\big\}$.
+\end{itemize}
+On notera que $\mathscr{P}(E)$ n'est jamais vide, car l'ensemble vide $\emptyset$ est toujours un élément de $\mathscr{P}(E)$.
+\end{exemples}
+
+\subsubsection*{1.3.2. Passage au complémentaire}
+
+\begin{definition}[Complémentaire d'une partie et différence ensembliste]
+\label{def:complementaire}
+\begin{itemize}
+  \item Pour tout ensemble $E$, et toute partie $A$ de $E$, on appelle \mot{complémentaire de $A$ dans $E$} l'ensemble des éléments de $E$ qui n'appartiennent pas à $A$. On le note $\complement_E^A$ ou $\complement_E A$ ou $E \setminus A$ ou encore $\overline{A}$ (quand $E$ est sous-entendu). Ainsi :
+  $$ \cadre{\complement_E^A = \{x \in E \mid x \notin A\}} $$
+  \item Plus généralement, si $A$ et $B$ sont deux ensembles quelconques, il existe un ensemble unique noté $A \setminus B$, dont les éléments sont ceux de $A$ qui n'appartiennent pas à $B$ :
+  $$ A \setminus B = \{x \in A \mid x \notin B\} $$
+  Si $A$ et $B$ sont deux parties de $E$, on a :
+  $$ A \setminus B = A \cap \complement_E B $$
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.0]
+  % Cadre E
+  \draw[grisbleu, very thick] (-3.2,-1.9) rectangle (3.2,1.9);
+  \node[grisbleu, font=\bfseries] at (2.8, 1.55) {$E$};
+
+  % Hachures pour A \ B = A inter C_E(B)
+  \begin{scope}
+    \clip (-0.8, 0) ellipse (1.6cm and 1.15cm);
+    \fill[bleu!18] (-3,-2) rectangle (3,2);
+    \fill[white] (0.9, 0.15) ellipse (1.45cm and 1.05cm);
+  \end{scope}
+
+  % Contours A et B
+  \draw[bleu, very thick] (-0.8, 0) ellipse (1.6cm and 1.15cm);
+  \draw[bordeaux, very thick] (0.9, 0.15) ellipse (1.45cm and 1.05cm);
+
+  % Légendes extérieures
+  \node[bleu, font=\bfseries] (lblA) at (-2.4, -1.45) {$A$};
+  \draw[->, bleu, thick] (lblA) -- (-1.6, -0.9);
+
+  \node[bordeaux, font=\bfseries] (lblB) at (2.4, -1.45) {$B$};
+  \draw[->, bordeaux, thick] (lblB) -- (1.7, -0.7);
+
+  \node[font=\small] at (0, -2.35) {Zone grisée : $A \setminus B = A \cap \complement_E B$};
+\end{tikzpicture}
+\end{center}
+\end{definition}
+
+\begin{remarque}[Involutivité du passage au complémentaire]
+Il résulte de la tautologie $\neg \neg P \equiv P$ que le complémentaire (dans $E$) du complémentaire (dans $E$) de $A$ est $A$. On dispose ainsi d'une application « passage au complémentaire » $f : \mathscr{P}(E) \longrightarrow \mathscr{P}(E), \; A \longmapsto \complement_E^A$ qui vérifie $f \circ f = \mathrm{id}_{\mathscr{P}(E)}$. On dit que c'est une \mot{involution}. Elle est bijective, et égale à sa bijection réciproque : $f^{-1} = f$.
+\end{remarque}
+
+\begin{theoreme}[Lois de De Morgan]
+\label{thm:de_morgan}
+Soient $A$ et $B$ deux parties d'un ensemble $E$. On a les relations appelées \mot{lois de De Morgan} entre les opérations de réunion, d'intersection et de passage au complémentaire (par rapport à $E$) :
+\begin{align*}
+\complement_E \emptyset &= E & \complement_E E &= \emptyset \\
+\complement_E(A \cup B) &= \complement_E A \cap \complement_E B & \complement_E(A \cap B) &= \complement_E A \cup \complement_E B
+\end{align*}
+\end{theoreme}
+
+\begin{demonstration}
+Elle repose essentiellement sur les tautologies (appelées également lois de De Morgan) $\neg(P \text{ ou } Q) \equiv \neg P \text{ et } \neg Q$, $\neg(P \text{ et } Q) \equiv \neg P \text{ ou } \neg Q$, appliquées aux prédicats $P : x \in A$ et $Q : x \in B$.
+\end{demonstration}
+
+\subsubsection*{1.3.3. Propriétés de la relation d'inclusion dans l'ensemble $\mathscr{P}(E)$}
+
+\begin{proposition}[Relation d'ordre sur $\mathscr{P}(E)$]
+\label{prop:ordre_inclusion}
+Soit $E$ un ensemble, et $\mathscr{P}(E)$ l'ensemble de ses parties. La relation d'inclusion est une \mot{relation d'ordre} sur $\mathscr{P}(E)$, ce qui signifie qu'elle vérifie les trois propriétés suivantes :
+\begin{enumerate}
+  \item \textbf{Réflexivité :} $\forall A, \quad A \subset A$
+  \item \textbf{Antisymétrie :} $\forall A, \; \forall B, \quad A \subset B \text{ et } B \subset A \implies A = B$
+  \item \textbf{Transitivité :} $\forall A, \; \forall B, \; \forall C, \quad (A \subset B \text{ et } B \subset C) \implies A \subset C$
+\end{enumerate}
+\end{proposition}
+
+\begin{demonstration}
+\begin{enumerate}
+  \item Découle de la tautologie $P \implies P$.
+  \item Découle de l'axiome d'extensionnalité (puisque $A \subset B$ et $B \subset A$ équivaut à $\forall x, \; x \in A \iff x \in B$).
+  \item Découle de la tautologie $(P \implies Q \text{ et } Q \implies R) \implies (P \implies R)$, appliquée aux prédicats $P : x \in A$, $Q : x \in B$ et $R : x \in C$.
+\end{enumerate}
+\end{demonstration}
+
+\subsubsection*{1.3.4. Propriétés des deux lois $\cap$ et $\cup$ dans l'ensemble $\mathscr{P}(E)$}
+
+Si $E$ est un ensemble fixé, $\cup$ et $\cap$ définissent deux \mot{lois de composition internes} sur $\mathscr{P}(E)$, c'est-à-dire deux applications de $\mathscr{P}(E) \times \mathscr{P}(E)$ dans $\mathscr{P}(E)$ : $(A, B) \longmapsto A \cup B$ et $(A, B) \longmapsto A \cap B$. Le tableau qui suit résume les propriétés de ces lois, dont certaines viennent d'être démontrées.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Propriété} & \textbf{Intersection $\cap$} & \textbf{Réunion $\cup$} \\
+\hline
+\textbf{Commutativité} & $A \cap B = B \cap A$ & $A \cup B = B \cup A$ \\
+\hline
+\textbf{Associativité} & $A \cap (B \cap C) = (A \cap B) \cap C$ & $A \cup (B \cup C) = (A \cup B) \cup C$ \\
+\hline
+\textbf{Distributivité} & $A \cap (B \cup C) = (A \cap B) \cup (A \cap C)$ & $A \cup (B \cap C) = (A \cup B) \cap (A \cup C)$ \\
+\hline
+\textbf{Idempotence} & $A \cap A = A$ & $A \cup A = A$ \\
+\hline
+\textbf{Élément neutre} & $A \cap E = E \cap A = A$ & $A \cup \emptyset = \emptyset \cup A = A$ \\
+\hline
+\textbf{Élément absorbant} & $A \cap \emptyset = \emptyset \cap A = \emptyset$ & $A \cup E = E \cup A = E$ \\
+\hline
+\textbf{Involution} & \multicolumn{2}{c|}{$A \longmapsto \complement_E^A = \overline{A}$ \qquad $\overline{\overline{A}} = A$} \\
+\hline
+\textbf{Lois de De Morgan} & $\complement_E(A \cap B) = \complement_E A \cup \complement_E B$ & $\complement_E(A \cup B) = \complement_E A \cap \complement_E B$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{demonstration}
+Prouvons $A \cap (B \cup C) = (A \cap B) \cup (A \cap C)$. On voit qu'il s'agit essentiellement de prouver la tautologie :
+$$ P \text{ et } (Q \text{ ou } R) \equiv (P \text{ et } Q) \text{ ou } (P \text{ et } R) $$
+et de l'appliquer aux prédicats $P : x \in A$, $Q : x \in B$, et $R : x \in C$. Pour prouver la tautologie, il suffit de dresser la table de vérité des deux propositions (ce qui revient à faire une disjonction de cas).
+
+La deuxième propriété de distributivité est une conséquence de la première. En effet, on vient de prouver que, pour tout $A, B$ et $C$, on a :
+$$ \overline{A} \cap (\overline{B} \cup \overline{C}) = (\overline{A} \cap \overline{B}) \cup (\overline{A} \cap \overline{C}) $$
+et donc :
+$$ \overline{\overline{A} \cap (\overline{B} \cup \overline{C})} = \overline{(\overline{A} \cap \overline{B}) \cup (\overline{A} \cap \overline{C})} $$
+ce qui donne, en utilisant les lois de De Morgan et l'involutivité de $A \longmapsto \overline{A}$ :
+$$ A \cup (B \cap C) = (A \cup B) \cap (A \cup C) $$
+\end{demonstration}
+
+\begin{proposition}[Généralisation de la distributivité]
+\label{prop:distributivite_generalisee}
+Si $(B_i)_{i \in I}$ est une famille d'ensembles et $A$ est un ensemble, on a :
+$$ A \cap \bigcup_{i \in I} B_i = \bigcup_{i \in I} (A \cap B_i) \qquad \text{et} \qquad A \cup \bigcap_{i \in I} B_i = \bigcap_{i \in I} (A \cup B_i) $$
+\end{proposition}
+
+\subsubsection*{1.3.5. Différence symétrique}
+
+\begin{definition}[Différence symétrique]
+\label{def:difference_symetrique}
+Soient $A$ et $B$ deux ensembles. La \mot{différence symétrique} de $A$ et $B$ est l'ensemble, noté $A \Delta B$, des éléments qui appartiennent ou bien à $A$ ou bien à $B$ (« ou » exclusif), mais pas à l'intersection de $A$ et $B$. On a donc :
+$$ \cadre{A \Delta B = (A \setminus B) \cup (B \setminus A) = (A \cup B) \setminus (A \cap B)} $$
+
+\begin{center}
+\begin{tikzpicture}[scale=1.0]
+  % Hachures A \Delta B
+  \begin{scope}
+    \clip (-0.85, 0) ellipse (1.6cm and 1.15cm);
+    \fill[bleu!18] (-3,-2) rectangle (3,2);
+    \fill[white] (0.85, 0) ellipse (1.6cm and 1.15cm);
+  \end{scope}
+  \begin{scope}
+    \clip (0.85, 0) ellipse (1.6cm and 1.15cm);
+    \fill[bleu!18] (-3,-2) rectangle (3,2);
+    \fill[white] (-0.85, 0) ellipse (1.6cm and 1.15cm);
+  \end{scope}
+
+  % Contours A et B
+  \draw[bleu, very thick] (-0.85, 0) ellipse (1.6cm and 1.15cm);
+  \draw[bordeaux, very thick] (0.85, 0) ellipse (1.6cm and 1.15cm);
+
+  % Légendes extérieures
+  \node[bleu, font=\bfseries] (lblA) at (-2.3, -1.45) {$A$};
+  \draw[->, bleu, thick] (lblA) -- (-1.6, -0.9);
+
+  \node[bordeaux, font=\bfseries] (lblB) at (2.3, -1.45) {$B$};
+  \draw[->, bordeaux, thick] (lblB) -- (1.6, -0.9);
+
+  \node[font=\small] at (0, -1.8) {Zone grisée : $A \Delta B = (A \cup B) \setminus (A \cap B)$};
+\end{tikzpicture}
+\end{center}
+\end{definition}
+
+\begin{proposition}[Associativité et stabilité par passage au complémentaire de $\Delta$]
+\label{prop:associativite_delta}
+Pour tous ensembles $A, B, C$ (parties d'un ensemble $E$ pour la seconde égalité) :
+\begin{enumerate}
+  \item La loi $\Delta$ est \mot{associative} (et commutative) : $A \Delta (B \Delta C) = (A \Delta B) \Delta C$.
+  \item $\overline{A} \Delta \overline{B} = A \Delta B$.
+\end{enumerate}
+\end{proposition}
+
+\begin{demonstration}
+\begin{enumerate}
+  \item \textbf{Associativité de $\Delta$ :}
+  \begin{itemize}
+    \item \cas{Première preuve (calcul avec les symboles $\cup$ et $\cap$) :} En travaillant dans un ensemble $E$ contenant $A, B, C$ (par exemple $E = A \cup B \cup C$), on réapplique la définition :
+    $$ (A \Delta B) \Delta C = \big((A \cap \overline{B}) \cup (B \cap \overline{A})\big) \Delta C = \Big(\big((A \cap \overline{B}) \cup (B \cap \overline{A})\big) \cap \overline{C}\Big) \cup \Big(C \cap \overline{(A \cap \overline{B}) \cup (B \cap \overline{A})}\Big) $$
+    Or, d'après les lois de De Morgan et la distributivité :
+    $$ \overline{(A \cap \overline{B}) \cup (B \cap \overline{A})} = (\overline{A} \cup B) \cap (\overline{B} \cup A) = (\overline{A} \cap \overline{B}) \cup (A \cap B) $$
+    Donc :
+    $$ (A \Delta B) \Delta C = (A \cap \overline{B} \cap \overline{C}) \cup (B \cap \overline{A} \cap \overline{C}) \cup (C \cap \overline{A} \cap \overline{B}) \cup (C \cap A \cap B) $$
+    On obtient le même résultat à partir de $A \Delta (B \Delta C) = (B \Delta C) \Delta A$, par permutation cyclique des lettres $A, B, C$ et commutativité de $\cap$ et $\cup$.
+    \item \cas{Deuxième preuve :} On établit la table de vérité de « $x \in (A \Delta B) \Delta C$ » en fonction de $x \in A$, $x \in B$ et $x \in C$.
+    \item \cas{Troisième preuve (illustration patatoïdale) :} Les éléments de $(A \Delta B) \Delta C$ sont ceux appartenant à exactement un ou aux trois ensembles $A, B, C$.
+  \end{itemize}
+
+  \begin{center}
+  \begin{tikzpicture}[scale=0.95]
+    % A : (-0.75, -0.45), B : (0.75, -0.45), C : (0, 0.85), rayon 1.25
+    \def\rad{1.25}
+    \coordinate (cA) at (-0.75, -0.45);
+    \coordinate (cB) at (0.75, -0.45);
+    \coordinate (cC) at (0, 0.85);
+
+    % Remplissage de A \ (B U C)
+    \begin{scope}
+      \clip (cA) circle (\rad);
+      \fill[bleu!18] (-3,-3) rectangle (3,3);
+      \fill[white] (cB) circle (\rad);
+      \fill[white] (cC) circle (\rad);
+    \end{scope}
+    % Remplissage de B \ (A U C)
+    \begin{scope}
+      \clip (cB) circle (\rad);
+      \fill[bleu!18] (-3,-3) rectangle (3,3);
+      \fill[white] (cA) circle (\rad);
+      \fill[white] (cC) circle (\rad);
+    \end{scope}
+    % Remplissage de C \ (A U B)
+    \begin{scope}
+      \clip (cC) circle (\rad);
+      \fill[bleu!18] (-3,-3) rectangle (3,3);
+      \fill[white] (cA) circle (\rad);
+      \fill[white] (cB) circle (\rad);
+    \end{scope}
+    % Remplissage de A \cap B \cap C
+    \begin{scope}
+      \clip (cA) circle (\rad);
+      \clip (cB) circle (\rad);
+      \clip (cC) circle (\rad);
+      \fill[bleu!28] (-3,-3) rectangle (3,3);
+    \end{scope}
+
+    % Contours
+    \draw[bleu, very thick] (cA) circle (\rad);
+    \draw[bordeaux, very thick] (cB) circle (\rad);
+    \draw[vert, very thick] (cC) circle (\rad);
+
+    % Étiquettes des cercles (placées à l'extérieur)
+    \node[bleu, font=\bfseries] at (-2.25, -0.6) {$A$};
+    \node[bordeaux, font=\bfseries] at (2.25, -0.6) {$B$};
+    \node[vert, font=\bfseries] at (0, 2.35) {$C$};
+
+    % Légendes pointant vers les 4 zones grisées
+    \node[font=\footnotesize] (z1) at (-2.85, 0.9) {$A \cap \overline{B} \cap \overline{C}$};
+    \draw[->, grisbleu, thick] (z1) -- (-1.35, -0.15);
+
+    \node[font=\footnotesize] (z2) at (2.85, 0.9) {$B \cap \overline{A} \cap \overline{C}$};
+    \draw[->, grisbleu, thick] (z2) -- (1.35, -0.15);
+
+    \node[font=\footnotesize] (z3) at (2.5, 2.0) {$C \cap \overline{A} \cap \overline{B}$};
+    \draw[->, grisbleu, thick] (z3) -- (0.35, 1.35);
+
+    \node[font=\footnotesize] (z4) at (0, -2.1) {$A \cap B \cap C$};
+    \draw[->, grisbleu, thick] (z4) -- (0, -0.05);
+  \end{tikzpicture}
+  \end{center}
+
+  \item \textbf{Calcul de $\overline{A} \Delta \overline{B}$ :}
+  On a :
+  $$ \overline{A} \Delta \overline{B} = \big(\overline{A} \cap \overline{\overline{B}}\big) \cup \big(\overline{B} \cap \overline{\overline{A}}\big) = (\overline{A} \cap B) \cup (\overline{B} \cap A) = (A \cap \overline{B}) \cup (B \cap \overline{A}) = A \Delta B $$
+\end{enumerate}
+\end{demonstration}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Paires, couples. Produit cartésien}
+\label{subsec:paires_couples_cartesien}
+
+\begin{definition}[Couple]
+\label{def:couple}
+Soient $a$ et $b$ deux ensembles. On appelle \mot{couple} ordonné de $a$ (en premier lieu) et de $b$ (en second) la paire formée par le singleton $\{a\}$ et la paire $\{a, b\}$ (contrairement à une paire qui n'est pas ordonnée, un couple est ordonné). Ce couple est noté $(a, b)$ :
+$$ \cadre{(a, b) = \big\{\{a\}, \{a, b\}\big\}} $$
+\end{definition}
+
+\begin{remarque}[Finalité de la définition de Kuratowski]
+La définition d'un couple $(a, b)$ peut paraître alambiquée. Au fond, il s'agit simplement d'une façon astucieuse de définir la notion de couple ordonné, de manière à avoir la propriété fondamentale :
+$$ \forall x, y, a, b, \quad (x, y) = (a, b) \iff x = a \text{ et } y = b $$
+\end{remarque}
+
+\begin{theoreme}[Propriété caractéristique des couples]
+\label{thm:egalite_couples}
+$$ \cadre{(x, y) = (a, b) \iff x = a \text{ et } y = b} $$
+\end{theoreme}
+
+\begin{demonstration}
+Seule l'implication $(x, y) = (a, b) \implies x = a \text{ et } y = b$ mérite une démonstration. On suppose donc que $(x, y) = (a, b)$, et on raisonne par disjonction de cas :
+\begin{enumerate}
+  \item \cas{1\up{er} cas : $a \neq b$.}
+  De $\big\{\{x\}, \{x, y\}\big\} = \big\{\{a\}, \{a, b\}\big\}$ et de l'axiome d'extensionnalité, on déduit que $\{x\} = \{a\}$ ou $\{x\} = \{a, b\}$. Mais le second cas est exclu car sinon (preuve par l'absurde) on aurait $x = a = b$, donc $a = b$, ce qui est faux. Donc $\{x\} = \{a\}$, et par extensionnalité, $x = a$.
+
+  D'autre part, puisque $\{a, b\} \neq \{x\}$, on a $\{a, b\} = \{x, y\}$, i.e. $\{a, b\} = \{a, y\}$. On ne peut avoir $y = a$ (sans quoi $a = b = y$, qui est faux), donc $y = b$. Ainsi, on a $x = a$ et $y = b$.
+
+  \item \cas{2\up{nd} cas : $a = b$.}
+  Alors $\{a, b\} = \{a, a\} = \{a\}$ est un singleton, donc $\big\{\{a\}, \{a, b\}\big\} = \big\{\{a\}, \{a\}\big\} = \big\{\{a\}\big\}$.
+
+  De $\big\{\{x\}, \{x, y\}\big\} = \big\{\{a\}\big\}$, on déduit que $\{x\} = \{x, y\} = \{a\}$, donc $x = y = a$. Comme $a = b$, on a bien $x = a$ et $y = b$.
+\end{enumerate}
+Dans les deux cas, on a $(x, y) = (a, b) \implies x = a \text{ et } y = b$.
+\end{demonstration}
+
+\begin{theoreme}[Produit cartésien de deux ensembles]
+\label{thm:produit_cartesien}
+Soient $A$ et $B$ deux ensembles. Il existe un ensemble unique, noté $A \times B$, formé de tous les couples ordonnés $(a, b)$, avec $a \in A$ et $b \in B$. Cet ensemble est appelé \mot{ensemble produit} des ensembles $A$ et $B$.
+\end{theoreme}
+
+\begin{demonstration}
+Par définition, un couple ordonné $(a, b) = \big\{\{a\}, \{a, b\}\big\}$ est un ensemble dont les éléments, $\{a\}$ et $\{a, b\}$, sont des parties de $A \cup B$ ($\{a\} \subset A \cup B$ et $\{a, b\} \subset A \cup B$, donc $\{a\} \in \mathscr{P}(A \cup B)$ et $\{a, b\} \in \mathscr{P}(A \cup B)$).
+
+Par suite, $\big\{\{a\}, \{a, b\}\big\} \subset \mathscr{P}(A \cup B)$, c'est-à-dire $(a, b) \in \mathscr{P}\big(\mathscr{P}(A \cup B)\big)$. Ainsi, on peut définir par l'\lien{def:axiome_selection}{axiome de sélection} :
+$$ A \times B = \Big\{ z \in \mathscr{P}\big(\mathscr{P}(A \cup B)\big) \;\Big|\; \exists a \in A, \; \exists b \in B, \; z = \big\{\{a\}, \{a, b\}\big\} \Big\} $$
+D'après l'axiome de sélection et l'axiome d'extensionnalité, $A \times B$ est bien un ensemble unique.
+\end{demonstration}
+
+\begin{remarque}[Produits finis et puissance cartésienne]
+\begin{enumerate}
+  \item On vérifie facilement qu'en posant $(a, b, c) = \big((a, b), c\big)$, alors, pour tous $x \in E, a \in E, y \in F, b \in F, z \in G, c \in G$, l'égalité $(a, b, c) = (x, y, z)$ est équivalente aux trois égalités $x = a$, $y = b$ et $z = c$.
+
+  Par définition, le produit $E \times F \times G$ est égal à $(E \times F) \times G$. On peut de même définir le produit de plusieurs ensembles. On aurait pu également définir $E \times F \times G$ comme $E \times (F \times G)$. Les ensembles $(E \times F) \times G$ et $E \times (F \times G)$ sont différents, mais il existe une « bijection naturelle\footnote{Le terme « naturel » a un sens précis dans le langage des catégories, que nous ne préciserons pas dans ce cours.} » entre eux : il s'agit de l'application $f : (E \times F) \times G \longrightarrow E \times (F \times G), \; \big((a, b), c\big) \longmapsto \big(a, (b, c)\big)$. Pour cette raison, on identifie $(E \times F) \times G$ et $E \times (F \times G)$, et on dit que le produit cartésien est \mot{associatif}.
+  \item Les produits $E \times E$, $E \times E \times E$, etc., se notent $E^2$, $E^3$, etc. Plus généralement, $E^n$ désigne la \mot{puissance cartésienne $n$-ième} de $E$.
+\end{enumerate}
+\end{remarque}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Réunion disjointe}
+\label{subsec:reunion_disjointe}
+
+\begin{definition}[Réunion disjointe]
+\label{def:reunion_disjointe}
+Étant donné deux ensembles $A$ et $B$, on appelle \mot{réunion disjointe} de $A$ et de $B$ l'ensemble :
+$$ \cadre{A \sqcup B = (A \times \{0\}) \cup (B \times \{1\})} $$
+Puisque $1 \neq 0$, l'intersection de $A \times \{0\}$ et de $B \times \{1\}$ est vide (d'après le \lien{thm:egalite_couples}{théorème caractéristique des couples}). La réunion disjointe est donc une construction qui permet de réunir deux ensembles en les \mot{rendant disjoints}, même s'ils possèdent des éléments communs (comme le ferait l'ensemble $\R \times \{0\} \cup \R \times \{1\}$ pour deux copies de $\R$).
+
+\begin{center}
+\begin{tikzpicture}[scale=1.0]
+  % Axes
+  \draw[->, thick] (0,-0.4) -- (0,2.2);
+  \draw[->, thick] (-0.4,0) -- (5.2,0);
+
+  % Graduations 0 et 1 sur l'axe vertical
+  \node[left] at (-0.1, 0.35) {$0$};
+  \draw[thick] (-0.08, 0.35) -- (0.08, 0.35);
+
+  \node[left] at (-0.1, 1.45) {$1$};
+  \draw[thick] (-0.08, 1.45) -- (0.08, 1.45);
+
+  % Segments A x {0} et B x {1}
+  \draw[bleu, very thick] (0.6, 0.35) -- (4.4, 0.35);
+  \node[bleu, font=\bfseries, right] at (4.5, 0.35) {$A \times \{0\}$};
+
+  \draw[bordeaux, very thick] (0.6, 1.45) -- (4.4, 1.45);
+  \node[bordeaux, font=\bfseries, right] at (4.5, 1.45) {$B \times \{1\}$};
+\end{tikzpicture}
+\end{center}
+\end{definition}
+
+%==================================================================
+% II - FONCTIONS, APPLICATIONS
+%==================================================================
+\newpage
+\section{Fonctions, applications}
+\label{sec:fonctions_applications}
+
+\subsection{Définitions}
+\label{subsec:definitions_applications}
+
+\begin{definition}[Graphe, fonction, application]
+\label{def:graphe_application}
+\begin{enumerate}
+  \item Soient $E$ et $F$ deux ensembles. On appelle \mot{graphe} de $E$ dans $F$ toute partie $\Gamma$ de $E \times F$ (c'est-à-dire $\Gamma \subset E \times F$).
+  \item Une \mot{application} (ou \mot{fonction}) est un triplet $f = (E, F, \Gamma)$ où $\Gamma$ est un graphe de $E$ vers $F$ tel que, pour tout $x \in E$, il existe un unique $y \in F$ tel que $(x, y)$ appartienne à $\Gamma$ :
+  $$ \cadre{\forall x \in E, \; \exists ! y \in F, \quad (x, y) \in \Gamma} $$
+  On dit aussi que $f$ est une \mot{application de $E$ dans $F$} ou de $E$ vers $F$. Un graphe $\Gamma$ tel que $(E, F, \Gamma)$ soit une fonction est appelé \mot{graphe fonctionnel}.
+\end{enumerate}
+
+Avec les notations de la définition qui précède :
+\begin{itemize}
+  \item $E$ est l'\mot{ensemble de départ} ou l'\mot{ensemble de définition} de $f$.
+  \item $F$ est l'\mot{ensemble d'arrivée} de $f$.
+  \item Pour tout $x \in E$, l'unique $y \in F$ tel que $(x, y)$ appartienne à $\Gamma$ est l'\mot{image de $x$ par $f$}, et se note $f(x)$.
+  \item $\Gamma$ est le \mot{graphe} de $f$. On a :
+  $$ \Gamma = \big\{(x, f(x)), \; x \in E\big\} = \big\{(x, y) \in E \times F \mid y = f(x)\big\} $$
+  \item Si $y$ est un élément de $F$, on dit qu'un élément $x \in E$ est un \mot{antécédent} de $y$ par $f$ si $f(x) = y$. Un élément $y \in F$ peut ne posséder aucun antécédent, et peut posséder plusieurs antécédents.
+\end{itemize}
+\end{definition}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+  % Gauche : Graphe non fonctionnel
+  \begin{scope}[shift={(-3.8, 0)}]
+    \draw[->, thick] (0,0) -- (3.8,0) node[below left] {$E$};
+    \draw[->, thick] (0,0) -- (0,3.2) node[below left] {$F$};
+
+    % Courbe avec boucle (non fonctionnelle)
+    \draw[bordeaux, very thick] (0.3, 0.7) .. controls (1.2, 2.3) and (2.4, 2.2) .. (2.1, 1.5)
+      .. controls (1.9, 1.1) and (1.4, 1.5) .. (1.8, 2.1)
+      .. controls (2.2, 2.5) and (2.9, 2.6) .. (3.3, 2.8);
+
+    % Droite verticale montrant 3 intersections
+    \draw[grisbleu, dashed, thick] (1.85, 0) -- (1.85, 2.7);
+    \node[below, font=\footnotesize] at (1.85, 0) {$x$};
+    \fill[bordeaux] (1.85, 2.09) circle (1.8pt);
+    \fill[bordeaux] (1.85, 1.32) circle (1.8pt);
+    \fill[bordeaux] (1.85, 2.20) circle (1.8pt);
+
+    \node[bordeaux, font=\bfseries] at (3.0, 2.35) {$\Gamma$};
+    \node[align=center, font=\footnotesize] at (1.9, -0.85) {\textbf{Graphe non fonctionnel}\\(plusieurs ordonnées pour un même $x$)};
+  \end{scope}
+
+  % Droite : Graphe fonctionnel
+  \begin{scope}[shift={(2.2, 0)}]
+    \draw[->, thick] (0,0) -- (3.8,0) node[below left] {$E$};
+    \draw[->, thick] (0,0) -- (0,3.2) node[below left] {$F$};
+
+    % Courbe fonctionnelle
+    \draw[bleu, very thick] (0.3, 1.3) .. controls (1.1, 2.4) and (1.8, 0.7) .. (2.6, 1.2)
+      .. controls (3.0, 1.45) and (3.2, 2.1) .. (3.4, 2.6);
+
+    % Point (x,y)
+    \draw[grisbleu, dashed] (1.3, 0) node[below, font=\footnotesize, black] {$x$} -- (1.3, 1.62) -- (0, 1.62) node[left, font=\footnotesize, black] {$y$};
+    \fill[bleu] (1.3, 1.62) circle (2pt);
+    \node[bleu, font=\footnotesize, above right] at (1.3, 1.62) {$(x, y)$};
+
+    \node[bleu, font=\bfseries] at (3.1, 2.55) {$\Gamma$};
+    \node[align=center, font=\footnotesize] at (1.9, -0.85) {\textbf{Graphe fonctionnel}\\(définit une application)};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+Au lieu de dire « soit $f$ une application de $E$ dans $F$ », on emploiera souvent les phrases suivantes : « soit une application $f : E \longrightarrow F$ » ou encore « soit $f : E \to F$ ». Lorsque l'image $f(x)$ est donnée par une formule que l'on veut préciser, on notera « $f : E \longrightarrow F, \; x \longmapsto f(x)$ » où, en lieu et place de $f(x)$, on indique la formule qui définit $f(x)$.
+
+\begin{remarque}[Distinction entre fonction et application]
+Il arrive que l'on distingue les notions de \mot{fonction} et d'\mot{application}, en appelant fonction (notion légèrement plus générale) un triplet $(E, F, \Gamma)$ vérifiant uniquement l'unicité de l'image :
+$$ \forall x \in E, \; \forall y \in F, \; \forall z \in F, \quad (x, y) \in \Gamma \text{ et } (x, z) \in \Gamma \implies y = z $$
+L'ensemble des éléments $x \in E$ tels qu'il existe un élément $y$ (unique, d'après la définition) de $F$ vérifiant $(x, y) \in \Gamma$ est appelé le \mot{domaine de définition} de $f$. On le note $\D_f$.
+
+Une \mot{application} de $E$ dans $F$ est alors une fonction $(E, F, \Gamma)$ dont le domaine de définition est $E$ ($\D_f = E$).
+
+\textbf{Exemples :}
+\begin{itemize}
+  \item $f : \R \longrightarrow \R, \; x \longmapsto \ln(x)$ est une \mot{fonction} (son domaine de définition est $\D_f = \R_+^* \neq \R$).
+  \item $f : \R_+^* \longrightarrow \R, \; x \longmapsto \ln(x)$ est une \mot{application}.
+\end{itemize}
+
+Toutefois, l'usage en Analyse est d'utiliser le terme de fonction dans le sens d'application. Ainsi, on parlera de fonctions d'une variable réelle, de fonctions numériques, de fonctions d'une variable complexe, etc. Signalons que \textit{Bourbaki} ne distingue pas les notions d'applications et de fonctions, et utilise ces termes de façon synonyme. Cependant, il utilise plus volontiers le terme « application » quand il veut préciser les domaines de départ et d'arrivée de la fonction, dans des expressions comme « soit $f$ une application de $E$ dans $F$ ».
+\end{remarque}
+
+\begin{theoreme}[Ensemble des applications de $E$ dans $F$]
+\label{thm:ensemble_applications}
+Soient $E$ et $F$ deux ensembles. La collection de toutes les applications de $E$ dans $F$ est un ensemble noté $\mathscr{F}(E, F)$ ou $F^E$.
+\end{theoreme}
+
+\begin{demonstration}
+Un graphe fonctionnel de $E$ dans $F$ est une partie de $E \times F$ satisfaisant à une certaine propriété (un triplet $f = (E, F, \Gamma)$ étant entièrement déterminé par le choix de $\Gamma$ dès que $E$ et $F$ sont fixés). Par suite, l'ensemble des graphes fonctionnels :
+$$ \big\{ \Gamma \in \mathscr{P}(E \times F) \;\big|\; \Gamma \text{ est un graphe fonctionnel de } E \text{ dans } F \big\} $$
+est bien un ensemble, d'après l'\lien{def:axiome_selection}{axiome de sélection}. C'est l'ensemble des applications de $E$ dans $F$.
+\end{demonstration}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Composition des applications}
+\label{subsec:composition_applications}
+
+\begin{definition}[Composition des applications]
+\label{def:composition}
+Soit $f = (E, F, \Gamma)$ une application de $E$ dans $F$ et $g = (F, G, \Delta)$ une application de $F$ dans $G$. On note $g \circ f$ le triplet $(E, G, \Theta)$ où $\Theta$ est le graphe de $E$ vers $G$ défini par :
+\begin{align*}
+\forall x \in E, \; \forall z \in G, \quad (x, z) \in \Theta &\iff \exists y \in F, \; (x, y) \in \Gamma \text{ et } (y, z) \in \Delta \\
+&\iff \exists y \in F, \; y = f(x) \text{ et } z = g(y) \\
+&\iff z = g\big(f(x)\big) \quad \text{(l'unique } y = f(x) \text{ existe)}
+\end{align*}
+Ainsi, $g \circ f$ est une application de $E$ dans $G$, appelée \mot{application composée} de $g$ et de $f$.
+\end{definition}
+
+\begin{proposition}[Associativité et élément neutre de la composition]
+\label{prop:associativite_composition}
+\begin{enumerate}
+  \item \textbf{Associativité :} La composition des applications est \mot{associative}. Si $f : E \longrightarrow F$, $g : F \longrightarrow G$ et $h : G \longrightarrow H$ sont trois applications, on a :
+  $$ h \circ (g \circ f) = (h \circ g) \circ f $$
+  On note alors $h \circ g \circ f = h \circ (g \circ f) = (h \circ g) \circ f$.
+  \item \textbf{Identité :} L'application $\mathrm{id}_F : x \in F \longmapsto x \in F$, appelée \mot{identité de $F$}, est un élément neutre à gauche :
+  $$ \forall f : E \longrightarrow F, \quad \mathrm{id}_F \circ f = f $$
+  et neutre à droite :
+  $$ \forall g : F \longrightarrow G, \quad g \circ \mathrm{id}_F = g $$
+\end{enumerate}
+\end{proposition}
+
+\begin{demonstration}
+\begin{enumerate}
+  \item Notons que $h \circ (g \circ f)$ et $(h \circ g) \circ f$ sont deux applications de $E$ dans $H$. De plus, pour tout $x \in E$ :
+  $$ \big(h \circ (g \circ f)\big)(x) = h\big((g \circ f)(x)\big) = h\big(g(f(x))\big) $$
+  et
+  $$ \big((h \circ g) \circ f\big)(x) = (h \circ g)\big(f(x)\big) = h\big(g(f(x))\big) = \big(h \circ (g \circ f)\big)(x) $$
+  D'où l'égalité $h \circ (g \circ f) = (h \circ g) \circ f$.
+  \item Évident.
+\end{enumerate}
+\end{demonstration}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Image directe d'une partie}
+\label{subsec:image_directe}
+
+\begin{definition}[Image directe]
+\label{def:image_directe}
+Soit $f : E \longrightarrow F$ une application de $E$ dans $F$, et $A$ une partie de $E$ ($A \subset E$). On appelle \mot{image directe de $A$ par $f$} la partie de $F$, notée $f(A)$, formée de tous les éléments de $F$ qui sont effectivement atteints par $f$ en partant de $A$ :
+$$ \cadre{f(A) = \{ y \in F \mid \exists x \in A, \; y = f(x) \} = \{ f(x) ; \; x \in A \}} $$
+À $f$ on associe l'application « \mot{image directe par $f$} », définie par :
+$$ f_* : \mathscr{P}(E) \longrightarrow \mathscr{P}(F), \quad A \longmapsto f(A) $$
+
+\begin{center}
+\begin{tikzpicture}[scale=1.0]
+  % Ensembles E et F
+  \draw[bleu, very thick] (-2.5, 0) ellipse (1.35cm and 1.9cm);
+  \draw[bordeaux, very thick] (2.5, 0) ellipse (1.35cm and 1.9cm);
+
+  % Sous-ensembles A et f(A)
+  \draw[vert, very thick, fill=vert!12] (-2.5, 0.55) ellipse (0.75cm and 0.7cm);
+  \draw[orange, very thick, fill=orange!15] (2.5, 0.65) ellipse (0.75cm and 0.6cm);
+
+  % Éléments et flèches
+  \fill (-2.6, 0.8) circle (1.5pt);
+  \fill (-2.4, 0.3) circle (1.5pt);
+  \fill (-2.7, -0.55) circle (1.5pt);
+  \fill (-2.2, -1.1) circle (1.5pt);
+
+  \fill (2.5, 0.85) circle (1.5pt);
+  \fill (2.4, 0.45) circle (1.5pt);
+  \fill (2.6, -0.35) circle (1.5pt);
+  \fill (2.3, -0.9) circle (1.5pt);
+
+  \draw[->, grisbleu, thick] (-2.6, 0.8) -- (2.45, 0.85);
+  \draw[->, grisbleu, thick] (-2.4, 0.3) -- (2.35, 0.45);
+  \draw[->, grisbleu, thick] (-2.7, -0.55) -- (2.55, -0.35);
+  \draw[->, grisbleu, thick] (-2.2, -1.1) -- (2.25, -0.9);
+
+  % Étiquettes extérieures propres
+  \node[bleu, font=\bfseries] at (-2.5, -2.25) {$E$};
+  \node[bordeaux, font=\bfseries] at (2.5, -2.25) {$F$};
+
+  \node[vert, font=\bfseries] (lblA) at (-4.35, 0.75) {$A$};
+  \draw[->, vert, thick] (lblA) -- (-3.25, 0.65);
+
+  \node[orange!85!black, font=\bfseries] (lblfA) at (4.45, 0.75) {$f(A)$};
+  \draw[->, orange!85!black, thick] (lblfA) -- (3.25, 0.7);
+
+  \node[font=\bfseries] at (0, 2.05) {$f$};
+  \draw[->, thick] (-1.2, 1.75) to[bend left=20] (1.2, 1.75);
+\end{tikzpicture}
+\end{center}
+\end{definition}
+
+\begin{proposition}[Propriétés de l'image directe]
+\label{prop:proprietes_image_directe}
+Soit $f : E \longrightarrow F$ une application. On a les propriétés suivantes :
+\begin{align*}
+\text{(i)} &\quad f(\emptyset) = \emptyset, \qquad f(\{x\}) = \{f(x)\} \\
+\text{(ii)} &\quad \forall A \subset E, \quad A \neq \emptyset \implies f(A) \neq \emptyset \\
+\text{(iii)} &\quad \forall A \subset E, \; \forall A' \subset E, \quad A \subset A' \implies f(A) \subset f(A') \quad \text{(croissance de l'image directe)} \\
+\text{(iv)} &\quad \forall A \subset E, \; \forall A' \subset E, \quad f(A \cup A') = f(A) \cup f(A') \\
+\text{(v)} &\quad \forall A \subset E, \; \forall A' \subset E, \quad f(A \cap A') \subset f(A) \cap f(A')
+\end{align*}
+\end{proposition}
+
+\begin{demonstration}
+\begin{itemize}
+  \item \textbf{(ii)} Supposons $A \neq \emptyset$. Alors on peut choisir $x \in A$, et en posant $y = f(x)$ on a $y \in f(A)$. Donc $f(A) \neq \emptyset$.
+  \item \textbf{(iii)} Supposons $A \subset A'$. Pour tout $y \in F$ :
+  $$ y \in f(A) \implies \exists x \in A, \; y = f(x) \xRightarrow{A \subset A'} \exists x \in A', \; y = f(x) \implies y \in f(A') $$
+  Donc $f(A) \subset f(A')$.
+  \item \textbf{(iv)} Pour tout $y \in F$, on passe par la définition en revenant à la notation :
+  \begin{align*}
+  y \in f(A \cup A') &\iff \exists x \in A \cup A', \; y = f(x) \\
+  &\iff \exists x, \; (x \in A \text{ ou } x \in A') \text{ et } y = f(x) \\
+  &\iff (\exists x \in A, \; y = f(x)) \text{ ou } (\exists x \in A', \; y = f(x)) \\
+  &\iff y \in f(A) \text{ ou } y \in f(A') \iff y \in f(A) \cup f(A')
+  \end{align*}
+  Donc $f(A \cup A') = f(A) \cup f(A')$.
+  \item \textbf{(v)} On a $A \cap A' \subset A$, donc $f(A \cap A') \subset f(A)$ d'après la propriété (iii). De même $A \cap A' \subset A'$, donc $f(A \cap A') \subset f(A')$. Par conséquent, $f(A \cap A') \subset f(A) \cap f(A')$.
+\end{itemize}
+\end{demonstration}
+
+\begin{remarque}[Non-égalité en général pour l'intersection]
+L'inclusion $f(A \cap A') \subset f(A) \cap f(A')$ peut être \mot{stricte} (en particulier lorsque deux antécédents distincts ont la même image).
+\end{remarque}
+
+\begin{exemples}[Stricte inclusion pour l'image directe d'une intersection]
+Soit $f : \R \longrightarrow \R, \; x \longmapsto x^2$.
+\begin{itemize}
+  \item Posons $A = [-2, 4]$ et $A' = [-4, 2]$. On a $A \cap A' = [-2, 2]$. Alors $f(A \cap A') = [0, 4]$ et $f(A) = [0, 16] = f(A')$, donc l'inclusion $[0, 4] = f(A \cap A') \subset f(A) \cap f(A') = [0, 16]$ est stricte.
+  \item Posons $A = \{1\}$ et $A' = \{-1\}$. Donc $A \cap A' = \emptyset$. Mais $f(A) \cap f(A') = \{1\}$, donc l'inclusion $\emptyset = f(A \cap A') \subset f(A) \cap f(A') = \{1\}$ est stricte.
+\end{itemize}
+\end{exemples}
+
+\begin{proposition}[Image directe et composition]
+\label{prop:image_directe_composition}
+Soient $f : E \longrightarrow F$ et $g : F \longrightarrow G$ deux applications. Pour toute partie $A$ de $E$, on a :
+$$ \cadre{(g \circ f)(A) = g\big(f(A)\big)} $$
+\end{proposition}
+
+\begin{demonstration}
+Prouvons cette égalité ensembliste par double inclusion :
+\begin{itemize}
+  \item \cas{Inclusion $(g \circ f)(A) \subset g\big(f(A)\big)$ :} Soit $z \in (g \circ f)(A)$. Il existe $x \in A$ tel que :
+  $$ z = (g \circ f)(x) = g\big(f(x)\big) $$
+  Posons $y = f(x)$. Puisque $x \in A$, on a $y \in f(A)$. Donc il existe $y \in f(A)$ tel que $z = g(y)$, d'où $z \in g\big(f(A)\big)$. Ainsi, $(g \circ f)(A) \subset g\big(f(A)\big)$.
+
+  \item \cas{Inclusion réciproque $g\big(f(A)\big) \subset (g \circ f)(A)$ :} Soit $z \in g\big(f(A)\big)$. Il existe $y \in f(A)$ tel que $z = g(y)$. Comme $y \in f(A)$, il existe $x \in A$ tel que $y = f(x)$. Donc :
+  $$ z = g\big(f(x)\big) = (g \circ f)(x) $$
+  Comme $x \in A$, on voit que $z \in (g \circ f)(A)$. D'où l'inclusion $g\big(f(A)\big) \subset (g \circ f)(A)$.
+\end{itemize}
+Par double inclusion, on obtient $(g \circ f)(A) = g\big(f(A)\big)$.
+\end{demonstration}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Image réciproque d'une partie}
+\label{subsec:image_reciproque}
+
+\begin{definition}[Image réciproque]
+\label{def:image_reciproque}
+Soit $f : E \longrightarrow F$ une application de $E$ dans $F$, et $B$ une partie de $F$ ($B \subset F$). On appelle \mot{image réciproque de $B$ par $f$} la partie de $E$, notée $f^{-1}(B)$, constituée des antécédents par $f$ des éléments de $B$ :
+$$ \cadre{f^{-1}(B) = \{ x \in E \mid f(x) \in B \}} $$
+On a l'équivalence fondamentale (bien définie car pour tout $x \in E$, $f(x)$ existe et est unique par définition d'une application) :
+$$ \forall x \in E, \quad x \in f^{-1}(B) \iff f(x) \in B $$
+À $f$ on associe l'application « \mot{image réciproque par $f$} », définie par :
+$$ f^* : \mathscr{P}(F) \longrightarrow \mathscr{P}(E), \quad B \longmapsto f^{-1}(B) $$
+
+\begin{center}
+\begin{tikzpicture}[scale=1.0]
+  % Ensembles E et F
+  \draw[bleu, very thick] (-2.5, 0) ellipse (1.35cm and 1.9cm);
+  \draw[bordeaux, very thick] (2.5, 0) ellipse (1.35cm and 1.9cm);
+
+  % Sous-ensembles f^{-1}(B) et B
+  \draw[violet, very thick, fill=violet!12] (-2.5, 0.55) ellipse (0.78cm and 0.72cm);
+  \draw[orange, very thick, fill=orange!15] (2.5, 0.55) ellipse (0.78cm and 0.72cm);
+
+  % Éléments dans f^{-1}(B) -> B
+  \fill (-2.6, 0.85) circle (1.5pt);
+  \fill (-2.35, 0.45) circle (1.5pt);
+  \fill (-2.65, 0.15) circle (1.5pt);
+
+  \fill (2.5, 0.85) circle (1.5pt);
+  \fill (2.4, 0.35) circle (1.5pt);
+  \fill (2.7, 0.6) circle (1.5pt);
+
+  % Éléments hors de f^{-1}(B) -> hors de B
+  \fill (-2.55, -0.55) circle (1.5pt);
+  \fill (-2.3, -1.05) circle (1.5pt);
+  \fill (2.45, -0.6) circle (1.5pt);
+  \fill (2.6, -1.1) circle (1.5pt);
+
+  \draw[->, grisbleu, thick] (-2.6, 0.85) -- (2.45, 0.85);
+  \draw[->, grisbleu, thick] (-2.35, 0.45) -- (2.35, 0.35);
+  \draw[->, grisbleu, thick] (-2.65, 0.15) -- (2.35, 0.35);
+  \draw[->, grisbleu, thick] (-2.55, -0.55) -- (2.4, -0.6);
+  \draw[->, grisbleu, thick] (-2.3, -1.05) -- (2.55, -1.1);
+
+  % Étiquettes extérieures propres
+  \node[bleu, font=\bfseries] at (-2.5, -2.25) {$E$};
+  \node[bordeaux, font=\bfseries] at (2.5, -2.25) {$F$};
+
+  \node[violet, font=\bfseries] (lblinv) at (-4.55, 0.75) {$f^{-1}(B)$};
+  \draw[->, violet, thick] (lblinv) -- (-3.28, 0.65);
+
+  \node[orange!85!black, font=\bfseries] (lblB) at (4.35, 0.75) {$B$};
+  \draw[->, orange!85!black, thick] (lblB) -- (3.28, 0.65);
+\end{tikzpicture}
+\end{center}
+\end{definition}
+
+\begin{exemples}[Exemples d'images réciproques]
+\begin{enumerate}
+  \item Soit $f : x \in \Z \longmapsto x^2 \in \Z$. L'image réciproque de $B = \{3, 4, \dots, 17\}$ par $f$ est :
+  $$ f^{-1}(B) = \{-2, 2, -3, 3, -4, 4\} $$
+  Noter que $f\big(f^{-1}(B)\big) = \{4, 9, 16\}$ est strictement inclus dans $B$ : on retombe bien dans des éléments de $B$, mais pas tous (car $4, 9, 16$ sont les seuls éléments de $B$ à posséder des antécédents dans $\Z$).
+  \item Soit $g : x \in \R \longmapsto \sin(x) \in \R$. On a :
+  $$ \sin^{-1}\left(\left[\frac{1}{2}, +\infty\right[\right) = \sin^{-1}\left(\left[\frac{1}{2}, 1\right]\right) = \bigcup_{k \in \Z} \left[\frac{\pi}{6} + 2k\pi, \, \frac{5\pi}{6} + 2k\pi\right] $$
+  (puisque l'image de $\R$ par $\sin$ est $[-1, 1]$).
+
+  \begin{center}
+  \begin{tikzpicture}[scale=1.15]
+    % Cercle trigonométrique
+    \draw[->, thick] (-1.45, 0) -- (1.45, 0) node[right, font=\footnotesize] {$\cos$};
+    \draw[->, thick] (0, -1.45) -- (0, 1.45) node[above, font=\footnotesize] {$\sin$};
+    \draw[grisbleu, thick] (0,0) circle (1cm);
+
+    % Droite y = 1/2
+    \draw[bordeaux, dashed, thick] (-1.35, 0.5) -- (1.35, 0.5);
+    \node[bordeaux, font=\footnotesize, below left] at (-1.1, 0.5) {$y = \frac{1}{2}$};
+
+    % Arc solution [pi/6, 5pi/6]
+    \draw[bleu, line width=2.2pt] (30:1) arc (30:150:1);
+    \fill[bleu] (30:1) circle (2pt);
+    \fill[bleu] (150:1) circle (2pt);
+
+    % Rayons
+    \draw[bleu, dotted, thick] (0,0) -- (30:1);
+    \draw[bleu, dotted, thick] (0,0) -- (150:1);
+
+    % Étiquettes des angles bien dégagées au-dessus
+    \node[bleu, font=\footnotesize, above right] at (30:1.05) {$\frac{\pi}{6}$};
+    \node[bleu, font=\footnotesize, above left] at (150:1.05) {$\frac{5\pi}{6}$};
+  \end{tikzpicture}
+  \end{center}
+\end{enumerate}
+\end{exemples}
+
+\begin{proposition}[Propriétés de l'image réciproque]
+\label{prop:proprietes_image_reciproque}
+Soit $f : E \longrightarrow F$ une application. On a les propriétés suivantes (l'image réciproque commute avec \emph{toutes} les opérations ensemblistes, contrairement à l'image directe) :
+\begin{align*}
+\text{(i)} &\quad f^{-1}(\emptyset) = \emptyset, \qquad f^{-1}(F) = E \\
+\text{(ii)} &\quad \forall B \subset F, \; \forall B' \subset F, \quad B \subset B' \implies f^{-1}(B) \subset f^{-1}(B') \quad \text{(croissance)} \\
+\text{(iii)} &\quad \forall B \subset F, \; \forall B' \subset F, \quad f^{-1}(B \cup B') = f^{-1}(B) \cup f^{-1}(B') \\
+\text{(iv)} &\quad \forall B \subset F, \; \forall B' \subset F, \quad f^{-1}(B \cap B') = f^{-1}(B) \cap f^{-1}(B') \\
+\text{(v)} &\quad \forall B \subset F, \quad f^{-1}(\complement_F B) = \complement_E f^{-1}(B)
+\end{align*}
+\end{proposition}
+
+\begin{demonstration}
+\begin{itemize}
+  \item \textbf{(ii)} Supposons $B \subset B'$. On a :
+  $$ \forall x \in E, \quad x \in f^{-1}(B) \iff f(x) \in B \xRightarrow{B \subset B'} f(x) \in B' \iff x \in f^{-1}(B') $$
+  Donc $f^{-1}(B) \subset f^{-1}(B')$.
+  \item \textbf{(iii)} Pour tout $x \in E$ :
+  $$ x \in f^{-1}(B \cup B') \iff f(x) \in B \cup B' \iff f(x) \in B \text{ ou } f(x) \in B' \iff x \in f^{-1}(B) \text{ ou } x \in f^{-1}(B') \iff x \in f^{-1}(B) \cup f^{-1}(B') $$
+  Donc $f^{-1}(B \cup B') = f^{-1}(B) \cup f^{-1}(B')$.
+  \item \textbf{(iv)} Pour tout $x \in E$ :
+  $$ x \in f^{-1}(B \cap B') \iff f(x) \in B \cap B' \iff f(x) \in B \text{ et } f(x) \in B' \iff x \in f^{-1}(B) \text{ et } x \in f^{-1}(B') \iff x \in f^{-1}(B) \cap f^{-1}(B') $$
+  Donc $f^{-1}(B \cap B') = f^{-1}(B) \cap f^{-1}(B')$.
+  \item \textbf{(v)} Pour tout $x \in E$ :
+  $$ x \in f^{-1}(\complement_F B) \iff f(x) \in \complement_F B \iff f(x) \notin B \iff \neg\big(f(x) \in B\big) \iff \neg\big(x \in f^{-1}(B)\big) \iff x \in \complement_E f^{-1}(B) $$
+\end{itemize}
+\end{demonstration}
+
+\begin{proposition}[Relations entre image directe et image réciproque]
+\label{prop:rel_directe_reciproque}
+Soit $f : E \longrightarrow F$ une application.
+\begin{enumerate}
+  \item Pour toute partie $B \subset F$, on a :
+  $$ f^{-1}(B) = f^{-1}\big(B \cap f(E)\big) $$
+  \item Pour toute partie $A \subset E$, on a l'inclusion (qui peut être stricte) :
+  $$ \cadre{A \subset f^{-1}\big(f(A)\big)} $$
+  \item Pour toute partie $B \subset F$, on a l'inclusion (qui peut être stricte) :
+  $$ \cadre{f\big(f^{-1}(B)\big) \subset B} $$
+  \item Pour toute partie $A \subset E$ et toute partie $B \subset F$, on a les égalités :
+  $$ \cadre{f\Big(f^{-1}\big(f(A)\big)\Big) = f(A)} \qquad \text{et} \qquad \cadre{f^{-1}\Big(f\big(f^{-1}(B)\big)\Big) = f^{-1}(B)} $$
+\end{enumerate}
+\end{proposition}
+
+\begin{demonstration}
+\begin{enumerate}
+  \item \textbf{Égalité $f^{-1}(B) = f^{-1}\big(B \cap f(E)\big)$ :}
+  \begin{itemize}
+    \item Comme $B \cap f(E) \subset B$, par croissance de l'image réciproque on a $f^{-1}\big(B \cap f(E)\big) \subset f^{-1}(B)$.
+    \item Réciproquement, soit $x \in f^{-1}(B)$. Alors $f(x) \in B$, et de plus, puisque $x \in E$, on a $f(x) \in f(E)$. Donc $f(x) \in B \cap f(E)$, c'est-à-dire $x \in f^{-1}\big(B \cap f(E)\big)$. D'où l'inclusion réciproque $f^{-1}(B) \subset f^{-1}\big(B \cap f(E)\big)$.
+  \end{itemize}
+  Par double inclusion, $f^{-1}(B) = f^{-1}\big(B \cap f(E)\big)$.
+
+  \item \textbf{Inclusion $A \subset f^{-1}\big(f(A)\big)$ :}
+  Soit $x \in A$. Alors $f(x) \in f(A)$, donc $x \in f^{-1}\big(f(A)\big)$. D'où l'inclusion $A \subset f^{-1}\big(f(A)\big)$.
+
+  \begin{center}
+  \begin{tikzpicture}[scale=0.95]
+    % Ensembles E et F
+    \draw[bleu, very thick] (-2.6, 0) ellipse (1.45cm and 2.0cm);
+    \draw[bordeaux, very thick] (2.6, 0) ellipse (1.45cm and 2.0cm);
+
+    % f^{-1}(f(A)) contenant A
+    \draw[violet, very thick, fill=violet!10] (-2.6, 0.35) ellipse (1.0cm and 1.15cm);
+    \draw[vert, very thick, fill=vert!18] (-2.6, 0.65) ellipse (0.55cm and 0.55cm);
+
+    % f(A) dans F
+    \draw[orange, very thick, fill=orange!15] (2.6, 0.55) ellipse (0.75cm and 0.65cm);
+
+    % Éléments dans A -> f(A)
+    \fill (-2.6, 0.8) circle (1.5pt);
+    \fill (-2.55, 0.45) circle (1.5pt);
+    \fill (2.6, 0.75) circle (1.5pt);
+    \fill (2.5, 0.35) circle (1.5pt);
+
+    % Élément dans f^{-1}(f(A)) \ A ayant même image dans f(A)
+    \fill (-2.6, -0.35) circle (1.5pt);
+
+    % Éléments hors de f^{-1}(f(A))
+    \fill (-2.6, -1.2) circle (1.5pt);
+    \fill (2.55, -0.9) circle (1.5pt);
+
+    \draw[->, grisbleu, thick] (-2.6, 0.8) -- (2.55, 0.75);
+    \draw[->, grisbleu, thick] (-2.55, 0.45) -- (2.45, 0.35);
+    \draw[->, grisbleu, thick] (-2.6, -0.35) -- (2.55, 0.75);
+    \draw[->, grisbleu, thick] (-2.6, -1.2) -- (2.5, -0.9);
+
+    % Étiquettes extérieures propres
+    \node[bleu, font=\bfseries] at (-2.6, -2.35) {$E$};
+    \node[bordeaux, font=\bfseries] at (2.6, -2.35) {$F$};
+
+    \node[vert, font=\bfseries] (lblA) at (-4.65, 0.9) {$A$};
+    \draw[->, vert, thick] (lblA) -- (-3.15, 0.75);
+
+    \node[violet, font=\bfseries] (lblinv) at (-4.85, -0.45) {$f^{-1}(f(A))$};
+    \draw[->, violet, thick] (lblinv) -- (-3.55, -0.15);
+
+    \node[orange!85!black, font=\bfseries] (lblfA) at (4.65, 0.65) {$f(A)$};
+    \draw[->, orange!85!black, thick] (lblfA) -- (3.35, 0.6);
+
+    \node[font=\footnotesize] at (0, -2.85) {L'inclusion $A \subsetneq f^{-1}(f(A))$ peut être stricte};
+  \end{tikzpicture}
+  \end{center}
+
+  \item \textbf{Inclusion $f\big(f^{-1}(B)\big) \subset B$ :}
+  Soit $y \in f\big(f^{-1}(B)\big)$. Il existe $x \in f^{-1}(B)$ tel que $y = f(x)$. Or, $x \in f^{-1}(B)$ signifie que $f(x) \in B$, donc $y \in B$. Ce qui montre que $f\big(f^{-1}(B)\big) \subset B$.
+
+  \begin{center}
+  \begin{tikzpicture}[scale=0.95]
+    % Ensembles E et F
+    \draw[bleu, very thick] (-2.6, 0) ellipse (1.45cm and 2.0cm);
+    \draw[bordeaux, very thick] (2.6, 0) ellipse (1.45cm and 2.0cm);
+
+    % f^{-1}(B) dans E
+    \draw[violet, very thick, fill=violet!12] (-2.6, 0.55) ellipse (0.75cm and 0.75cm);
+
+    % B contenant f(f^{-1}(B))
+    \draw[orange, very thick, fill=orange!10] (2.6, 0.35) ellipse (1.0cm and 1.15cm);
+    \draw[vert, very thick, fill=vert!20] (2.6, 0.65) ellipse (0.55cm and 0.55cm);
+
+    % Éléments dans f^{-1}(B) -> f(f^{-1}(B))
+    \fill (-2.6, 0.8) circle (1.5pt);
+    \fill (-2.55, 0.4) circle (1.5pt);
+    \fill (2.6, 0.8) circle (1.5pt);
+    \fill (2.55, 0.4) circle (1.5pt);
+
+    % Élément dans B \ f(E) (sans antécédent)
+    \fill (2.6, -0.35) circle (1.5pt);
+
+    % Éléments hors de f^{-1}(B)
+    \fill (-2.6, -0.8) circle (1.5pt);
+    \fill (2.55, -1.2) circle (1.5pt);
+
+    \draw[->, grisbleu, thick] (-2.6, 0.8) -- (2.55, 0.8);
+    \draw[->, grisbleu, thick] (-2.55, 0.4) -- (2.5, 0.4);
+    \draw[->, grisbleu, thick] (-2.6, -0.8) -- (2.5, -1.2);
+
+    % Étiquettes extérieures propres
+    \node[bleu, font=\bfseries] at (-2.6, -2.35) {$E$};
+    \node[bordeaux, font=\bfseries] at (2.6, -2.35) {$F$};
+
+    \node[violet, font=\bfseries] (lblinv) at (-4.65, 0.65) {$f^{-1}(B)$};
+    \draw[->, violet, thick] (lblinv) -- (-3.35, 0.6);
+
+    \node[vert, font=\bfseries] (lblff) at (4.95, 0.85) {$f(f^{-1}(B))$};
+    \draw[->, vert, thick] (lblff) -- (3.15, 0.7);
+
+    \node[orange!85!black, font=\bfseries] (lblB) at (4.55, -0.45) {$B$};
+    \draw[->, orange!85!black, thick] (lblB) -- (3.55, -0.15);
+
+    \node[font=\footnotesize] at (0, -2.85) {L'inclusion $f(f^{-1}(B)) \subsetneq B$ peut être stricte};
+  \end{tikzpicture}
+  \end{center}
+
+  \item \textbf{Égalités $f\Big(f^{-1}\big(f(A)\big)\Big) = f(A)$ et $f^{-1}\Big(f\big(f^{-1}(B)\big)\Big) = f^{-1}(B)$ :}
+  \begin{itemize}
+    \item Soit $A \subset E$. On a $A \subset f^{-1}\big(f(A)\big)$, donc par croissance de l'image directe, $f(A) \subset f\Big(f^{-1}\big(f(A)\big)\Big)$. En posant $B = f(A)$, l'inclusion $f\big(f^{-1}(B)\big) \subset B$ donne $f\Big(f^{-1}\big(f(A)\big)\Big) \subset f(A)$. Par double inclusion, $f\Big(f^{-1}\big(f(A)\big)\Big) = f(A)$.
+    \item Soit $B \subset F$. On a $f\big(f^{-1}(B)\big) \subset B$, donc par croissance de l'image réciproque, $f^{-1}\Big(f\big(f^{-1}(B)\big)\Big) \subset f^{-1}(B)$. En posant $A = f^{-1}(B) \subset E$, l'inclusion $A \subset f^{-1}\big(f(A)\big)$ donne $f^{-1}(B) \subset f^{-1}\Big(f\big(f^{-1}(B)\big)\Big)$. Par double inclusion, $f^{-1}\Big(f\big(f^{-1}(B)\big)\Big) = f^{-1}(B)$.
+  \end{itemize}
+\end{enumerate}
+\end{demonstration}
+
+\begin{proposition}[Image réciproque et composition]
+\label{prop:image_reciproque_composition}
+Soient $f : E \longrightarrow F$ et $g : F \longrightarrow G$ deux applications. Pour toute partie $B$ de $G$, on a :
+$$ \cadre{(g \circ f)^{-1}(B) = f^{-1}\big(g^{-1}(B)\big)} $$
+\end{proposition}
+
+\begin{demonstration}
+Pour tout $x \in E$ :
+\begin{align*}
+x \in f^{-1}\big(g^{-1}(B)\big) &\iff f(x) \in g^{-1}(B) \\
+&\iff g\big(f(x)\big) \in B \\
+&\iff (g \circ f)(x) \in B \\
+&\iff x \in (g \circ f)^{-1}(B)
+\end{align*}
+Donc $f^{-1}\big(g^{-1}(B)\big) = (g \circ f)^{-1}(B)$.
+\end{demonstration}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Restriction et prolongement d'une application}
+\label{subsec:restriction_prolongement}
+
+\begin{definition}[Restriction et injection canonique]
+\label{def:restriction_injection}
+\begin{itemize}
+  \item \textbf{Restriction :} Si $f : E \longrightarrow F$ est une application d'un ensemble $E$ dans un ensemble $F$, et si $A$ est une partie de $E$ (on réduit l'ensemble de départ), on appelle \mot{restriction de $f$ à $A$} l'application de $A$ dans $F$, notée $f_{|A}$, définie par :
+  $$ f_{|A} : A \longrightarrow F, \quad x \longmapsto f(x) $$
+  Explicitement, si $\Gamma$ est le graphe de $f$, de sorte que $f = (E, F, \Gamma)$, alors $f_{|A}$ est le triplet $\big(A, F, \Gamma \cap (A \times F)\big)$.
+  \item \textbf{Injection canonique :} Soit $E$ un ensemble et $A$ une partie de $E$. On appelle \mot{injection canonique} de $A$ dans $E$ l'application $i_A : A \longrightarrow E, \; x \longmapsto x$. C'est la restriction de l'application identité de $E$ à $A$ ($\mathrm{id}_{E|A}$). Ainsi, la restriction de $f$ à $A$ est l'application composée :
+  $$ f_{|A} = f \circ i_A $$
+\end{itemize}
+\end{definition}
+
+\begin{remarque}[Représentation des graphes de $f$ et $f_{|A}$]
+\textbf{N.B.} La description des fonctions par leurs graphes permet de prendre conscience de la différence entre $f$ et $f_{|A}$ : le graphe de $f_{|A}$ est $\Gamma \cap (A \times F)$.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.0]
+  % Axes
+  \draw[->, thick] (0,0) -- (5.5,0) node[below left] {$E$};
+  \draw[->, thick] (0,0) -- (0,3.4) node[below left] {$F$};
+
+  % Zone A x F
+  \fill[bleu!10] (1.3, 0) rectangle (3.5, 3.1);
+  \draw[bleu, dashed, thick] (1.3, 0) -- (1.3, 3.1);
+  \draw[bleu, dashed, thick] (3.5, 0) -- (3.5, 3.1);
+
+  % Segment A sur l'axe horizontal
+  \draw[bleu, line width=2.2pt] (1.3, 0) -- (3.5, 0);
+  \node[bleu, font=\bfseries, below] at (2.4, -0.08) {$A$};
+
+  % Courbe complète Gamma (en gris/bordeaux clair)
+  \draw[grisbleu, thick] (0.4, 0.7) .. controls (0.9, 1.3) .. (1.3, 1.25);
+  \draw[grisbleu, thick] (3.5, 2.25) .. controls (4.2, 2.15) and (4.7, 2.55) .. (5.0, 2.8);
+
+  % Portion du graphe sur A x F (en bordeaux épais)
+  \draw[bordeaux, line width=2pt] (1.3, 1.25) .. controls (2.0, 1.1) and (2.7, 2.4) .. (3.5, 2.25);
+
+  % Légendes externes pointant proprement
+  \node[grisbleu, font=\footnotesize] (lblG) at (4.7, 1.2) {$\Gamma$ (graphe de $f$)};
+  \draw[->, grisbleu, thick] (lblG) -- (4.3, 2.25);
+
+  \node[bordeaux, font=\footnotesize, align=center] (lblGA) at (2.4, 3.55) {$\Gamma \cap (A \times F)$ (graphe de $f_{|A}$)};
+  \draw[->, bordeaux, thick] (lblGA) -- (2.4, 2.05);
+\end{tikzpicture}
+\end{center}
+\end{remarque}
+
+Il est parfois commode de restreindre l'ensemble d'arrivée d'une application $f : E \longrightarrow F$ à une partie $B \subset F$. Ce n'est possible qu'à la condition que $B$ contienne $f(E)$ (autrement dit, $B$ contient toutes les images de $f$).
+
+\begin{definition}[Corestriction]
+\label{def:corestriction}
+Si $f : E \longrightarrow F$ est une application d'un ensemble $E$ dans un ensemble $F$, et si $B$ est une partie de $F$ telle que $f(E)$ soit inclus dans $B$ ($f(E) \subset B$), on appelle \mot{corestriction de $f$ à $B$} l'application de $E$ dans $B$ (on réduit l'ensemble d'arrivée), notée $f^{|B}$, définie par :
+$$ f^{|B} : E \longrightarrow B, \quad x \longmapsto f(x) $$
+Explicitement, si $\Gamma$ est le graphe de $f$, de sorte que $f = (E, F, \Gamma)$, alors $f^{|B}$ est le triplet $(E, B, \Gamma)$ (le graphe n'a pas changé). En notant $i_B$ l'injection canonique de $B$ dans $F$, on a :
+$$ f = i_B \circ f^{|B} $$
+
+\begin{center}
+\begin{tikzpicture}[scale=1.0]
+  % Axes
+  \draw[->, thick] (0,0) -- (5.2,0) node[below left] {$E$};
+  \draw[->, thick] (0,0) -- (0,3.4) node[below left] {$F$};
+
+  % Zone E x B
+  \fill[vert!8] (0, 0.65) rectangle (4.8, 2.65);
+
+  % Segment B sur l'axe vertical
+  \draw[vert, line width=2.2pt] (0, 0.65) -- (0, 2.65);
+  \node[vert, font=\bfseries, left] at (-0.12, 1.65) {$B$};
+
+  % Segment f(E) inclus dans B
+  \draw[bordeaux, line width=2.2pt] (0.12, 0.95) -- (0.12, 2.25);
+  \node[bordeaux, font=\footnotesize, right] at (0.2, 2.4) {$f(E) \subset B$};
+
+  % Lignes horizontales pointillées
+  \draw[vert, dashed] (0, 0.65) -- (4.8, 0.65);
+  \draw[vert, dashed] (0, 2.65) -- (4.8, 2.65);
+  \draw[bordeaux, dotted, thick] (0, 0.95) -- (4.8, 0.95);
+  \draw[bordeaux, dotted, thick] (0, 2.25) -- (4.8, 2.25);
+
+  % Courbe Gamma identique
+  \draw[bleu, very thick] (0.4, 1.5) .. controls (1.1, 0.75) and (1.7, 1.0) .. (2.4, 1.7)
+    .. controls (3.1, 2.35) and (3.9, 2.3) .. (4.5, 1.9);
+
+  \node[bleu, font=\footnotesize, above] at (3.6, 2.75) {$\Gamma_f = \Gamma_{f^{|B}}$ (le graphe est inchangé)};
+\end{tikzpicture}
+\end{center}
+\end{definition}
+
+\begin{definition}[Prolongement et coprolongement]
+\label{def:prolongement_coprolongement}
+\begin{itemize}
+  \item \textbf{Prolongement (notion inverse de la restriction) :} Si $f' : A \longrightarrow F$ est une application d'un ensemble $A$ vers un ensemble $F$, et si $A$ est une partie d'un ensemble $E$, on appelle \mot{prolongement de $f'$ à $E$} toute application $f : E \longrightarrow F$ dont la restriction à $A$ est égale à $f'$, c'est-à-dire :
+  $$ \forall x \in A, \quad f(x) = f'(x) $$
+  \item \textbf{Coprolongement :} Si $f' : E \longrightarrow B$ est une application d'un ensemble $E$ vers $B$, et si $B$ est une partie d'un ensemble $F$, on appelle \mot{coprolongement de $f'$ à $F$} l'application $f : E \longrightarrow F, \; x \longmapsto f'(x)$. Explicitement, si $\Gamma$ est le graphe de $f'$, de sorte que $f' = (E, B, \Gamma)$, alors $f$ est le triplet $(E, F, \Gamma)$.
+\end{itemize}
+\end{definition}
+
+\begin{exemples}[Prolongement par continuité]
+Lorsque $A$ est strictement inclus dans $E$, et $F$ contient au moins deux éléments, l'application $f : A \longrightarrow F$ admet plusieurs prolongements à $E$. Dans certains cas, il peut être judicieux de prolonger $f$ de façon à préserver une certaine propriété que $f$ possède déjà. Le \mot{prolongement par continuité} en est un exemple :
+
+Soit $f : x \longmapsto \frac{\sin(x)}{x}$ la fonction de $\R^*$ dans $\R$. Elle est continue sur $\R^*$, non définie en $0$, mais vérifie $\lim\limits_{x \to 0} \frac{\sin(x)}{x} = 1$. Il en résulte aisément qu'en choisissant le prolongement :
+$$ F : \R \longrightarrow \R, \quad x \longmapsto \begin{cases} \dfrac{\sin(x)}{x} & \text{si } x \neq 0 \\[6pt] 1 & \text{si } x = 0 \end{cases} $$
+on a obtenu une application $F$ continue en $0$, et par suite, continue sur $\R$. On dit que $F$ est le prolongement par continuité de $f$ à $\R$.
+\end{exemples}
+
+%==================================================================
+% III - INJECTIONS, SURJECTIONS, BIJECTIONS
+%==================================================================
+\newpage
+\section{Injections, surjections, bijections}
+\label{sec:injections_surjections_bijections}
+
+\subsection{Injections et rétractions}
+\label{subsec:injections_retractions}
+
+\begin{definition}[Injection]
+\label{def:injection}
+On dit qu'une application $f : E \longrightarrow F$ est une \mot{injection}, ou qu'elle est \mot{injective}, si :
+$$ \cadre{\forall x_1 \in E, \; \forall x_2 \in E, \quad x_1 \neq x_2 \implies f(x_1) \neq f(x_2)} $$
+qui est équivalent à (par contraposée) :
+$$ \cadre{\forall x_1 \in E, \; \forall x_2 \in E, \quad f(x_1) = f(x_2) \implies x_1 = x_2} $$
+ou encore :
+$$ \text{Pour tout } y \in F, \text{ l'équation } f(x) = y \text{ admet \mot{au plus une solution}} $$
+(c'est-à-dire que $y$ possède au plus un antécédent dans $E$).
+\end{definition}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.92]
+  % Gauche : Application injective
+  \begin{scope}[shift={(-3.8, 0)}]
+    \draw[bleu, very thick] (-1.3, 0) ellipse (0.85cm and 1.45cm);
+    \draw[bordeaux, very thick] (1.3, 0) ellipse (0.95cm and 1.65cm);
+
+    \fill (-1.3, 0.75) circle (1.6pt);
+    \fill (-1.3, 0.0) circle (1.6pt);
+    \fill (-1.3, -0.75) circle (1.6pt);
+
+    \fill (1.3, 1.05) circle (1.6pt);
+    \fill (1.3, 0.35) circle (1.6pt);
+    \fill (1.3, -0.35) circle (1.6pt);
+    \fill (1.3, -1.05) circle (1.6pt);
+
+    \draw[->, grisbleu, thick] (-1.3, 0.75) -- (1.23, 1.05);
+    \draw[->, grisbleu, thick] (-1.3, 0.0) -- (1.23, 0.35);
+    \draw[->, grisbleu, thick] (-1.3, -0.75) -- (1.23, -1.05);
+
+    \node[bleu, font=\bfseries] at (-1.3, -1.8) {$E$};
+    \node[bordeaux, font=\bfseries] at (1.3, -2.0) {$F$};
+    \node[font=\bfseries] at (0, 1.75) {$f$};
+    \draw[->, thick] (-0.8, 1.45) to[bend left=20] (0.8, 1.45);
+    \node[vert!80!black, font=\bfseries\small] at (0, -2.45) {Application injective};
+  \end{scope}
+
+  % Séparateur vertical
+  \draw[gray!50, thick] (0, -2.5) -- (0, 2.0);
+
+  % Droite : Application non injective
+  \begin{scope}[shift={(3.8, 0)}]
+    \draw[bleu, very thick] (-1.3, 0) ellipse (0.85cm and 1.45cm);
+    \draw[bordeaux, very thick] (1.3, 0) ellipse (0.95cm and 1.65cm);
+
+    \fill (-1.3, 0.75) circle (1.6pt);
+    \fill (-1.3, 0.0) circle (1.6pt);
+    \fill (-1.3, -0.75) circle (1.6pt);
+
+    \fill (1.3, 0.85) circle (1.6pt);
+    \fill (1.3, 0.0) circle (1.6pt);
+    \fill (1.3, -0.85) circle (1.6pt);
+
+    \draw[->, bordeaux, thick] (-1.3, 0.75) -- (1.23, 0.85);
+    \draw[->, bordeaux, thick] (-1.3, 0.0) -- (1.23, 0.85);
+    \draw[->, grisbleu, thick] (-1.3, -0.75) -- (1.23, -0.85);
+
+    \node[bleu, font=\bfseries] at (-1.3, -1.8) {$E$};
+    \node[bordeaux, font=\bfseries] at (1.3, -2.0) {$F$};
+    \node[font=\bfseries] at (0, 1.75) {$f$};
+    \draw[->, thick] (-0.8, 1.45) to[bend left=20] (0.8, 1.45);
+    \node[bordeaux, font=\bfseries\small] at (0, -2.45) {Application non injective};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{exemples}[Applications injectives]
+\begin{enumerate}
+  \item Si $A \subset E$, l'injection canonique $i_A : A \longrightarrow E$ est une injection.
+  \item L'application de $E = \text{l'ensemble de la population française}$ dans $F = \N$, qui à tout individu $x$ de $E$ associe son numéro de sécurité sociale, est injective (on fait comme si $E$ était un ensemble de la théorie des ensembles).
+\end{enumerate}
+\end{exemples}
+
+\begin{remarque}[Méthode pratique pour montrer l'injectivité]
+Dans la pratique, pour prouver qu'une application est injective, il est souvent commode de montrer l'implication :
+$$ f(x_1) = f(x_2) \implies x_1 = x_2 $$
+\end{remarque}
+
+\begin{theoreme}[Caractérisation des injections par inversibilité à gauche (rétraction)]
+\label{thm:retraction}
+Soit $f : E \longrightarrow F$ une application (avec $E \neq \emptyset$ pour le sens $(i) \implies (ii)$). Les assertions suivantes sont équivalentes :
+\begin{enumerate}
+  \item[(i)] $f$ est \mot{injective}.
+  \item[(ii)] $f$ est \mot{inversible à gauche}, c'est-à-dire : il existe une application $r : F \longrightarrow E$ telle que $r \circ f = \mathrm{id}_E$.
+\end{enumerate}
+Une application $r : F \longrightarrow E$ telle que $r \circ f = \mathrm{id}_E$ est appelée \mot{rétraction} de $f$.
+\end{theoreme}
+
+\begin{demonstration}
+\begin{itemize}
+  \item \cas{$(ii) \implies (i)$ :} Supposons l'existence de $r : F \longrightarrow E$ telle que $\forall x \in E, \; r\big(f(x)\big) = x$, et montrons que $f$ est injective. On a les implications suivantes :
+  $$ \forall x_1, \; \forall x_2 \in E, \quad f(x_1) = f(x_2) \implies r\big(f(x_1)\big) = r\big(f(x_2)\big) \implies x_1 = x_2 $$
+  Donc $(ii) \implies (i)$ est prouvé.
+
+  \item \cas{$(i) \implies (ii)$ :} Supposons $f : E \longrightarrow F$ injective (avec $E \neq \emptyset$), et construisons une application $r : F \longrightarrow E$ telle que $\forall x \in E, \; r\big(f(x)\big) = x$ :
+  \begin{itemize}
+    \item Si $y \in F$ appartient à $f(E)$, alors par injectivité de $f$ il existe un \mot{unique} $x \in E$ tel que $y = f(x)$. On doit poser $r(y) = x$.
+    \item Si $y \in F$ n'appartient pas à $f(E)$, on peut choisir $r(y)$ de quelque façon que ce soit, mais il importe de dire comment. Par exemple, choisissons un élément $a$ de $E$. On pose : $\forall y \in F \setminus f(E), \; r(y) = a$.
+  \end{itemize}
+  Ainsi, on a défini $r : F \longrightarrow E, \; y \longmapsto r(y)$ par :
+  $$ r(y) = \begin{cases} x \text{ l'unique antécédent de } y & \text{si } y \in f(E) \\ a & \text{si } y \notin f(E) \end{cases} $$
+  Cette formule définit bien un graphe fonctionnel sur $F \times E$, donc notre application $r$ est bien définie.\footnote{On pourrait objecter une sorte d'absence de rigueur dans la définition de $r$, le symbole $r(y)$ ayant été utilisé avant que $r$ ne soit définie. En fait, il faut considérer que $r(y)$ est une formule, et que l'application $r$ est le triplet $(F, E, \Gamma)$, où $\Gamma$ est le graphe fonctionnel $\big\{(y, x) \in F \times E \mid x = r(y)\big\}$, parfaitement défini par l'axiome de sélection.} Par construction, elle vérifie $\forall x \in E, \; r\big(f(x)\big) = x$, soit $r \circ f = \mathrm{id}_E$.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+  % Ensemble F (en haut) et E (en bas), montrant f : E -> F et r : F -> E
+  \draw[bordeaux, very thick] (-3.2, 1.8) -- (3.2, 1.8);
+  \node[bordeaux, font=\bfseries, right] at (3.3, 1.8) {$F$};
+
+  % Sous-segment f(E)
+  \draw[orange!85!black, line width=2.4pt] (-1.8, 1.8) -- (1.8, 1.8);
+  \node[orange!85!black, font=\bfseries, above] at (0, 1.9) {$f(E)$};
+
+  % Ensemble E (en bas)
+  \draw[bleu, very thick] (-1.8, 0) -- (1.8, 0);
+  \node[bleu, font=\bfseries, below] at (0, -0.15) {$E$};
+
+  % Point a dans E
+  \fill[vert!80!black] (1.3, 0) circle (2.2pt);
+  \node[vert!80!black, font=\footnotesize, below] at (1.3, -0.08) {$a$};
+
+  % Flèches bijectives entre E et f(E)
+  \foreach \x in {-1.5, -0.9, -0.3, 0.3, 0.9, 1.5} {
+    \draw[->, bleu, thick] (\x - 0.04, 0.08) -- (\x - 0.04, 1.72);
+    \draw[->, violet, thick] (\x + 0.04, 1.72) -- (\x + 0.04, 0.08);
+  }
+
+  % Flèches de F \ f(E) rabattues sur a
+  \foreach \x in {-2.9, -2.5, -2.1, 2.1, 2.5, 2.9} {
+    \draw[->, vert!80!black, dashed, thick] (\x, 1.74) -- (1.3, 0.08);
+  }
+
+  \node[bleu, font=\footnotesize, left] at (-1.9, 0.9) {$f$};
+  \node[violet, font=\footnotesize, right] at (2.8, 0.9) {$r$ (rétraction)};
+\end{tikzpicture}
+\end{center}
+\end{demonstration}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Surjections et sections}
+\label{subsec:surjections_sections}
+
+\begin{definition}[Surjection]
+\label{def:surjection}
+On dit qu'une application $f : E \longrightarrow F$ est une \mot{surjection}, ou qu'elle est \mot{surjective}, si $f(E) = F$, c'est-à-dire :
+$$ \cadre{\forall y \in F, \; \exists x \in E, \quad y = f(x)} $$
+ou encore :
+$$ \text{Pour tout } y \in F, \text{ l'équation } f(x) = y \text{ admet \mot{au moins une solution}} $$
+\end{definition}
+
+\begin{exemples}[Applications surjectives]
+\begin{enumerate}
+  \item L'application $\N \longrightarrow \{0, 1\}, \; n \longmapsto \begin{cases} 0 & \text{si } n \text{ est pair} \\ 1 & \text{si } n \text{ est impair} \end{cases}$ est une surjection.
+  \item Soient $X$ et $Y$ deux ensembles \mot{non vides}. On appelle \mot{projection} de $X \times Y$ sur le premier facteur (resp. second facteur) l'application $p_1 : X \times Y \longrightarrow X, \; (x, y) \longmapsto x$ (resp. $p_2 : X \times Y \longrightarrow Y, \; (x, y) \longmapsto y$). Les applications $p_1$ et $p_2$ sont des surjections.
+  \item Si $f : E \longrightarrow F$ est une application de $E$ dans $F$, sa corestriction à son image $f^{|f(E)} : E \longrightarrow f(E)$ est une surjection.
+\end{enumerate}
+\end{exemples}
+
+Pour démontrer le théorème qui suit, nous devrons invoquer un nouvel axiome : l'\mot{axiome du choix}.
+
+\begin{theoreme}[Caractérisation des surjections par inversibilité à droite (section)]
+\label{thm:section}
+Soit $f : E \longrightarrow F$ une application. Les assertions suivantes sont équivalentes :
+\begin{enumerate}
+  \item[(i)] $f$ est \mot{surjective}.
+  \item[(ii)] $f$ est \mot{inversible à droite}, c'est-à-dire : il existe une application $s : F \longrightarrow E$ telle que $f \circ s = \mathrm{id}_F$.
+\end{enumerate}
+Une application $s : F \longrightarrow E$ telle que $f \circ s = \mathrm{id}_F$ est appelée \mot{section} de $f$.
+\end{theoreme}
+
+\begin{demonstration}
+\begin{itemize}
+  \item \cas{$(ii) \implies (i)$ :} Supposons l'existence de $s : F \longrightarrow E$ telle que $\forall y \in F, \; f\big(s(y)\big) = y$. On en déduit que tout $y \in F$ possède au moins un antécédent par $f$, à savoir $s(y)$. Donc $f$ est surjective.
+
+  \item \cas{$(i) \implies (ii)$ :} Supposons que $f : E \longrightarrow F$ est surjective, et construisons $s : F \longrightarrow E$ telle que $\forall y \in F, \; f\big(s(y)\big) = y$ (chaque élément $y \in F$ est associé à un antécédent $s(y)$).
+
+  Comme $f$ est surjective, pour tout $y \in F$, l'ensemble des antécédents de $y$ par $f$ est non vide. Notons-le $E_y = \{ x \in E \mid f(x) = y \}$. On a donc :
+  $$ \forall y \in F, \quad E_y \neq \emptyset $$
+  On pourrait conclure naïvement en disant « choisissons, pour tout $y \in F$, un antécédent par $f$, noté $s(y)$ ». Alors $s : F \longrightarrow E, \; y \longmapsto s(y)$ répond au problème : $\forall y \in F, \; f\big(s(y)\big) = y$. On se heurte ici à un problème de fond : on n'a pas donné de formule pour $s(y)$ ; du coup, on est bien incapable de définir le graphe correspondant à $s$ au moyen de l'axiome de sélection… donc on n'a pas réussi à définir une application $s$ !
+
+  En fait, il faut ni plus ni moins ajouter un nouvel axiome à la théorie des ensembles : c'est l'\mot{axiome du choix} (en pratique, en exercice, on n'est pas censé l'utiliser si l'on peut construire la section explicitement « à la main »). D'après cet axiome, si $(E_i)_{i \in I}$ est une famille d'ensembles $E_i$ tous non vides, il existe une \mot{fonction de choix}, c'est-à-dire une fonction $x : i \in I \longmapsto x(i) \in \bigcup\limits_{i \in I} E_i$ telle que $\forall i \in I, \; x(i) \in E_i$ (autrement dit, le produit $\prod\limits_{i \in I} E_i$ est non vide).
+
+  On applique cet axiome à la famille d'ensembles $(E_y)_{y \in F}$, qui est une famille d'ensembles tous non vides :
+  $$ \prod_{y \in F} E_y \neq \emptyset \iff \exists s : F \longrightarrow \bigcup_{y \in F} E_y \subset E, \quad \forall y \in F, \; s(y) \in E_y $$
+  Comme $s(y) \in E_y$ signifie que $s(y)$ est un antécédent de $y$ par $f$, on a bien $\forall y \in F, \; f\big(s(y)\big) = y$. L'application $s$ est ainsi une section de $f$, donc $(ii)$ est vrai.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+  % Gauche : f : E -> F surjective (fibres au-dessus de F)
+  \begin{scope}[shift={(-3.5, 0)}]
+    \draw[bleu, very thick, fill=bleu!6] (-1.5, 1.3) rectangle (1.5, 2.7);
+    \node[bleu, font=\bfseries, left] at (-1.6, 2.0) {$E$};
+
+    % Fibres verticales dans E
+    \foreach \x in {-1.2, -0.8, -0.4, 0.0, 0.4, 0.8, 1.2} {
+      \draw[grisbleu!60] (\x, 1.3) -- (\x, 2.7);
+    }
+
+    \draw[bordeaux, very thick] (-1.5, 0) -- (1.5, 0);
+    \node[bordeaux, font=\bfseries, left] at (-1.6, 0) {$F$};
+
+    % Flèches de projection f vers le bas
+    \foreach \x in {-1.2, -0.8, -0.4, 0.0, 0.4, 0.8, 1.2} {
+      \draw[->, bleu, thick] (\x, 1.25) -- (\x, 0.08);
+    }
+    \node[bleu, font=\footnotesize, right] at (1.6, 0.7) {$f$ (surjective)};
+  \end{scope}
+
+  % Droite : section s : F -> E (sélection d'un point par fibre)
+  \begin{scope}[shift={(3.2, 0)}]
+    \draw[bleu, very thick, fill=bleu!6] (-1.5, 1.3) rectangle (1.5, 2.7);
+    \node[bleu, font=\bfseries, left] at (-1.6, 2.0) {$E$};
+
+    % Fibres verticales dans E
+    \foreach \x in {-1.2, -0.8, -0.4, 0.0, 0.4, 0.8, 1.2} {
+      \draw[grisbleu!60] (\x, 1.3) -- (\x, 2.7);
+    }
+
+    % Courbe de section traversant chaque fibre une fois
+    \draw[violet, very thick] (-1.4, 1.55) .. controls (-0.5, 2.1) and (0.4, 1.85) .. (1.4, 2.45);
+
+    \draw[bordeaux, very thick] (-1.5, 0) -- (1.5, 0);
+    \node[bordeaux, font=\bfseries, left] at (-1.6, 0) {$F$};
+
+    % Flèches de section s vers la courbe
+    \draw[->, violet, thick] (-1.2, 0.08) -- (-1.2, 1.62);
+    \draw[->, violet, thick] (-0.8, 0.08) -- (-0.8, 1.82);
+    \draw[->, violet, thick] (-0.4, 0.08) -- (-0.4, 1.94);
+    \draw[->, violet, thick] (0.0, 0.08) -- (0.0, 1.98);
+    \draw[->, violet, thick] (0.4, 0.08) -- (0.4, 2.02);
+    \draw[->, violet, thick] (0.8, 0.08) -- (0.8, 2.15);
+    \draw[->, violet, thick] (1.2, 0.08) -- (1.2, 2.34);
+
+    \node[violet, font=\footnotesize, right] at (1.6, 0.7) {$s$ (section)};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+\end{demonstration}
+
+\begin{exemples}[Section de l'application sinus et fonction arcsinus]
+L'application $\sin : \R \longrightarrow [-1, 1]$ est une surjection : $\forall y \in [-1, 1], \; \exists x \in \R, \; \sin(x) = y$. Plus précisément, si $x$ est un antécédent de $y$ par $\sin$, l'ensemble des antécédents de $y$ est :
+$$ \{x + 2k\pi ; \; k \in \Z\} \cup \{\pi - x + 2k\pi ; \; k \in \Z\} $$
+Il existe un \mot{unique} antécédent appartenant à $\left[-\frac{\pi}{2}, \frac{\pi}{2}\right]$. On le note $\arcsin(y)$. L'application $[-1, 1] \longrightarrow \R, \; y \longmapsto \arcsin(y)$ est une \mot{section} de l'application surjective $\sin$ :
+$$ \forall y \in [-1, 1], \quad \sin\big(\arcsin(y)\big) = y $$
+Sa corestriction à $\left[-\frac{\pi}{2}, \frac{\pi}{2}\right]$, l'application $\arcsin : [-1, 1] \longrightarrow \left[-\frac{\pi}{2}, \frac{\pi}{2}\right], \; y \longmapsto \arcsin(y)$, est appelée \mot{fonction arcsinus}. Noter que l'on a l'équivalence :
+$$ \forall y \in [-1, 1], \; \forall x \in \R, \quad \Big(x = \arcsin(y) \iff \big(x \in \left[-\frac{\pi}{2}, \frac{\pi}{2}\right] \text{ et } \sin(x) = y\big)\Big) $$
+\end{exemples}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Bijection}
+\label{subsec:bijection}
+
+\begin{definition}[Bijection et ensembles équipotents]
+\label{def:bijection}
+\begin{itemize}
+  \item \textbf{Bijection :} On dit qu'une application $f : E \longrightarrow F$ est une \mot{bijection}, ou qu'elle est \mot{bijective}, si elle est à la fois injective et surjective, ce qui équivaut à :
+  $$ \cadre{\forall y \in F, \; \exists ! x \in E, \quad y = f(x)} $$
+  \item \textbf{Ensembles équipotents :} Deux ensembles $E$ et $F$ sont dits \mot{équipotents} s'il existe une bijection de $E$ dans $F$ (par exemple $\N$ et $2\N$, ou encore $\Z$ et $\Q$ sont équipotents).
+\end{itemize}
+\end{definition}
+
+\begin{methode}[Preuve par « coup double » de la bijectivité]
+Dans la mesure du possible, lorsque l'on doit prouver que $f$ est bijective, on essaie de dissocier la preuve en deux étapes (injectivité puis surjectivité) au profit d'une preuve qui fait « \mot{coup double} » : on montre que, pour tout $y$ dans $F$, l'équation $y = f(x)$ possède \mot{une et une seule solution} dans $E$ en résolvant une équation.
+
+Cela n'est pas toujours possible. Il arrive que la preuve de l'une ou l'autre des propriétés nécessite la mise en œuvre de techniques sophistiquées, et que l'on soit en mesure, par exemple, de prouver la surjectivité sans savoir expliciter une formule pour $f^{-1}(y)$.
+\end{methode}
+
+\begin{exemples}[Bijectivité d'une fonction homographique]
+On donne $4$ réels $a, b, c$ et $d$ tels que $ad - bc \neq 0$ et $c \neq 0$, et l'on pose $f(x) = \frac{ax + b}{cx + d}$. Montrons que l'on définit ainsi une bijection :
+$$ f : \R \setminus \left\{-\frac{d}{c}\right\} \longrightarrow \R \setminus \left\{\frac{a}{c}\right\}, \quad x \longmapsto \frac{ax + b}{cx + d} $$
+\begin{enumerate}
+  \item \textbf{Vérification que $f$ est bien définie :} Il s'agit de vérifier que, si $x \in \R \setminus \left\{-\frac{d}{c}\right\}$, alors $\frac{ax + b}{cx + d} \in \R \setminus \left\{\frac{a}{c}\right\}$, ce qui revient à vérifier que l'équation $\frac{ax + b}{cx + d} = \frac{a}{c}$ n'a pas de solution. On a :
+  $$ \frac{ax + b}{cx + d} = \frac{a}{c} \implies c(ax + b) = a(cx + d) \implies cb = ad $$
+  ce qui est exclu par hypothèse ($ad - bc \neq 0$). Donc $\forall x \in \R \setminus \left\{-\frac{d}{c}\right\}$, $\frac{ax + b}{cx + d} \in \R \setminus \left\{\frac{a}{c}\right\}$.
+
+  \item \textbf{Bijectivité :} Soit $y \in \R \setminus \left\{\frac{a}{c}\right\}$. Résolvons l'équation $\frac{ax + b}{cx + d} = y$ d'inconnue $x \in \R \setminus \left\{-\frac{d}{c}\right\}$ :
+  \begin{align*}
+  \frac{ax + b}{cx + d} = y &\iff ax + b = y(cx + d) \\
+  &\iff (a - cy)x = yd - b \\
+  &\iff x = \frac{yd - b}{a - cy} \qquad \left(\text{car } y \neq \frac{a}{c}, \text{ donc } a - cy \neq 0\right)
+  \end{align*}
+  On note que la solution trouvée vérifie bien $x \neq -\frac{d}{c}$, car sinon :
+  $$ -\frac{d}{c} = \frac{dy - b}{-cy + a} \implies -d(-cy + a) = c(dy - b) \implies ad = bc $$
+  ce qui est exclu ! Finalement, pour tout $y \in \R \setminus \left\{\frac{a}{c}\right\}$, il existe un unique $x \in \R \setminus \left\{-\frac{d}{c}\right\}$ tel que $y = f(x)$, à savoir $x = \frac{-dy + b}{cy - a}$. Ainsi, $f$ est bijective et sa bijection réciproque est $f^{-1} : y \longmapsto \frac{-dy + b}{cy - a}$.
+\end{enumerate}
+\end{exemples}
+
+\begin{proposition}[Caractérisation de la bijectivité par inversibilité]
+\label{prop:carac_bijection}
+Une application $f : E \longrightarrow F$ est \mot{bijective} si, et seulement si, il existe une application $g : F \longrightarrow E$ telle que $g \circ f = \mathrm{id}_E$ et $f \circ g = \mathrm{id}_F$. Dans ce cas, l'application $g$ est \mot{unique}. Elle est bijective. C'est la \mot{bijection réciproque} de $f$. On la note $f^{-1}$.
+\end{proposition}
+
+\begin{demonstration}
+La preuve repose sur l'équivalence $\text{bijective} \iff \text{injective et surjective}$ (double implication) :
+\begin{enumerate}
+  \item Supposons qu'il existe $g : F \longrightarrow E$ telle que $g \circ f = \mathrm{id}_E$ et $f \circ g = \mathrm{id}_F$. Alors $f$ possède un inverse à gauche ($g$ est une rétraction), donc est injective, et un inverse à droite ($g$ est une section), donc est surjective. Elle est donc bijective.
+  \item Supposons $f$ bijective. Pour tout $y \in F$, notons $g(y)$\footnote{$g(y)$ est donné par une formule, qui exprime que c'est l'unique élément de l'ensemble $\{ x \in E \mid y = f(x) \}$. Il n'est nullement fait usage de l'axiome du choix pour définir $g$.} l'unique antécédent de $y$ par $f$, et $g$ l'application $F \longrightarrow E, \; y \longmapsto g(y)$. Par définition de $g(y)$, on a :
+  $$ \forall y \in F, \quad f\big(g(y)\big) = y, \qquad \text{i.e.} \qquad f \circ g = \mathrm{id}_F $$
+  On a également :
+  $$ \forall x \in E, \quad g\big(f(x)\big) = x, \qquad \text{i.e.} \qquad g \circ f = \mathrm{id}_E $$
+  puisque l'unique antécédent de $f(x)$ par $f$ est $x$.
+  \item \textbf{Unicité :} Enfin, si $g$ et $h$ sont deux applications de $F$ dans $E$ telles que $g \circ f = \mathrm{id}_E$, $f \circ g = \mathrm{id}_F$, $h \circ f = \mathrm{id}_E$ et $f \circ h = \mathrm{id}_F$, alors par associativité :
+  $$ g \circ f \circ h = (g \circ f) \circ h = \mathrm{id}_E \circ h = h $$
+  et en même temps :
+  $$ g \circ f \circ h = g \circ (f \circ h) = g \circ \mathrm{id}_F = g $$
+  donc $g = h$. (De plus, comme $f \circ g = \mathrm{id}_F$ et $g \circ f = \mathrm{id}_E$, $g$ est également bijective de bijection réciproque $g^{-1} = f$.)
+\end{enumerate}
+\end{demonstration}
+
+\begin{remarque}[Précautions sur la notation $f^{-1}$]
+\begin{enumerate}
+  \item \textbf{Attention !} Ne pas confondre la notation $f^{-1}$, avec la notation $\frac{1}{f}$ qui désigne l'inverse d'une fonction numérique (i.e. à valeurs dans $\K = \R$ ou $\C$) qui ne s'annule pas sur son domaine de définition $E$, c'est-à-dire l'application $x \in E \longmapsto \frac{1}{f(x)} \in \K$.
+  \item Lorsque $f : E \longrightarrow F$ est bijective, pour toute partie $B$ de $F$, $f^{-1}(B)$ peut désigner :
+  \begin{itemize}
+    \item $E_1 = \{ f^{-1}(y) ; \; y \in B \} = \{ x \in E \mid \exists y \in B, \; x = f^{-1}(y) \}$ (l'image directe de $B$ par la fonction $f^{-1}$),
+    \item $E_2 = \{ x \in E \mid f(x) \in B \}$ (l'image réciproque de $B$ par $f$).
+  \end{itemize}
+  \textbf{En fait, il n'y a pas de confusion possible, car ces deux notations définissent bien le même ensemble ($E_1 = E_2$) !} En effet :
+  \begin{itemize}
+    \item Si $x \in E_1$, alors il existe $y \in B$ tel que $x = f^{-1}(y)$, donc $f(x) = y \in B$, d'où $x \in E_2$ ($E_1 \subset E_2$).
+    \item Si $x \in E_2$, alors $f(x) \in B$. En posant $y = f(x) \in B$, on a $x = f^{-1}(y)$, donc $x \in E_1$ ($E_2 \subset E_1$).
+  \end{itemize}
+  (Noter que si $f$ n'est pas bijective, $f^{-1}$ n'existe pas en tant qu'application, mais la notation $f^{-1}(B)$ pour l'image réciproque reste toujours parfaitement définie.)
+\end{enumerate}
+\end{remarque}
+
+\begin{proposition}[Composition d'injections, de surjections, de bijections]
+\label{prop:composition_inj_surj_bij}
+Soient $f : E \longrightarrow F$ et $g : F \longrightarrow G$ deux applications.
+\begin{enumerate}
+  \item La composée de deux injections est une injection.
+  \item La composée de deux surjections est une surjection.
+  \item La composée de deux bijections $f : E \longrightarrow F$ et $g : F \longrightarrow G$ est une bijection $g \circ f : E \longrightarrow G$, dont la bijection réciproque est (attention à l'ordre) :
+  $$ \cadre{(g \circ f)^{-1} = f^{-1} \circ g^{-1}} $$
+\end{enumerate}
+\end{proposition}
+
+\begin{demonstration}
+Soient $f : E \longrightarrow F$ et $g : F \longrightarrow G$ deux applications.
+\begin{enumerate}
+  \item Supposons que $f$ et $g$ sont injectives. Alors, pour tous $x, y \in E$ :
+  $$ (g \circ f)(x) = (g \circ f)(y) \iff g\big(f(x)\big) = g\big(f(y)\big) \xRightarrow{g \text{ injective}} f(x) = f(y) \xRightarrow{f \text{ injective}} x = y $$
+  ce qui prouve que $g \circ f$ est injective.
+  \item Supposons que $f$ et $g$ sont surjectives. On a donc $f(E) = F$ et $g(F) = G$, d'où par associativité de la composition (et image directe d'une composée) :
+  $$ (g \circ f)(E) = g\big(f(E)\big) = g(F) = G $$
+  donc $g \circ f$ est surjective.
+  \item Si $f$ et $g$ sont bijectives, c'est-à-dire injectives et surjectives, alors, d'après 1. et 2., $g \circ f$ est injective et surjective, c'est-à-dire bijective. De plus, par associativité de la composition :
+  $$ (f^{-1} \circ g^{-1}) \circ (g \circ f) = f^{-1} \circ (g^{-1} \circ g) \circ f = f^{-1} \circ \mathrm{id}_F \circ f = f^{-1} \circ f = \mathrm{id}_E $$
+  et
+  $$ (g \circ f) \circ (f^{-1} \circ g^{-1}) = g \circ (f \circ f^{-1}) \circ g^{-1} = g \circ \mathrm{id}_F \circ g^{-1} = g \circ g^{-1} = \mathrm{id}_G $$
+  ce qui prouve que $f^{-1} \circ g^{-1}$ est la bijection réciproque de $g \circ f$.
+\end{enumerate}
+\end{demonstration}
+
+\begin{corollaire}[Groupe symétrique $\mathfrak{S}(E)$]
+\label{cor:groupe_symetrique}
+Soit $E$ un ensemble, et $\mathfrak{S}(E)$ l'ensemble des bijections (permutations) de $E$ dans lui-même. L'application :
+$$ \circ : \mathfrak{S}(E) \times \mathfrak{S}(E) \longrightarrow \mathfrak{S}(E), \quad (\sigma, \sigma') \longmapsto \sigma \circ \sigma' $$
+est une loi de composition interne vérifiant :
+\begin{align*}
+\text{(A)} &\quad \forall \sigma, \sigma', \sigma'' \in \mathfrak{S}(E), \quad (\sigma \circ \sigma') \circ \sigma'' = \sigma \circ (\sigma' \circ \sigma'') \quad \text{(associativité)} \\
+\text{(N)} &\quad \exists e \in \mathfrak{S}(E) \; (e = \mathrm{id}_E), \; \forall \sigma \in \mathfrak{S}(E), \quad e \circ \sigma = \sigma \circ e = \sigma \quad \text{(élément neutre)} \\
+\text{(S)} &\quad \forall \sigma \in \mathfrak{S}(E), \; \exists \tau \in \mathfrak{S}(E) \; (\tau = \sigma^{-1}), \quad \tau \circ \sigma = \sigma \circ \tau = \mathrm{id}_E \quad \text{(symétrisabilité)}
+\end{align*}
+Les propriétés (A), (N) et (S) étant vérifiées, on dit que $\big(\mathfrak{S}(E), \circ\big)$ est un \mot{groupe} (appelé \mot{groupe des permutations de $E$}).
+\end{corollaire}
+
+%==================================================================
+% IV - FAMILLES
+%==================================================================
+\newpage
+\section{Familles}
+\label{sec:familles}
+
+\subsection{Familles d'éléments d'un ensemble, familles de parties d'un ensemble}
+\label{subsec:familles_elements_parties}
+
+\begin{definition}[Famille d'éléments d'un ensemble]
+\label{def:famille_elements}
+Soit $E$ un ensemble. Une \mot{famille d'éléments de $E$, indexée par un ensemble $I$} (pas forcément un ensemble de nombres), est une application de $I$ dans $E$ :
+$$ x : \begin{array}[t]{rcl}
+I & \longrightarrow & E \\
+i & \longmapsto & x_i = x(i) \in E
+\end{array} $$
+On la note $(x_i)_{i \in I}$ (c'est bien une fonction, mais cette notation met en avant les images de la fonction). L'ensemble des familles de $E$ indexées par l'ensemble $I$ n'est autre que l'ensemble $E^I = \mathscr{F}(I, E)$ des applications de $I$ dans $E$.
+\end{definition}
+
+\begin{exemples}[Familles finies, $n$-uplets et suites]
+\begin{enumerate}
+  \item Une famille à deux éléments est notée sous forme d'un couple $(x_1, x_2)$. C'est une application $\{1, 2\} \longrightarrow E$ ($1 \mapsto x_1$, $2 \mapsto x_2$).
+  \item Plus généralement, une \mot{famille finie}, c'est-à-dire indexée par un ensemble fini $I$ (disons $I = \llbracket 1, n \rrbracket$) est notée sous forme d'un $n$-uplet $(x_1, \dots, x_n)$ d'éléments de $E$. L'application désignée par cette famille est $i \in \{1, \dots, n\} \longmapsto x_i \in E$. En fait, le produit cartésien $E^n$ (puissance cartésienne $n$-ième de $E$) est naturellement en bijection avec $E^{\llbracket 1, n \rrbracket} = \mathscr{F}(\llbracket 1, n \rrbracket, E)$, par l'application qui à $(x_1, \dots, x_n) \in E^n$ associe la famille $i \longmapsto x_i \in E^{\llbracket 1, n \rrbracket}$. Pour cette raison, on peut, sans risque de confusions, noter les familles finies sous forme de $n$-uplets. On pourra ainsi percevoir la notion de famille comme une généralisation de la notion de $n$-uplet, lorsqu'on remplace $n$ par un ensemble infini.
+  \item Une \mot{suite d'éléments de $E$} n'est rien d'autre qu'une famille indexée par $\N$, notée $(x_n)_{n \in \N}$. L'application ainsi désignée est $n \in \N \longmapsto x_n \in E$. Il arrive que l'on indexe une suite par l'ensemble $\N^*$, ou plus généralement par un sous-ensemble de $\N$.
+
+  \textbf{Attention :} Ne pas confondre la suite $(x_n)_{n \in \N}$ (qui est une fonction) avec l'\mot{ensemble de ses valeurs} $\{x_n, \; n \in \N\}$ (qui est un ensemble). Ce serait confondre une fonction $f$ avec son image $f(E)$. Par exemple, $(x_1, x_2) \neq \{x_1, x_2\}$.
+\end{enumerate}
+\end{exemples}
+
+\begin{definition}[Famille de parties d'un ensemble]
+\label{def:famille_parties}
+Soit $E$ un ensemble. Une \mot{famille de parties de $E$, indexée par un ensemble $I$}, est une famille $(X_i)_{i \in I}$ d'éléments de $\mathscr{P}(E)$. Étant donné une telle famille $(X_i)_{i \in I}$, on peut former (tous les $X_i$ étant des parties de $E$, il n'y a pas besoin de l'axiome de la réunion, l'axiome de sélection suffit) :
+\begin{itemize}
+  \item La \mot{réunion} des ensembles de la famille $(X_i)_{i \in I}$ :
+  $$ \cadre{\bigcup_{i \in I} X_i = \{ x \in E \mid \exists i \in I, \; x \in X_i \}} $$
+  \item L'\mot{intersection} des ensembles de la famille $(X_i)_{i \in I}$ :
+  $$ \cadre{\bigcap_{i \in I} X_i = \{ x \in E \mid \forall i \in I, \; x \in X_i \}} $$
+\end{itemize}
+\end{definition}
+
+\begin{remarque}[Cadre général sans ensemble englobant $E$]
+L'existence des ensembles $\bigcup\limits_{i \in I} X_i$ et $\bigcap\limits_{i \in I} X_i$ ci-dessus repose sur l'axiome de sélection, car tous les $X_i$ sont parties d'un même ensemble $E$.
+
+Lorsque les ensembles $X_i$ ne sont pas explicitement des parties d'un plus grand ensemble donné $E$, mais sont eux-mêmes des éléments d'un ensemble $\mathscr{X}$, c'est-à-dire $\mathscr{X} = \{ X_i ; \; i \in I \}$, l'axiome de la réunion assure l'existence de l'ensemble $\bigcup\limits_{i \in I} X_i$.
+
+Pour l'intersection, la situation est plus simple. On a vu qu'il suffisait que $I$ soit non vide pour que l'on puisse définir $\bigcap\limits_{i \in I} X_i$. Dans ce cas, on choisit $i_0 \in I$, et l'on pose $\bigcap\limits_{i \in I} X_i = \{ x \in X_{i_0} \mid \forall i \in I, \; x \in X_i \}$, qui définit bien un ensemble d'après l'axiome de sélection.
+\end{remarque}
+
+\begin{exemples}[Réunions et intersections de familles]
+\begin{itemize}
+  \item Pour la famille $\big(\left]-\frac{1}{n}, \frac{1}{n}\right[\big)_{n \in \N^*}$ de parties de $\R$, on a :
+  $$ \bigcap_{n \in \N^*} \left]-\frac{1}{n}, \frac{1}{n}\right[ = \{0\} $$
+  \item Soit $f : x \in \R \longmapsto \sin(x) \in \R$. On a :
+  $$ f^{-1}\left(\left[\frac{1}{2}, +\infty\right[\right) = \bigcup_{k \in \Z} \left[\frac{\pi}{6} + 2k\pi, \, \frac{5\pi}{6} + 2k\pi\right] $$
+\end{itemize}
+\end{exemples}
+
+\begin{proposition}[Opérations sur les familles de parties]
+\label{prop:op_familles_parties}
+Soient $(X_i)_{i \in I}$ et $(Y_j)_{j \in J}$ deux familles de parties d'un ensemble $E$, indexées respectivement par un ensemble $I$ et un ensemble $J$. On dispose des propriétés suivantes :
+\begin{enumerate}
+  \item \textbf{Lois de De Morgan :}
+  $$ \complement_E \bigcup_{i \in I} X_i = \bigcap_{i \in I} \complement_E X_i \qquad \text{et} \qquad \complement_E \bigcap_{i \in I} X_i = \bigcup_{i \in I} \complement_E X_i $$
+  \item \textbf{Distributivité généralisée :}
+  $$ \left(\bigcup_{i \in I} X_i\right) \cap \left(\bigcup_{j \in J} Y_j\right) = \bigcup_{(i, j) \in I \times J} (X_i \cap Y_j) \qquad \text{et} \qquad \left(\bigcap_{i \in I} X_i\right) \cup \left(\bigcap_{j \in J} Y_j\right) = \bigcap_{(i, j) \in I \times J} (X_i \cup Y_j) $$
+  \item \textbf{Associativité généralisée :} Supposons que $I$ soit la réunion d'ensembles $J_k$, où $k$ appartient à un ensemble $K$ (sous-ensembles d'indices). Cela s'écrit : $I = \bigcup\limits_{k \in K} J_k$. Alors (par analogie avec les sommes doubles) :
+  $$ \bigcup_{i \in I} X_i = \bigcup_{k \in K} \left(\bigcup_{j \in J_k} X_j\right) \qquad \text{et} \qquad \bigcap_{i \in I} X_i = \bigcap_{k \in K} \left(\bigcap_{j \in J_k} X_j\right) $$
+\end{enumerate}
+\end{proposition}
+
+\begin{demonstration}
+Il s'agit d'un simple jeu de manipulation des règles de quantification :
+\begin{itemize}
+  \item \textbf{Preuve de la distributivité généralisée (première égalité) :} Pour tout $x \in E$ :
+  \begin{align*}
+  x \in \left(\bigcup_{i \in I} X_i\right) \cap \left(\bigcup_{j \in J} Y_j\right) &\iff x \in \bigcup_{i \in I} X_i \text{ et } x \in \bigcup_{j \in J} Y_j \quad \text{(par définition)} \\
+  &\iff (\exists i \in I, \; x \in X_i) \text{ et } (\exists j \in J, \; x \in Y_j) \\
+  &\iff \exists i \in I, \; \exists j \in J, \quad x \in X_i \text{ et } x \in Y_j \quad \text{(règle formelle sur } \exists\text{)} \\
+  &\iff \exists (i, j) \in I \times J, \quad x \in X_i \cap Y_j \\
+  &\iff x \in \bigcup_{(i, j) \in I \times J} (X_i \cap Y_j)
+  \end{align*}
+  \item \textbf{Preuve de l'associativité généralisée (première égalité) :} Pour tout $x \in E$ :
+  \begin{align*}
+  \forall x, \quad x \in \bigcup_{i \in I} X_i &\iff \exists i \in I, \; x \in X_i \iff \exists i, \; \exists k \in K, \; i \in J_k \text{ et } x \in X_i \\
+  &\iff \exists k \in K, \; \exists i \in J_k, \; x \in X_i \iff x \in \bigcup_{k \in K} \left(\bigcup_{j \in J_k} X_j\right)
+  \end{align*}
+\end{itemize}
+\end{demonstration}
+
+\begin{definition}[Famille extraite ou sous-famille]
+\label{def:famille_extraite}
+Si $(x_i)_{i \in I}$ est une famille d'éléments d'un ensemble $E$, et $J$ une partie de $I$, la famille $(x_j)_{j \in J}$, qui est la restriction à $J$ de l'application $i \in I \longmapsto x_i \in E$, est appelée \mot{famille extraite}, ou \mot{sous-famille}, de la famille $(x_i)_{i \in I}$.
+\end{definition}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Produit d'une famille d'ensembles. Axiome du choix}
+\label{subsec:produit_famille_axiome_choix}
+
+\begin{theoreme}[Existence du produit d'une famille d'ensembles]
+\label{thm:produit_famille}
+Soit $(X_i)_{i \in I}$ une famille d'ensembles, indexée par $I$. Il existe un ensemble unique noté :
+$$ \cadre{\prod_{i \in I} X_i} $$
+dont les éléments sont les fonctions $f : I \longrightarrow \bigcup\limits_{i \in I} X_i$ telles que $f(i) \in X_i$ pour tout $i \in I$ (en gros, à chaque indice $i \in I$, la fonction renvoie un élément de $X_i$).
+\end{theoreme}
+
+\begin{demonstration}
+Puisque $(X_i)_{i \in I}$ est une famille, c'est-à-dire une application de $I$ dans un autre ensemble, les $X_i$ sont des éléments d'un ensemble, et on peut considérer (par l'axiome de sélection) l'ensemble $\mathscr{X} = \{ X_i ; \; i \in I \}$. L'axiome de la réunion permet alors de considérer l'ensemble $\bigcup\limits_{i \in I} X_i$.
+
+L'existence de l'ensemble $\bigcup\limits_{i \in I} X_i$ ayant été justifiée, on dispose de l'ensemble des applications de $I$ dans $\bigcup\limits_{i \in I} X_i$, et l'axiome de sélection assure l'existence de :
+$$ \left\{ f \in \mathscr{F}\left(I, \bigcup_{i \in I} X_i\right) \;\middle|\; \forall i \in I, \; f(i) \in X_i \right\} $$
+qui est l'ensemble cherché.
+\end{demonstration}
+
+\begin{definition}[Produit d'une famille d'ensembles]
+\label{def:produit_famille}
+Soit $(X_i)_{i \in I}$ une famille d'ensembles, indexée par $I$. On appelle \mot{produit de cette famille} l'ensemble $\prod\limits_{i \in I} X_i$ défini dans le théorème précédent. Dans la pratique, on note par $\big(f(i)\big)_{i \in I}$ et plus souvent par $(x_i)_{i \in I}$ les éléments de ce produit.
+\end{definition}
+
+\begin{remarque}[Lien avec le produit cartésien fini et l'ensemble des fonctions]
+\begin{enumerate}
+  \item Lorsque $I$ est fini, disons $I = \llbracket 1, n \rrbracket$, le produit $\prod\limits_{i \in \llbracket 1, n \rrbracket} X_i = \prod\limits_{i=1}^n X_i$ et le produit cartésien $X_1 \times \dots \times X_n$ sont naturellement équipotents. La bijection naturelle de $X_1 \times \dots \times X_n$ sur $\prod\limits_{i \in \llbracket 1, n \rrbracket} X_i$ associe à tout $n$-uplet $(x_1, \dots, x_n)$ l'application (ou famille) $i \in \llbracket 1, n \rrbracket \longmapsto x_i$. Cet objet permet ainsi de généraliser le produit cartésien lorsque les ensembles $X_i$ ne sont pas tous les mêmes (alors que $E^n$ se généralise en $E^{\llbracket 1, n \rrbracket} = \mathscr{F}(\llbracket 1, n \rrbracket, E)$).
+  \item Lorsque tous les ensembles $X_i$ sont égaux à un même ensemble $E$, le produit $\prod\limits_{i \in I} E$ n'est autre que l'ensemble des fonctions de $I$ dans $E$. Cela explique la notation $E^I$ également donnée à l'ensemble des fonctions $\mathscr{F}(I, E)$.
+\end{enumerate}
+\end{remarque}
+
+\begin{definition}[Axiome du choix]
+\label{def:axiome_choix}
+L'\mot{axiome du choix} dit que si $(X_i)_{i \in I}$ est une famille non vide ($I \neq \emptyset$) d'ensembles \mot{non vides}, alors le produit de cette famille est non vide. Ce qui s'écrit :
+$$ \cadre{(\forall I)(I \neq \emptyset), \quad \left[(\forall i \in I, \; X_i \neq \emptyset) \implies \prod_{i \in I} X_i \neq \emptyset\right]} $$
+\end{definition}
+
+\begin{remarque}[Subtilité logique et indépendance vis-à-vis de ZF]
+Cet axiome ne se laisse pas appréhender facilement par l'intuition. Un raisonnement hâtif peut nous conduire à dire que, si pour tout $i$, il existe un élément de $X_i$, noté $x_i$, alors on dispose bien d'un élément $(x_i)_{i \in I} \in \prod\limits_{i \in I} X_i$… mais le raisonnement est biaisé par un piège d'écriture : la notation $x_i$ sous-entend que l'on dispose préalablement d'une application $f : i \longmapsto f(i)$, $x_i$ étant alors une notation pour $f(i)$.
+
+Pour prouver l'existence d'une telle application, c'est-à-dire essentiellement d'un graphe $\Gamma \subset I \times E$ dont les éléments $(i, x)$ sont tels que $x$ appartient à $X_i$, il faudrait être en mesure de définir ce graphe :
+\begin{itemize}
+  \item soit \mot{en extension}, ce qui n'est pas raisonnablement envisageable si $I$ est infini,
+  \item soit \mot{en compréhension}, ce qui reviendrait à proposer une \mot{formule} pour $f(i)$… mais ce n'est pas davantage possible.
+\end{itemize}
+En fait, le mathématicien américain Paul Joseph Cohen (1934--2007) a prouvé que l'axiome du choix est indépendant des autres axiomes de la théorie des ensembles de Zermelo-Fraenkel.
+\end{remarque}
+
+%==================================================================
+% V - EXEMPLES D'ENSEMBLES ET D'APPLICATIONS
+%==================================================================
+\newpage
+\section{Exemples d'ensembles et d'applications}
+\label{sec:exemples_ensembles_applications}
+
+\subsection{Les entiers naturels}
+\label{subsec:entiers_naturels}
+
+On peut les construire à partir de l'ensemble vide et de l'axiome de la paire de proche en proche (construction de von Neumann) :
+$$ 0 = \emptyset, \quad 1 = \{\emptyset\} = \{0\}, \quad 2 = \big\{\emptyset, \{\emptyset\}\big\} = \{0, 1\}, \quad 3 = \big\{\emptyset, \{\emptyset\}, \big\{\emptyset, \{\emptyset\}\big\}\big\} = \{0, 1, 2\}, \dots $$
+et plus généralement :
+$$ n + 1 = n \cup \{n\} = \{0, 1, \dots, n\} $$
+Il nous faudra un nouvel axiome qui garantisse que ce processus ne s'arrête pas (cela revient à donner un sens aux points de suspension), et que tous les ensembles ainsi construits, appelés entiers naturels, sont les éléments d'un ensemble $\N$ : c'est l'\mot{axiome de l'infini}.
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Les ensembles de nombres}
+\label{subsec:ensembles_nombres}
+
+Nous avons esquisse la construction de l'ensemble des entiers naturels $\N$. Nous pourrons alors construire successivement :
+\begin{itemize}
+  \item L'\mot{ensemble des entiers relatifs} $\Z = \{\dots, -2, -1, 0, 1, 2, 3, \dots\}$.
+  \item L'\mot{ensemble des nombres rationnels} $\Q = \left\{\frac{p}{q} \;\middle|\; p \in \Z, \; q \in \N^*\right\}$ (\textbf{Attention !} Cette notation n'est pas une définition, car nous n'avons pas encore donné de sens formel à la fraction $\frac{p}{q}$ ; il faut passer par un quotient d'équivalence sur $\Z \times \N^*$).
+  \item L'\mot{ensemble des nombres réels} $\R$. Il n'existe pas de notation extensive, fût-ce au prix d'utiliser des points de suspension, pour désigner $\R$. Disons que $\R$ est la réunion de $\Q$ et de nombres irrationnels, parmi lesquels $\sqrt{2}, \pi, \mathrm{e}$, etc.
+  \item L'\mot{ensemble des nombres complexes} $\C = \big\{ z = a + \mathrm{i}b \;\big|\; (a, b) \in \R^2 \big\}$, où $\mathrm{i}$ est un nombre « imaginaire » tel que $\mathrm{i}^2 = -1$.
+  \item Signalons un dernier ensemble de nombres, le \mot{corps des quaternions} $\mathbb{H}$, qui a toutefois le défaut de posséder une multiplication non commutative :
+  $$ \mathbb{H} = \big\{ q = a + \mathrm{i}b + \mathrm{j}c + \mathrm{k}d \;\big|\; (a, b, c, d) \in \R^4 \big\} $$
+\end{itemize}
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Ensembles d'objets géométriques}
+\label{subsec:ensembles_geometriques}
+
+Dans le plan $\R^2 = \R \times \R$, les \mot{droites vectorielles}, c'est-à-dire les droites qui passent par $O = (0, 0)$, sont les éléments d'un ensemble. En effet, c'est l'ensemble des parties $D$ de $\R^2$, c'est-à-dire des éléments $D$ de $\mathscr{P}(\R^2)$, qui vérifient une certaine propriété (un prédicat exprimant l'existence de $(a, b) \in \R^2 \setminus \{(0, 0)\}$ tel que $ax + by = 0$ soit une équation de $D$), donc c'est bien un ensemble d'après l'axiome de sélection.
+
+On le note $P(\R^2)$, ou $\mathbb{P}^1(\R)$ (droite projective réelle). Toute droite vectorielle $D$, autre que l'axe $Oy$, admet une unique équation de la forme $y = px$, où $p \in \R$ est la pente de $D$. Mettons en forme l'idée que la droite $Oy$ est de pente infinie :
+
+Choisissons un ensemble qui n'est pas élément de $\R$ (il en existe !), que nous notons $\infty$, et formons le singleton $\{\infty\}$, et la réunion de $\R$ avec ce singleton : $\R \cup \{\infty\}$. Notons cet ensemble $\widehat{\R}$. L'ensemble $P(\R^2)$ peut être mis en bijection avec $\R \cup \{\infty\}$ par l'application « \mot{pente} » :
+$$ \pi : P(\R^2) \longrightarrow \widehat{\R}, \quad D \longmapsto \begin{cases} p & \text{où } p \text{ est la pente de } D \text{ si } D \neq Oy \\ \infty & \text{si } D = Oy \end{cases} $$
+
+\begin{center}
+\begin{tikzpicture}[scale=1.0]
+  % Axes
+  \draw[->, thick] (-2.2, 0) -- (2.4, 0) node[below left] {$x$};
+  \draw[->, thick] (0, -1.8) -- (0, 2.2) node[below left] {$y$};
+
+  % Droite D d'équation y = px (p > 0)
+  \draw[bleu, very thick] (-1.6, -1.12) -- (2.0, 1.4);
+  \node[bleu, font=\footnotesize, right] at (2.0, 1.4) {$D : y = px$ ($p \in \R$)};
+
+  % Droite verticale Oy (pente infinie)
+  \draw[bordeaux, very thick] (0, -1.6) -- (0, 1.9);
+  \node[bordeaux, font=\footnotesize, right] at (0.1, 1.75) {$Oy$ ($\pi(Oy) = \infty$)};
+
+  % Origine
+  \fill (0,0) circle (1.8pt);
+  \node[below right, font=\footnotesize] at (0,0) {$O$};
+\end{tikzpicture}
+\end{center}
+
+\begin{remarque}[Justification rigoureuse du comportement vertical de $Oy$]
+Pour voir rigoureusement que l'axe $Oy$ correspond à la limite d'une pente infinie : si l'on écrit $D$ sous la forme $x = \frac{1}{p} y$ (pour $p \neq 0$), lorsque $|p| \to +\infty$, on a $\frac{1}{p} \to 0$, et l'équation tend vers $x = 0$, qui est précisément l'équation de l'axe $Oy$.
+\end{remarque}
+
+On peut également introduire l'ensemble des \mot{droites affines} de $\R^2$ : elles ont pour équation $y = px + q$ ou $x = q$, avec $p \in \R, \; q \in \R$.
+
+%------------------------------------------------------------------
+\newpage
+\subsection{Applications}
+\label{subsec:exemples_applications}
+
+\begin{itemize}
+  \item \textbf{Fonction partie entière :} $x \in \R \longmapsto \lfloor x \rfloor \in \Z$, où $\lfloor x \rfloor$ est l'unique entier relatif $n$ tel que $n \le x < n + 1$. Le réel $x - \lfloor x \rfloor$, qui appartient à $[0, 1[$, s'appelle la \mot{partie fractionnaire} de $x$, et se note $\{x\}$ (à ne pas confondre avec le singleton $\{x\}$ !).
+
+  \item \textbf{Fonctions réelles de la variable réelle :} Ce sont les fonctions $f : \D \longrightarrow \R$, où $\D \subset \R$ :
+  \begin{itemize}
+    \item $f$ est \mot{linéaire} s'il existe $a \in \R$ tel que, pour tout $x$, $f(x) = ax$.
+    \item $f$ est \mot{affine} s'il existe $(a, b) \in \R^2$ tel que, pour tout $x$, $f(x) = ax + b$.
+    \item $f$ est \mot{polynomiale} s'il existe $n \in \N$, $(a_0, \dots, a_n) \in \R^{n+1}$, tels que, pour tout $x$, $f(x) = a_0 + a_1 x + \dots + a_n x^n$.
+    \item \textbf{Fonctions usuelles :} $\exp = \text{fonction exponentielle } x \in \R \longmapsto \mathrm{e}^x \in \R$. Par corestriction, elle induit une bijection de $\R$ sur $\R_+^*$.
+    \item \textbf{Fonction logarithme néperien :} $\ln : x \in \R_+^* \longrightarrow \R$ (à valeurs dans $\R$). C'est la bijection réciproque de l'exponentielle (corestreinte à $\R_+^*$).
+  \end{itemize}
+
+  \item \textbf{Fonctions réelles de deux variables réelles :} Ce sont les fonctions $f : \D \longrightarrow \R$, où $\D \subset \R^2$ :
+  \begin{itemize}
+    \item $f$ est \mot{linéaire} s'il existe $(a, b) \in \R^2$ tel que, pour tout $(x, y)$, $f(x, y) = ax + by$.
+    \item $f$ est \mot{affine} s'il existe $(a, b, c) \in \R^3$ tel que, pour tout $(x, y)$, $f(x, y) = ax + by + c$.
+    \item $f$ est \mot{polynomiale} s'il existe $(n, p) \in \N^2$ et une famille $(a_{i, j})_{(i, j) \in \llbracket 0, n \rrbracket \times \llbracket 0, p \rrbracket}$ tels que, pour tout $(x, y) \in \R^2$ :
+    $$ f(x, y) = \sum_{(i, j) \in \llbracket 0, n \rrbracket \times \llbracket 0, p \rrbracket} a_{i, j} x^i y^j = a_{0, 0} + a_{1, 0} x + a_{0, 1} y + a_{2, 0} x^2 + a_{1, 1} xy + a_{0, 2} y^2 + \dots + a_{i, j} x^i y^j + \dots + a_{n, p} x^n y^p $$
+    \item \textbf{Autres exemples :} $(x, y) \longmapsto \mathrm{e}^{xy^2} \ln(1 + |x|)$, etc.
+  \end{itemize}
+  Le graphe d'une fonction réelle de deux variables réelles, $\Gamma = \big\{ \big(x, y, f(x, y)\big) \;\big|\; (x, y) \in \R^2 \big\}$, est une surface de $\R^3$.
+
+  \item \textbf{Fonctions de deux variables réelles à valeurs dans $\R^2$ (couple de fonctions) :} Ce sont les fonctions de la forme :
+  $$ (x, y) \in \D \longmapsto F(x, y) = (x', y') \in \R^2 $$
+  où $\D \subset \R^2$ et $x' = f(x, y)$, $y' = g(x, y)$, $f$ et $g$ étant deux applications de $\D$ dans $\R$ :
+  \begin{itemize}
+    \item $F$ est \mot{linéaire} si $f$ et $g$ sont linéaires :
+    $$ \begin{cases} x' = ax + by \\ y' = cx + dy \end{cases} $$
+    \item $F$ est \mot{affine} si $f$ et $g$ sont affines :
+    $$ \begin{cases} x' = ax + by + x_0 \\ y' = cx + dy + y_0 \end{cases} $$
+  \end{itemize}
+\end{itemize}
+
+\begin{remarque}[Interprétation comme champ de vecteurs]
+Une fonction $F : (x, y) \in \D \longmapsto F(x, y) = (x', y') \in \R^2$ peut être traitée comme un \mot{champ de vecteurs}, l'ensemble de départ étant vu comme un ensemble de points de $\R^2$, l'ensemble d'arrivée comme l'espace vectoriel $\R^2$. À tout point $(x, y) \in \D$, $F$ associe le vecteur $\begin{pmatrix} f(x, y) \\ g(x, y) \end{pmatrix}$.
+\end{remarque}
+
+%==================================================================
+% VI - EXERCICES D'APPLICATION DIRECTE (ÉCHAUFFEMENT)
+%==================================================================
+\newpage
+\section{Exercices d'application directe (Échauffement)}
+\label{sec:exercices_application}
+
+\begin{exercice}[Opérations sur les ensembles et différence symétrique — Bibm@th]
+Soit $E$ un ensemble et soient $A, B, C$ trois parties de $E$.
+\begin{enumerate}
+  \item Démontrer que $A \setminus (B \cap C) = (A \setminus B) \cup (A \setminus C)$.
+  \item Démontrer que $A \Delta B = \emptyset \iff A = B$.
+  \item Démontrer que $A \Delta B = A \Delta C \implies B = C$.
+\end{enumerate}
+\textbf{Source :} Bibm@th — \href{https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mpsi/feuillesexo/ensembles&type=fexo}{Voir sur Bibm@th}
+\end{exercice}
+
+\begin{exercice}[Injectivité et surjectivité d'une application rationnelle — Bibm@th]
+Soit $f : \R \longrightarrow \R$ définie pour tout $x \in \R$ par $f(x) = \frac{2x}{1 + x^2}$.
+\begin{enumerate}
+  \item L'application $f$ est-elle injective ? surjective ?
+  \item Montrer que $f(\R) = [-1, 1]$.
+  \item Montrer que la restriction et corestriction $g : [-1, 1] \longrightarrow [-1, 1], \; x \longmapsto f(x)$ est bijective, et expliciter sa bijection réciproque $g^{-1}$.
+\end{enumerate}
+\textbf{Source :} Bibm@th — \href{https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mpsi/feuillesexo/applications&type=fexo}{Voir sur Bibm@th}
+\end{exercice}
+
+\begin{exercice}[Caractérisation de l'injectivité et de la surjectivité par composition — Exo7]
+Soient $E, F, G$ trois ensembles, et soient $f : E \longrightarrow F$ et $g : F \longrightarrow G$ deux applications.
+\begin{enumerate}
+  \item Montrer que si $g \circ f$ est injective, alors $f$ est injective.
+  \item Montrer que si $g \circ f$ est surjective, alors $g$ est surjective.
+  \item Que peut-on en déduire si $g \circ f$ est bijective ? Donner un exemple où $g \circ f$ est bijective sans que $f$ soit surjective ni $g$ injective.
+\end{enumerate}
+\textbf{Source :} Exo7 — \href{https://exo7.emath.fr/ficpdf/fic00003.pdf}{Voir sur Exo7}
+\end{exercice}
+
+\begin{exercice}[Images directes et images réciproques — Maths-France]
+Soit $f : E \longrightarrow F$ une application.
+\begin{enumerate}
+  \item Montrer que $f$ est injective si, et seulement si, pour toutes parties $A, A'$ de $E$, $f(A \cap A') = f(A) \cap f(A')$.
+  \item Montrer que $f$ est injective si, et seulement si, pour toute partie $A$ de $E$, $f^{-1}\big(f(A)\big) = A$.
+  \item Montrer que $f$ est surjective si, et seulement si, pour toute partie $B$ de $F$, $f\big(f^{-1}(B)\big) = B$.
+\end{enumerate}
+\textbf{Source :} Maths-France — \href{https://maths-france.fr/math-sup/exercices/}{Voir sur Maths-France}
+\end{exercice}
+
+\begin{exercice}[Application induite sur l'ensemble des parties — Bibm@th]
+Soit $f : E \longrightarrow F$ une application. On considère l'application image directe $f_* : \mathscr{P}(E) \longrightarrow \mathscr{P}(F), \; A \longmapsto f(A)$ et l'application image réciproque $f^* : \mathscr{P}(F) \longrightarrow \mathscr{P}(E), \; B \longmapsto f^{-1}(B)$.
+\begin{enumerate}
+  \item Montrer que $f$ est injective si, et seulement si, $f_*$ est injective.
+  \item Montrer que $f$ est surjective si, et seulement si, $f_*$ est surjective.
+  \item Étudier de même l'injectivité et la surjectivité de $f^*$ selon que $f$ est injective ou surjective.
+\end{enumerate}
+\textbf{Source :} Bibm@th — \href{https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mpsi/colles/applications&type=fexo}{Voir sur Bibm@th}
+\end{exercice}
+
+\end{document}
