@@ -2,19 +2,33 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[french]{babel}
+\IfFileExists{french.ldf}{\usepackage[french]{babel}}{\usepackage{babel}\providecommand{\og}{\guillemotleft\,}\providecommand{\fg}{\,\guillemotright}\renewcommand{\contentsname}{Table des mati\`eres}}
+\usepackage[normalem]{ulem}
 \usepackage{amsmath,amssymb}
-\usepackage{stmaryrd} % Indispensable pour \llbracket et \rrbracket
+\IfFileExists{stmaryrd.sty}{\usepackage{stmaryrd}}{\newcommand{\llbracket}{[\![}\newcommand{\rrbracket}{]\!]}}
 \usepackage{xcolor}
 \usepackage{tcolorbox}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \tcbuselibrary{skins,breakable}
 \usepackage{titlesec}
 \usepackage{fancyhdr}
 \usepackage[a4paper,margin=2.3cm]{geometry}
 \usepackage{microtype}
 \usepackage{mathrsfs}
+\usepackage[
+  colorlinks=true,
+  linkcolor=bleu,
+  urlcolor=bleu,
+  citecolor=vert,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=2,
+  pdfpagemode=UseOutlines
+]{hyperref}
+\usepackage{bookmark}
 
 %==================================================================
 % COULEURS
@@ -26,6 +40,16 @@
 \definecolor{vert}{RGB}{30,120,80}
 \definecolor{orange}{RGB}{205,100,20}
 \definecolor{violet}{RGB}{110,60,150}
+\definecolor{grisbleu}{RGB}{55,85,115}
+
+%==================================================================
+% STYLE DES LIENS INTERNES CLIQUABLES
+%==================================================================
+\let\oldhyperref\hyperref
+\renewcommand{\hyperref}[2][]{%
+  \oldhyperref[#1]{\textcolor{bleu}{\dotuline{#2}}}%
+}
+\newcommand{\lien}[2]{\hyperref[#1]{#2}}
 
 %==================================================================
 % RACCOURCIS MATHÉMATIQUES
@@ -36,12 +60,19 @@
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\Q}{\mathbb{Q}}
-\newcommand{\U}{\mathbb{U}}
 \newcommand{\D}{\mathcal{D}}
+\newcommand{\cS}{\mathscr{S}}
+\newcommand{\cB}{\mathscr{B}}
+\newcommand{\cC}{\mathscr{C}}
 \newcommand{\dd}{\,\mathrm{d}}
-\newcommand{\intEnt}[2]{\llbracket #1, #2 \rrbracket}
 \DeclareMathOperator{\Argch}{Argch}
 \DeclareMathOperator{\sgn}{signe}
+\DeclareMathOperator{\longueur}{long}
+
+% Compléments nécessaires au chapitre
+\usetikzlibrary{arrows.meta,positioning}
+\newcommand{\U}{\mathbb{U}}
+\newcommand{\intEnt}[2]{\llbracket #1, #2 \rrbracket}
 \DeclareMathOperator{\Card}{Card}
 \DeclareMathOperator{\Ker}{Ker}
 \DeclareMathOperator{\Image}{Im}
@@ -56,25 +87,28 @@
 \newcommand{\cas}[1]{\textbf{\textcolor{orange}{#1}}}
 
 %==================================================================
-% PAGE, EN-TÊTE, TITRES (Aéré et espacé)
+% PAGE, EN-TÊTE, TITRES (Aéré, espacé, sans double numérotation TOC)
 %==================================================================
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\textcolor{brun}{Mathématiques}}
+\fancyhead[L]{\small\textcolor{brun}{Mathématiques — MPSI HX4}}
 \fancyhead[R]{\small\textcolor{brun}{Lois de composition internes / Groupes}}
 \fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{14pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{brun}\leaders\hrule height \headrulewidth\hfill}}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{8pt}
 \renewcommand{\labelitemi}{\textcolor{bleu}{\textbullet}}
 
-\titleformat{\section}{\Large\scshape\color{bordeaux}}{}{0pt}{}[{\color{bordeaux}\titlerule[0.8pt]}]
-\titleformat{\subsection}{\large\scshape\color{brun}}{}{0pt}{}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\titleformat{\section}{\Large\scshape\color{bordeaux}}{\thesection\ —\ }{0pt}{}[{\color{bordeaux}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\large\scshape\color{brun}}{\thesubsection.\ }{0pt}{}
 \titlespacing*{\section}{0pt}{20pt}{10pt}
 \titlespacing*{\subsection}{0pt}{16pt}{8pt}
 
 %==================================================================
-% BLOCS COLORÉS
+% BLOCS COLORÉS (Espacement vertical augmenté pour aérer)
 %==================================================================
 \newcommand{\titrebloc}[2]{\textsc{#1}\ifx\relax#2\relax\else\ \textsc{(#2)}\fi}
 \newcommand{\titreblocnum}[2]{\textsc{#1}\ifx\relax#2\relax\else~#2\fi}
@@ -90,37 +124,43 @@
     before skip=12pt,after skip=12pt}
 }
 
-% Environnements de base
 \newtcolorbox{definition}[1][]{bloc, colback=brun!7,colframe=brun,coltitle=brun,colbacktitle=brun!7, title={\titrebloc{Définition}{#1}}}
 \newtcolorbox{proposition}[1][]{bloc, colback=bordeaux!5,colframe=bordeaux,coltitle=bordeaux,colbacktitle=bordeaux!5, title={\titrebloc{Proposition}{#1}}}
 \newtcolorbox{theoreme}[1][]{bloc, colback=bordeaux!8,colframe=bordeaux,boxrule=1.4pt, coltitle=bordeaux,colbacktitle=bordeaux!8, title={\titrebloc{Théorème}{#1}}}
-\newtcolorbox{demonstration}[1][]{marge, colback=bleuclair,borderline west={2.5pt}{0pt}{bleu}, before upper={\textcolor{bleu}{\small\scshape Démonstration\ifx\relax#1\relax\else\ (#1)\fi.}\ }, after upper={\par\nopagebreak\hfill\textcolor{bleu}{$\blacksquare$}}}
+\newtcolorbox{demonstration}{marge, colback=bleuclair,borderline west={2.5pt}{0pt}{bleu}, before upper={\textcolor{bleu}{\small\scshape Démonstration.}\ }, after upper={\par\nopagebreak\hfill\textcolor{bleu}{$\blacksquare$}}}
 \newtcolorbox{remarque}[1][]{marge, colback=vert!6,borderline west={2.5pt}{0pt}{vert}, coltitle=vert!70!black,colbacktitle=vert!6, title={\titreblocnum{Remarque}{#1}}}
 \newtcolorbox{exemples}[1][Exemples]{marge, colback=orange!6,borderline west={2.5pt}{0pt}{orange}, coltitle=orange!85!black,colbacktitle=orange!6, title={\textsc{#1}}}
 \newtcolorbox{methode}[1][Méthode]{marge, colback=violet!6,borderline west={2.5pt}{0pt}{violet}, coltitle=violet,colbacktitle=violet!6, title={\textsc{#1}}}
-\newtcolorbox{exercice}[1][]{marge, colback=vert!5,borderline west={2.5pt}{0pt}{vert!70!black}, coltitle=vert!80!black,colbacktitle=vert!5, title={\titreblocnum{Exercice}{#1}}}
-
-% Nouveaux environnements
 \newtcolorbox{lemme}[1][]{bloc, colback=bleu!5,colframe=bleu,coltitle=bleu,colbacktitle=bleu!5, title={\titrebloc{Lemme}{#1}}}
 \newtcolorbox{corollaire}[1][]{bloc, colback=orange!5,colframe=orange,coltitle=orange,colbacktitle=orange!5, title={\titrebloc{Corollaire}{#1}}}
 \newtcolorbox{synthese}[1][]{bloc, colback=violet!5,colframe=violet,coltitle=violet,colbacktitle=violet!5, title={\titrebloc{Synthèse}{#1}}}
+\newtcolorbox{exostd}[1][Feuille d'exercices — Exercices associés]{marge, colback=grisbleu!7,borderline west={2.5pt}{0pt}{grisbleu}, coltitle=grisbleu!90!black,colbacktitle=grisbleu!7, title={\textsc{#1}}}
+\newtcolorbox{exercice}[1][]{bloc, colback=vert!5,colframe=vert,coltitle=vert!80!black,colbacktitle=vert!5, title={\titrebloc{Exercice}{#1}}}
 
-%==================================================================
-% DEBUT DU DOCUMENT
-%==================================================================
 \begin{document}
 
+%==================================================================
+% TITRE DU CHAPITRE ET SOMMAIRE
+%==================================================================
 \begin{center}
-  {\Huge \scshape \color{bordeaux} Lois de composition internes / Groupes}
+  {\LARGE\bfseries\scshape\color{bordeaux} Lois de composition internes / Groupes}\\[6pt]
+  {\color{brun}\rule{0.6\textwidth}{1pt}}
 \end{center}
+
+\vspace{6pt}
+\tableofcontents
 \vspace{10pt}
 
-\section{I -- Loi de composition interne}
+\newpage
+%==================================================================
+% SECTION I
+%==================================================================
+\section{Loi de composition interne}\label{sec:lci}
 
-\subsection{1.1. Définitions}
+\subsection{Définitions}\label{subsec:lci-def}
 
 \textbf{a)}
-\begin{definition}
+\begin{definition}\label{def:lci}
 On appelle \mot{loi de composition interne} sur un ensemble $E$ toute application
 \[
 T : E \times E \longrightarrow E
@@ -130,8 +170,8 @@ de $E \times E$ dans $E$ ($T$ se lit \textit{« truc »}).
 Le couple $(E, T)$ s'appelle un \mot{magma}.
 \end{definition}
 
-\begin{remarque}
-Soit $T : E \times E \to E$ une loi de composition interne sur $E$. Il est d'usage de noter l'image d'un couple $(x, y) \in E^2$ par $x \, T \, y$ de préférence à $T(x, y)$.
+\begin{remarque}\label{rem:notation-lci}
+Soit $T : E \times E \to E$ une loi de composition interne sur $E$ (\lien{def:lci}{définition}). Il est d'usage de noter l'image d'un couple $(x, y) \in E^2$ par $x \, T \, y$ de préférence à $T(x, y)$.
 
 Souvent, la loi de composition $T$ est notée par un point $x \cdot y$, voire sans symbole $xy$ (\mot{notation multiplicative}).
 
@@ -140,26 +180,26 @@ Dans ce cas, si $(x, y, z) \in E^3$, $x(yz)$ désigne $x \, T \, (y \, T \, z)$.
 
 \textbf{b)} Soient $x_1, \dots, x_n$ $n$ éléments d'un magma $(E, T)$. Pour donner un sens à $x_1 \, T \, x_2 \, T \dots T \, x_n$, il faut préciser le \mot{parenthésage}.
 
-\begin{exemples}[Exemples]
+\begin{exemples}[Exemples de parenthésages]\label{ex:parenthesages}
 \begin{itemize}
     \item Pour $n = 3$ :
     \[
     x_1 \, T \, (x_2 \, T \, x_3), \qquad (x_1 \, T \, x_2) \, T \, x_3
     \]
     \item Pour $n = 4$ :
-    \[
-    (x_1 \, T \, x_2) \, T \, (x_3 \, T \, x_4), \qquad x_1 \, T \, (x_2 \, T \, (x_3 \, T \, x_4)), \qquad ((x_1 \, T \, x_2) \, T \, x_3) \, T \, x_4,
-    \]
-    \[
-    (x_1 \, T \, (x_2 \, T \, x_3)) \, T \, x_4, \qquad x_1 \, T \, ((x_2 \, T \, x_3) \, T \, x_4)
-    \]
+    \begin{align*}
+    &(x_1 \, T \, x_2) \, T \, (x_3 \, T \, x_4), && x_1 \, T \, (x_2 \, T \, (x_3 \, T \, x_4)), && ((x_1 \, T \, x_2) \, T \, x_3) \, T \, x_4, \\
+    &(x_1 \, T \, (x_2 \, T \, x_3)) \, T \, x_4, && x_1 \, T \, ((x_2 \, T \, x_3) \, T \, x_4)
+    \end{align*}
 \end{itemize}
 \end{exemples}
 
 Il est commode d'encoder un parenthésage sur $n$ symboles par des \mot{arbres binaires planaires enracinés à $n$ feuilles} (chaque nœud interne possède exactement $2$ fils, avec un seul sommet sans parent dit la \mot{racine}, et les nœuds sans fils appelés \mot{feuilles} numérotés de gauche à droite).
 
-\begin{exemples}[Représentation par arbres binaires planaires]
-\textbf{Pour $n = 3$ :}
+\begin{remarque}[Représentation par arbres binaires planaires]\label{rem:arbres-binaires}
+Les deux schémas ci-dessous illustrent respectivement les deux parenthésages distincts pour $n = 3$ (en tant qu'arbres planaires, alors que dans l'espace ils seraient isomorphes) et le graphe des transformations élémentaires pour $n = 4$.
+\end{remarque}
+
 \begin{center}
 \begin{tikzpicture}[
   level 1/.style={sibling distance=16mm, level distance=10mm},
@@ -193,10 +233,7 @@ Il est commode d'encoder un parenthésage sur $n$ symboles par des \mot{arbres b
   \end{scope}
 \end{tikzpicture}
 \end{center}
-\textit{(Les deux arbres sont distincts en tant qu'arbres planaires, alors que dans l'espace ils seraient isomorphes).}
 
-\vspace{12pt}
-\textbf{Pour $n = 4$ (Graphe des transformations élémentaires) :}
 \begin{center}
 \begin{tikzpicture}[
   level 1/.style={sibling distance=16mm, level distance=9mm},
@@ -268,7 +305,6 @@ Il est commode d'encoder un parenthésage sur $n$ symboles par des \mot{arbres b
   \draw[<->, >=stealth, thick, bordeaux] (3.2, -2.9) -- (1.3, -4.1);
 \end{tikzpicture}
 \end{center}
-\end{exemples}
 
 On peut montrer que le nombre de parenthésages différents sur $n+1$ éléments $x_1, \dots, x_{n+1}$ de $E$ est :
 \[
@@ -290,7 +326,7 @@ comme on peut le vérifier pour $n = 4$, où les transformations élémentaires 
 
 Par abus de notation, on note $A \, T \, B$ pour $A * B$, et même $x \, T \, B$ pour $\{x\} * B$ et $A \, T \, y$ pour $A * \{y\}$.
 
-\begin{exemples}
+\begin{exemples}\label{ex:parties}
 Dans $\R$, somme de deux parties $A$ et $B$ :
 \[
 A + B = \{ z \in \R \mid \exists (x, y) \in A \times B, \ z = x + y \}
@@ -302,14 +338,15 @@ x + 2\pi\Z = \{ z \in \R \mid \exists k \in \Z, \ z = x + 2k\pi \}
 \end{exemples}
 
 \textbf{d)}
-\begin{definition}
+\begin{definition}[Translations]\label{def:translations}
 Soit $(E, T)$ un magma et $a \in E$. On appelle \mot{translation à gauche} (resp. \mot{à droite}) par $a$ l'application :
-\[
-\gamma_a : E \longrightarrow E, \quad x \longmapsto a \, T \, x \qquad \text{(resp. } \delta_a : E \longrightarrow E, \quad x \longmapsto x \, T \, a \text{)}
-\]
+\begin{align*}
+\gamma_a : E &\longrightarrow E, & x &\longmapsto a \, T \, x \\
+\text{(resp. } \delta_a : E &\longrightarrow E, & x &\longmapsto x \, T \, a \text{)}
+\end{align*}
 \end{definition}
 
-\begin{definition}[Partie stable -- Loi induite]
+\begin{definition}[Partie stable -- Loi induite]\label{def:partie-stable}
 Soit $(E, T)$ un magma et $A$ une partie de $E$. On dit que $A$ est \mot{stable} pour $T$ si :
 \[
 \forall (x, y) \in A^2, \quad x \, T \, y \in A
@@ -324,9 +361,9 @@ S'il n'y a pas d'ambiguïté, on note encore $T$ pour $T_A$.
 \end{definition}
 
 \newpage
-\subsection{1.2. Lois associatives}
+\subsection{Lois associatives}\label{subsec:associatives}
 
-\begin{definition}
+\begin{definition}\label{def:associative}
 Soit $(E, T)$ un magma. La loi $T$ est dite \mot{associative} si :
 \[
 \forall (x, y, z) \in E^3, \quad x \, T \, (y \, T \, z) = (x \, T \, y) \, T \, z
@@ -336,7 +373,7 @@ On dit alors que $(E, T)$ est un \mot{magma associatif}.
 
 Si $P$ désigne un parenthésage sur $n$ symboles, et $x_1, \dots, x_n$ sont $n$ éléments de $E$, on note $P(x_1, \dots, x_n)$ l'élément de $E$ obtenu en composant $x_1, \dots, x_n$ par la loi $T$ en suivant le parenthésage $P$.
 
-\begin{exemples}
+\begin{exemples}\label{ex:parenthesages-formels}
 \begin{itemize}
     \item Pour $n = 3$ :
     \begin{align*}
@@ -351,8 +388,8 @@ Si $P$ désigne un parenthésage sur $n$ symboles, et $x_1, \dots, x_n$ sont $n$
 \end{itemize}
 \end{exemples}
 
-\begin{proposition}
-Soit $(E, T)$ un magma associatif et $x_1, \dots, x_n$ $n$ éléments de $E$. Si $P$ et $P'$ sont deux parenthésages sur $n$ symboles, on a :
+\begin{proposition}\label{prop:associativite-generalisee}
+Soit $(E, T)$ un magma associatif (\lien{def:associative}{définition}) et $x_1, \dots, x_n$ $n$ éléments de $E$. Si $P$ et $P'$ sont deux parenthésages sur $n$ symboles, on a :
 \[
 P(x_1, \dots, x_n) = P'(x_1, \dots, x_n)
 \]
@@ -360,10 +397,10 @@ En d'autres termes, on peut noter $x_1 \, T \, x_2 \, T \dots T \, x_n$ sans pr�
 \end{proposition}
 
 \begin{demonstration}
-\textit{(Admise)} Résulte de la remarque en fin de \textbf{b)} sur les transformations élémentaires : dans un magma associatif, chaque transformation élémentaire conserve la valeur du produit puisque $(xy)z = x(yz)$.
+\textit{(Admise)} Résulte de la remarque en fin de \textbf{b)} (\lien{subsec:lci-def}{paragraphe 1.1}) sur les transformations élémentaires : dans un magma associatif, chaque transformation élémentaire conserve la valeur du produit puisque $(xy)z = x(yz)$.
 \end{demonstration}
 
-\begin{remarque}[Notation]
+\begin{remarque}[Notation]\label{rem:puissance-n}
 Lorsque $x_1 = \dots = x_n = x$ ($n \in \N^*$) dans un magma associatif, on note :
 \[
 \overset{n}{\underset{}{\top}} x = \underbrace{x \, T \, x \, T \dots T \, x}_{n \text{ fois}}
@@ -372,9 +409,9 @@ En notation multiplicative, on note cela $x^n$.
 \end{remarque}
 
 \newpage
-\subsection{1.3. Lois commutatives}
+\subsection{Lois commutatives}\label{subsec:commutatives}
 
-\begin{definition}
+\begin{definition}\label{def:commutative}
 Soit $(E, T)$ un magma.
 \begin{enumerate}
     \item On dit que deux éléments $a$ et $b$ de $E$ sont \mot{permutables}, ou \mot{commutent}, si :
@@ -389,8 +426,8 @@ Soit $(E, T)$ un magma.
 \end{enumerate}
 \end{definition}
 
-\begin{proposition}
-Soit $(E, T)$ un magma associatif, et $x_1, \dots, x_n$ des éléments de $E$ deux à deux permutables (sans avoir nécessairement la commutativité sur tout $E$). Le composé $x_1 \, T \, x_2 \, T \dots T \, x_n$ de ces éléments ne dépend pas de l'ordre dans lequel on les compose.
+\begin{proposition}\label{prop:commutativite-generalisee}
+Soit $(E, T)$ un magma associatif, et $x_1, \dots, x_n$ des éléments de $E$ deux à deux permutables (\lien{def:commutative}{définition}, sans avoir nécessairement la commutativité sur tout $E$). Le composé $x_1 \, T \, x_2 \, T \dots T \, x_n$ de ces éléments ne dépend pas de l'ordre dans lequel on les compose.
 \end{proposition}
 
 \begin{demonstration}
@@ -414,7 +451,7 @@ En effet, puisque $x_i$ et $x_{i+1}$ commutent et que $T$ est associative :
 Toute permutation de $\mathfrak{S}_n$ étant composée de transpositions élémentaires, l'égalité est vraie pour tout $\sigma \in \mathfrak{S}_n$.
 \end{demonstration}
 
-\begin{remarque}[Conséquences]
+\begin{remarque}[Conséquences]\label{rem:consequences-commutativite}
 \begin{enumerate}
     \item Le composé pourra être noté $\displaystyle\underset{i=1}{\overset{n}{\top}} x_i$ sans que l'ordre dans lequel on compose les $x_i$ soit imposé.
     \item Soient $x, y$ deux éléments permutables pour une loi associative $T$. Alors :
@@ -427,17 +464,17 @@ Toute permutation de $\mathfrak{S}_n$ étant composée de transpositions éléme
 \end{remarque}
 
 \newpage
-\subsection{1.4. Élément neutre}
+\subsection{Élément neutre}\label{subsec:neutre}
 
-\begin{definition}
+\begin{definition}\label{def:neutre}
 Soit $(E, T)$ un magma. On appelle \mot{élément neutre} pour la loi $T$ tout élément $e$ de $E$ tel que :
 \[
 \forall x \in E, \quad e \, T \, x = x \, T \, e = x
 \]
 \end{definition}
 
-\begin{proposition}
-S'il existe, un tel élément neutre est unique.
+\begin{proposition}\label{prop:unicite-neutre}
+S'il existe, un tel élément neutre (\lien{def:neutre}{définition}) est unique.
 \end{proposition}
 
 \begin{demonstration}
@@ -451,21 +488,21 @@ e \, T \, e' = e \quad (\text{car } e' \text{ est neutre})
 Donc $e = e'$.
 \end{demonstration}
 
-\begin{definition}[Magma unifère et Monoïde]
+\begin{definition}[Magma unifère et Monoïde]\label{def:monoide}
 \begin{itemize}
     \item Un magma $(E, T)$ qui possède un élément neutre est dit \mot{unifère}.
     \item On appelle \mot{monoïde} tout magma associatif et unifère $(E, T)$. Lorsque de plus $T$ est commutative, le monoïde est dit \mot{commutatif} ou \mot{abélien}.
 \end{itemize}
 \end{definition}
 
-\begin{remarque}[Convention]
-Si $(E, T)$ est un magma associatif et unifère de neutre $e$, on étend la notation $\overset{n}{\top} x$ à $n = 0$ en posant :
+\begin{remarque}[Convention]\label{rem:puissance-zero}
+Si $(E, T)$ est un magma associatif et unifère de neutre $e$, on étend la notation $\overset{n}{\top} x$ (\lien{rem:puissance-n}{remarque}) à $n = 0$ en posant :
 \[
 \overset{0}{\top} x = e \qquad \text{(en notation multiplicative : } x^0 = e\text{)}
 \]
 \end{remarque}
 
-\begin{exemples}
+\begin{exemples}\label{ex:monoides}
 \begin{enumerate}
     \item $(\N, +)$ est un monoïde commutatif dont l'élément neutre est $0$.
     \item $(\N, \times)$ est un monoïde commutatif dont l'élément neutre est $1$.
@@ -486,22 +523,20 @@ Si $(E, T)$ est un magma associatif et unifère de neutre $e$, on étend la nota
 \end{exemples}
 
 \newpage
-\subsection{1.5. Éléments réguliers (ou simplifiables) -- Éléments symétrisables (ou inversibles)}
+\subsection{Éléments réguliers (ou simplifiables) -- Éléments symétrisables (ou inversibles)}\label{subsec:reguliers-symetrisables}
 
-\begin{definition}[Élément régulier]
+\begin{definition}[Élément régulier]\label{def:regulier}
 Soit $(E, T)$ un magma. On appelle \mot{élément régulier} (ou \mot{simplifiable}) \mot{à droite} (resp. \mot{à gauche}) tout élément $a \in E$ tel que :
-\[
-\forall (x, y) \in E^2, \quad x \, T \, a = y \, T \, a \implies x = y
-\]
-\[
-\text{(resp. } \forall (x, y) \in E^2, \quad a \, T \, x = a \, T \, y \implies x = y \text{)}
-\]
-c'est-à-dire tel que $\delta_a$ (resp. $\gamma_a$) soit injective.
+\begin{align*}
+\forall (x, y) \in E^2, \quad x \, T \, a = y \, T \, a &\implies x = y \\
+\text{(resp. } \forall (x, y) \in E^2, \quad a \, T \, x = a \, T \, y &\implies x = y \text{)}
+\end{align*}
+c'est-à-dire tel que $\delta_a$ (resp. $\gamma_a$) soit injective (\lien{def:translations}{translations}).
 
 Un élément est dit \mot{régulier} (ou \mot{simplifiable}) s'il est régulier à droite et à gauche.
 \end{definition}
 
-\begin{exemples}
+\begin{exemples}\label{ex:reguliers}
 \begin{enumerate}
     \item Tout élément de $(\N, +)$ est simplifiable :
     \[
@@ -525,7 +560,7 @@ Un élément est dit \mot{régulier} (ou \mot{simplifiable}) s'il est régulier 
 \end{enumerate}
 \end{exemples}
 
-\begin{definition}[Élément symétrisable]
+\begin{definition}[Élément symétrisable]\label{def:symetrisable}
 Soit $(E, T)$ un magma unifère de neutre $e$. On appelle \mot{élément symétrisable} (resp. \mot{symétrisable à droite}, resp. \mot{à gauche}) tout élément $a \in E$ tel qu'il existe au moins un élément $a' \in E$ tel que :
 \[
 a \, T \, a' = a' \, T \, a = e \qquad \text{(resp. } a \, T \, a' = e, \quad \text{resp. } a' \, T \, a = e \text{)}
@@ -533,12 +568,12 @@ a \, T \, a' = a' \, T \, a = e \qquad \text{(resp. } a \, T \, a' = e, \quad \t
 On dit alors que $a'$ est un \mot{symétrique} ou \mot{inverse} (resp. \mot{à droite}, resp. \mot{à gauche}) de $a$ pour la loi $T$.
 \end{definition}
 
-\begin{remarque}
+\begin{remarque}\label{rem:unicite-symetrique}
 \textbf{Attention à l'unicité :} dans un magma unifère quelconque, un symétrique à gauche ou à droite n'est pas forcément unique.
 \end{remarque}
 
-\begin{theoreme}
-Soit $(E, T)$ un monoïde d'élément neutre $e$, et $a \in E$. Alors :
+\begin{theoreme}\label{thm:proprietes-symetrisables}
+Soit $(E, T)$ un monoïde (\lien{def:monoide}{définition}) d'élément neutre $e$, et $a \in E$. Alors :
 \begin{enumerate}
     \item Si $a$ est symétrisable à droite (resp. à gauche), alors $a$ est régulier à droite (resp. à gauche).
     \item Si $a$ admet un symétrique à droite et un symétrique à gauche, ceux-ci sont égaux.
@@ -555,15 +590,17 @@ Soit $(E, T)$ un monoïde d'élément neutre $e$, et $a \in E$. Alors :
     (x \, T \, a) \, T \, a' = (y \, T \, a) \, T \, a'
     \]
     Donc, par associativité de $T$ :
-    \[
-    x \, T \, (a \, T \, a') = y \, T \, (a \, T \, a') \implies x \, T \, e = y \, T \, e \implies x = y
-    \]
+    \begin{align*}
+    x \, T \, (a \, T \, a') = y \, T \, (a \, T \, a') &\implies x \, T \, e = y \, T \, e \\
+    &\implies x = y
+    \end{align*}
     Donc $a$ est régulier à droite. De même si $a$ est symétrisable à gauche.
 
     \item Supposons qu'il existe $a'$ et $a'' \in E$ tels que $a \, T \, a' = e$ et $a'' \, T \, a = e$. Par associativité de $T$ :
-    \[
-    (a'' \, T \, a) \, T \, a' = a'' \, T \, (a \, T \, a') \implies e \, T \, a' = a'' \, T \, e \implies a' = a''
-    \]
+    \begin{align*}
+    (a'' \, T \, a) \, T \, a' = a'' \, T \, (a \, T \, a') &\implies e \, T \, a' = a'' \, T \, e \\
+    &\implies a' = a''
+    \end{align*}
 
     \item Si $a'$ et $a''$ sont deux symétriques de $a$, alors en particulier $a'$ est symétrique à droite et $a''$ est symétrique à gauche, d'où $a' = a''$ d'après le point 2).
 
@@ -583,7 +620,7 @@ Soit $(E, T)$ un monoïde d'élément neutre $e$, et $a \in E$. Alors :
 \end{enumerate}
 \end{demonstration}
 
-\begin{exemples}
+\begin{exemples}\label{ex:symetrisables}
 \begin{enumerate}
     \item Le neutre $e$ d'un monoïde est toujours symétrisable, égal à son symétrique ($e \, T \, e = e$).
     \item Dans le monoïde $(\mathcal{P}(X), \cup)$ (de neutre $\emptyset$), le seul élément $A \in \mathcal{P}(X)$ symétrisable (c'est-à-dire tel qu'il existe $B \in \mathcal{P}(X)$ vérifiant $A \cup B = \emptyset$) est l'ensemble $\emptyset$.
@@ -598,8 +635,8 @@ Soit $(E, T)$ un monoïde d'élément neutre $e$, et $a \in E$. Alors :
 \end{enumerate}
 \end{exemples}
 
-\begin{remarque}[Notation $\overset{n}{\top} x$ étendue à $\Z$]
-Soit $(E, T)$ un monoïde de neutre $e$. Si $x \in E$ est symétrisable de symétrique $x'$, on étend la notation $\overset{n}{\top} x$ à $n \in \Z$ en posant :
+\begin{remarque}[Notation $\overset{n}{\top} x$ étendue à $\Z$]\label{rem:puissance-z}
+Soit $(E, T)$ un monoïde de neutre $e$. Si $x \in E$ est symétrisable de symétrique $x'$, on étend la notation $\overset{n}{\top} x$ (\lien{rem:puissance-zero}{remarque}) à $n \in \Z$ en posant :
 \[
 \forall n \in \Z \setminus \N, \quad \overset{n}{\top} x = \overset{-n}{\top} x'
 \]
@@ -607,11 +644,14 @@ En notation multiplicative : $x^n = (x')^{-n}$ (on peut donc noter $x^{-1} = x'$
 \end{remarque}
 
 \newpage
-\section{II -- Structure de groupe}
+%==================================================================
+% SECTION II
+%==================================================================
+\section{Structure de groupe}\label{sec:groupe}
 
-\subsection{2.1. Définitions, premières propriétés}
+\subsection{Définitions, premières propriétés}\label{subsec:groupe-def}
 
-\begin{definition}
+\begin{definition}\label{def:groupe}
 On appelle \mot{groupe} tout magma $(G, T)$ vérifiant les propriétés suivantes :
 \begin{itemize}
     \item \textbf{(A)} $\forall x, y, z \in G, \quad (x \, T \, y) \, T \, z = x \, T \, (y \, T \, z)$ \quad (associativité)
@@ -624,18 +664,18 @@ On dit que $G$ est l'\mot{ensemble sous-jacent} du groupe $(G, T)$.
 
 Dans la pratique, $G$ désigne aussi bien le groupe $(G, T)$ que l'ensemble sous-jacent.
 
-\begin{remarque}
+\begin{remarque}\label{rem:groupe-non-vide}
 Un groupe n'est \mot{jamais vide} (il contient au moins l'élément neutre $e$).
 \end{remarque}
 
-\begin{remarque}[Notations]
+\begin{remarque}[Notations]\label{rem:notations-groupe}
 \begin{itemize}
-    \item Les lois de groupes sont le plus souvent notées \mot{multiplicativement} $(G, \cdot)$. Le neutre $e$ de $G$ est unique (il peut se noter $1$ ou $1_G$). Si $x \in G$, le symétrique de $x$ (qui est unique) est noté $x'$ ou $x^{-1}$.
+    \item Les lois de groupes sont le plus souvent notées \mot{multiplicativement} $(G, \cdot)$. Le neutre $e$ de $G$ est unique (\lien{prop:unicite-neutre}{proposition}) ; il peut se noter $1$ ou $1_G$. Si $x \in G$, le symétrique de $x$ (qui est unique d'après le \lien{thm:proprietes-symetrisables}{théorème}) est noté $x'$ ou $x^{-1}$.
     \item Lorsque la loi est commutative (on dit alors que le groupe est \mot{commutatif} ou \mot{abélien}), elle pourra être notée \mot{additivement} $(G, +)$. Le neutre se note alors $0$ (ou $0_G$) et le symétrique de $x$ se note $-x$ (on l'appelle également l'\mot{opposé} de $x$).
 \end{itemize}
 \end{remarque}
 
-\begin{exemples}
+\begin{exemples}\label{ex:groupes-classiques}
 \begin{enumerate}
     \item $(\Z, +)$ est un groupe abélien. En revanche, $(\Z, \times)$ est un monoïde (de neutre $1$), mais seuls $1$ et $-1$ sont symétrisables.
     
@@ -661,13 +701,13 @@ Un groupe n'est \mot{jamais vide} (il contient au moins l'élément neutre $e$).
 \end{enumerate}
 \end{exemples}
 
-\begin{proposition}[Groupe des inversibles d'un monoïde]
-Plus généralement, si $(M, \cdot)$ est un monoïde, l'ensemble $\mathcal{U}_M$ de ses éléments symétrisables forme un groupe pour la loi induite, appelé \mot{groupe des inversibles} du monoïde $(M, \cdot)$.
+\begin{proposition}[Groupe des inversibles d'un monoïde]\label{prop:groupe-inversibles}
+Plus généralement, si $(M, \cdot)$ est un monoïde, l'ensemble $\mathcal{U}_M$ de ses éléments symétrisables forme un groupe pour la loi induite (\lien{def:partie-stable}{définition}), appelé \mot{groupe des inversibles} du monoïde $(M, \cdot)$.
 \end{proposition}
 
 \begin{demonstration}
 \begin{itemize}
-    \item \textbf{Stabilité :} Si $x, y \in \mathcal{U}_M$, alors on sait que dans le monoïde $(M, \cdot)$, $x \cdot y$ est symétrisable (de symétrique $y^{-1} x^{-1}$). Donc la loi $\cdot$ de $(M, \cdot)$ induit une loi interne sur $\mathcal{U}_M$.
+    \item \textbf{Stabilité :} Si $x, y \in \mathcal{U}_M$, alors on sait d'après le \lien{thm:proprietes-symetrisables}{théorème} que dans le monoïde $(M, \cdot)$, $x \cdot y$ est symétrisable (de symétrique $y^{-1} x^{-1}$). Donc la loi $\cdot$ de $(M, \cdot)$ induit une loi interne sur $\mathcal{U}_M$.
     \item \textbf{(A)} L'associativité de la loi induite sur $\mathcal{U}_M$ découle de celle de $(M, \cdot)$.
     \item \textbf{(N)} On sait que $e \in \mathcal{U}_M$ (car $e \cdot e = e$) et $e$ est encore neutre pour la loi induite sur $\mathcal{U}_M$.
     \item \textbf{(S)} Soit $x \in \mathcal{U}_M$. Alors il existe $x' \in M$ tel que $x \cdot x' = x' \cdot x = e$. Donc $x'$ est symétrisable de symétrique $x$, d'où $x' \in \mathcal{U}_M$.
@@ -675,7 +715,7 @@ Plus généralement, si $(M, \cdot)$ est un monoïde, l'ensemble $\mathcal{U}_M$
 En conclusion, $(\mathcal{U}_M, \cdot)$ est un groupe.
 \end{demonstration}
 
-\begin{exemples}[Suite des exemples de groupes]
+\begin{exemples}[Suite des exemples de groupes]\label{ex:groupes-suite}
 Pour $(M, \cdot) = (E^E, \circ)$, les éléments symétrisables $f \in E^E$ de ce monoïde sont les fonctions $f : E \to E$ telles qu'il existe $g : E \to E$ vérifiant $f \circ g = g \circ f = \mathrm{id}_E$. Ce sont exactement les bijections de $E$ dans $E$, c'est-à-dire les permutations de $E$. Donc $\mathcal{U}_{E^E} = \mathfrak{S}_E$.
 
 \begin{enumerate}
@@ -748,7 +788,7 @@ De l'étude des monoïdes, on sait que dans un groupe $(G, \cdot)$ :
     \item Tout élément $x \in G$ a un symétrique unique et est régulier ; ce symétrique est noté $x'$ ou $x^{-1}$.
 \end{itemize}
 
-\begin{proposition}[Règles de calcul dans un groupe]
+\begin{proposition}[Règles de calcul dans un groupe]\label{prop:regles-calcul-groupe}
 Soit $(G, \cdot)$ un groupe.
 \begin{enumerate}
     \item Pour tous $x, y \in G$, $(xy)^{-1} = y^{-1} x^{-1}$.
@@ -759,14 +799,15 @@ Soit $(G, \cdot)$ un groupe.
 
 \begin{demonstration}
 \begin{enumerate}
-    \item Prouvé dans la partie I (théorème sur les monoïdes).
+    \item Prouvé dans la partie I (\lien{thm:proprietes-symetrisables}{théorème sur les monoïdes}).
     
     \item Déjà établi pour $m, n \in \N$.
     \begin{itemize}
         \item \cas{Si $m \le 0$ et $n \le 0$ :} On a $-m, -n \in \N$, donc $x^{-m-n} = x^{-n} x^{-m}$. En passant aux inverses :
-        \[
-        \left[ x^{-(m+n)} \right]^{-1} = \left[ x^{-n} x^{-m} \right]^{-1} = (x^{-m})^{-1} (x^{-n})^{-1}
-        \]
+        \begin{align*}
+        \left[ x^{-(m+n)} \right]^{-1} &= \left[ x^{-n} x^{-m} \right]^{-1} \\
+        &= (x^{-m})^{-1} (x^{-n})^{-1}
+        \end{align*}
         soit $x^{m+n} = x^m \cdot x^n$.
         
         \item \cas{Si $m \le 0$ et $n \ge 0$ :}
@@ -784,11 +825,13 @@ Soit $(G, \cdot)$ un groupe.
         \item \cas{Si $m \ge 0$ et $n \le 0$ :} Idem en échangeant les rôles de $m$ et $n$ (ou par commutativité de $m$ et $n$ dans $\Z$ et symétrie des deux cas précédents).
     \end{itemize}
     
-    \item Déjà établi si $n \in \N$.
+    \item Déjà établi si $n \in \N$ (\lien{rem:consequences-commutativite}{remarque}).
     Si $n \in \Z^-$, on a $-n = |n| \in \N$, d'où :
-    \[
-    (xy)^n = (xy)^{-|n|} = \left[ (xy)^{|n|} \right]^{-1} = \left[ x^{|n|} y^{|n|} \right]^{-1} = (y^{|n|})^{-1} (x^{|n|})^{-1} = y^n x^n
-    \]
+    \begin{align*}
+    (xy)^n = (xy)^{-|n|} &= \left[ (xy)^{|n|} \right]^{-1} \\
+    &= \left[ x^{|n|} y^{|n|} \right]^{-1} \\
+    &= (y^{|n|})^{-1} (x^{|n|})^{-1} = y^n x^n
+    \end{align*}
     Or $x$ et $y$ commutent, donc $x^n$ et $y^n$ commutent également (en effet, $xy = yx \implies y^{-1} x^{-1} = x^{-1} y^{-1}$, donc $x^{-1}$ et $y^{-1}$ commutent, et par récurrence leurs puissances positives $x^n = (x^{-1})^{|n|}$ et $y^n = (y^{-1})^{|n|}$ commutent). Ainsi :
     \[
     (xy)^n = x^n y^n
@@ -796,7 +839,7 @@ Soit $(G, \cdot)$ un groupe.
 \end{enumerate}
 \end{demonstration}
 
-\begin{remarque}[Notation additive]
+\begin{remarque}[Notation additive]\label{rem:notation-additive}
 Si le groupe est commutatif, on peut noter additivement la loi de $G$ (c'est-à-dire par $+$). Le neutre se note $0$ et le symétrique de $x$ se note $-x$.
 
 Dans ce cas, $x^n$ se note $n \cdot x$ (attention : $\cdot$ n'est pas une loi de multiplication interne, mais une loi externe $\Z \times G \to G$), défini par :
@@ -807,7 +850,7 @@ n \cdot x = \begin{cases}
 (-x) + (-x) + \dots + (-x) \quad (|n| \text{ fois}) & \text{si } n < 0
 \end{cases}
 \]
-Les propriétés 1), 2), 3) s'écrivent alors :
+Les propriétés 1), 2), 3) de la \lien{prop:regles-calcul-groupe}{proposition} s'écrivent alors :
 \begin{enumerate}
     \item $\forall x, y \in G, \quad -(x + y) = -x - y$ \quad (c'est-à-dire $-x + (-y)$)
     \item $\forall m, n \in \Z, \ \forall x \in G, \quad (m + n) \cdot x = m \cdot x + n \cdot x$
@@ -815,20 +858,23 @@ Les propriétés 1), 2), 3) s'écrivent alors :
 \end{enumerate}
 \end{remarque}
 
-\begin{remarque}
+\begin{remarque}\label{rem:inverse-unilateral}
 Si $x \in G$ et $y \in G$ vérifient $x \cdot y = e$, alors $y = x^{-1}$.
 En effet, $x$ étant inversible :
-\[
-x \cdot y = e \implies x^{-1} \cdot (x \cdot y) = x^{-1} \cdot e \implies (x^{-1} \cdot x) \cdot y = x^{-1} \implies e \cdot y = x^{-1} \implies y = x^{-1}
-\]
+\begin{align*}
+x \cdot y = e &\implies x^{-1} \cdot (x \cdot y) = x^{-1} \cdot e \\
+&\implies (x^{-1} \cdot x) \cdot y = x^{-1} \\
+&\implies e \cdot y = x^{-1} \\
+&\implies y = x^{-1}
+\end{align*}
 De même, $y \cdot x = e \implies y = x^{-1}$.
 \end{remarque}
 
 \newpage
-\subsection{2.2. Translations dans un groupe}
+\subsection{Translations dans un groupe}\label{subsec:translations-groupe}
 
-\begin{proposition}
-Soit $(G, \cdot)$ un groupe. Les translations à droite et à gauche sont des permutations de $G$.
+\begin{proposition}\label{prop:translations-permutations}
+Soit $(G, \cdot)$ un groupe. Les translations à droite et à gauche (\lien{def:translations}{définition}) sont des permutations de $G$.
 \end{proposition}
 
 \begin{demonstration}
@@ -857,7 +903,7 @@ De même, $\gamma_a : G \to G, \ x \mapsto a \cdot x$ est une bijection et :
 \textbf{Table de Cayley d'un groupe :}
 On peut définir un groupe fini par la table de sa loi $\cdot$ sur $G$.
 
-\begin{exemples}[Table de Cayley d'un groupe d'ordre 3]
+\begin{exemples}[Table de Cayley d'un groupe d'ordre 3]\label{ex:cayley-3}
 \[
 \begin{array}{c|ccc}
 \cdot & a & b & c \\
@@ -872,11 +918,11 @@ C'est la table d'une loi de groupe dont le neutre est $a$.
 
 En notant $G = \{a_1, a_2, \dots, a_n\}$, la ligne n°$i$ de la table de Cayley de $G$ représente les éléments $\gamma_{a_i}(a_1), \gamma_{a_i}(a_2), \dots, \gamma_{a_i}(a_n)$ dans cet ordre, et la colonne n°$j$ de la table représente les éléments $\delta_{a_j}(a_1), \delta_{a_j}(a_2), \dots, \delta_{a_j}(a_n)$ dans cet ordre (de haut en bas).
 
-Comme les translations (à droite et à gauche) sont des permutations de $G$, une condition nécessaire pour qu'une table de loi soit celle d'un groupe est que toute ligne (resp. colonne) de la table soit une permutation de l'ensemble des éléments de $G$.
+Comme les translations (à droite et à gauche) sont des permutations de $G$ (\lien{prop:translations-permutations}{proposition}), une condition nécessaire pour qu'une table de loi soit celle d'un groupe est que toute ligne (resp. colonne) de la table soit une permutation de l'ensemble des éléments de $G$.
 
 Cette condition n'est cependant \mot{pas suffisante} :
 
-\begin{exemples}[Contre-exemple]
+\begin{exemples}[Contre-exemple]\label{ex:contre-exemple-cayley}
 \[
 \begin{array}{c|ccc}
 \cdot & a & b & c \\
@@ -890,9 +936,9 @@ Chaque ligne et chaque colonne est bien une permutation de $\{a, b, c\}$, mais c
 \end{exemples}
 
 \newpage
-\subsection{2.3. Groupe produit}
+\subsection{Groupe produit}\label{subsec:groupe-produit}
 
-\begin{proposition}
+\begin{proposition}\label{prop:groupe-produit}
 Soient $(G_1, *)$ et $(G_2, \otimes)$ deux groupes. L'ensemble $G_1 \times G_2$ peut être muni de la loi de composition interne $T$ définie par :
 \[
 (x_1, x_2) \, T \, (y_1, y_2) = (x_1 * y_1, \, x_2 \otimes y_2)
@@ -930,7 +976,7 @@ Donc $(G_1 \times G_2, T)$ est un groupe.
 (x_1, x_2, \dots, x_n) \cdot (y_1, y_2, \dots, y_n) = (x_1 *_1 y_1, \dots, x_n *_n y_n)
 \]
 
-\begin{exemples}[Groupe de Klein]
+\begin{exemples}[Groupe de Klein]\label{ex:klein}
 $\U_2 = \{1, -1\}$ est un groupe à $2$ éléments (de neutre $1$).
 Notons que si $G = \{e, a\}$ est un groupe à $2$ éléments de neutre $e$, sa table de Cayley est :
 \[
@@ -964,19 +1010,22 @@ Au contraire, le groupe $(\U_4, \times)$ ne vérifie pas cette propriété :
 \[
 i^2 = -1 \neq 1 \quad \text{et} \quad (-i)^2 = -1 \neq 1
 \]
-Les tables de Cayley de ces deux groupes $(\U_2 \times \U_2, \times)$ et $(\U_4, \times)$ sont fondamentalement différentes : on dira qu'ils ne sont pas \mot{isomorphes}.
+Les tables de Cayley de ces deux groupes $(\U_2 \times \U_2, \times)$ et $(\U_4, \times)$ sont fondamentalement différentes : on dira qu'ils ne sont pas \mot{isomorphes} (\lien{subsec:isomorphismes}{paragraphe 4.4}).
 \end{exemples}
 
 \newpage
-\section{III -- Sous-groupes d'un groupe}
+%==================================================================
+% SECTION III
+%==================================================================
+\section{Sous-groupes d'un groupe}\label{sec:sous-groupes}
 
-\subsection{3.1. Définitions et caractérisation}
+\subsection{Définitions et caractérisation}\label{subsec:sous-groupes-def}
 
-\begin{definition}
-Soit $(G, \cdot)$ un groupe et $H \subset G$. On dit que $H$ est un \mot{sous-groupe} de $G$ si $H$ est stable par la loi $\cdot$, et $(H, \cdot)$ est un groupe pour la loi induite.
+\begin{definition}\label{def:sous-groupe}
+Soit $(G, \cdot)$ un groupe et $H \subset G$. On dit que $H$ est un \mot{sous-groupe} de $G$ si $H$ est stable par la loi $\cdot$ (\lien{def:partie-stable}{définition}), et $(H, \cdot)$ est un groupe pour la loi induite.
 \end{definition}
 
-\begin{lemme}
+\begin{lemme}\label{lem:neutre-inverse-sg}
 Soit $H$ un sous-groupe de $(G, \cdot)$. Alors $e_H = e_G$, et les inverses d'éléments $h \in H$ dans $H$ et $G$ coïncident.
 \end{lemme}
 
@@ -1003,8 +1052,8 @@ Donc, en simplifiant à gauche par $h$ dans le groupe $(G, \cdot)$, il vient :
 \]
 \end{demonstration}
 
-\begin{proposition}[Caractérisation des sous-groupes]
-Soit $(G, \cdot)$ un groupe et $H \subset G$. Alors $H$ est un sous-groupe de $(G, \cdot)$ si et seulement si l'une des deux conditions équivalentes suivantes est vérifiée :
+\begin{proposition}[Caractérisation des sous-groupes]\label{prop:caracterisation-sg}
+Soit $(G, \cdot)$ un groupe et $H \subset G$. Alors $H$ est un sous-groupe de $(G, \cdot)$ (\lien{def:sous-groupe}{définition}) si et seulement si l'une des deux conditions équivalentes suivantes est vérifiée :
 \begin{enumerate}
     \item \begin{itemize}
         \item $e_G \in H$
@@ -1022,7 +1071,7 @@ Soit $(G, \cdot)$ un groupe et $H \subset G$. Alors $H$ est un sous-groupe de $(
 \cas{Équivalence entre « $H$ est un sous-groupe de $(G, \cdot)$ » et 1) :}
 \begin{itemize}
     \item \textbf{Sens direct ($\implies$) :} Supposons que $H$ soit un sous-groupe de $(G, \cdot)$.
-    D'après le lemme, $e_G = e_H \in H$.
+    D'après le \lien{lem:neutre-inverse-sg}{lemme}, $e_G = e_H \in H$.
     Par définition, $H$ est stable par $\cdot$, donc $\forall (x, y) \in H^2, \ x \cdot y \in H$.
     Le lemme dit aussi que si $x \in H$, alors son inverse dans $G$ coïncide avec son inverse dans $H$, donc $x^{-1} \in H$.
     Ainsi, la condition 1) est vérifiée.
@@ -1055,11 +1104,11 @@ Soit $(G, \cdot)$ un groupe et $H \subset G$. Alors $H$ est un sous-groupe de $(
 \end{itemize}
 \end{demonstration}
 
-\begin{remarque}[Caractérisation d'un intérêt pratique important]
+\begin{remarque}[Caractérisation d'un intérêt pratique important]\label{rem:interet-sg}
 Dans de nombreux cas, pour montrer qu'un magma $(G, \cdot)$ est un groupe, on montre que c'est un sous-groupe d'un groupe bien connu.
 \end{remarque}
 
-\begin{exemples}
+\begin{exemples}\label{ex:sous-groupes}
 \begin{enumerate}
     \item $\{e\}$ et $G$ sont des sous-groupes de $(G, \cdot)$ (dits \mot{sous-groupes triviaux}).
     
@@ -1085,15 +1134,17 @@ Dans de nombreux cas, pour montrer qu'un magma $(G, \cdot)$ est un groupe, on mo
     \begin{itemize}
         \item $1 \in \U_\infty$ (car $1^1 = 1$) ;
         \item Si $z, z' \in \U_\infty$, alors il existe $n$ et $n' \ge 1$ tels que $z^n = 1$ et $z'^{n'} = 1$. Alors (comme $nn' \ge 1$) :
-        \[
-        (z^{-1} z')^{nn'} = (z^{-1})^{nn'} (z')^{nn'} = \left[ (z^{-1})^n \right]^{n'} \left[ (z')^{n'} \right]^n = \left( \frac{1}{z^n} \right)^{n'} \times 1^n = 1^{n'} \times 1^n = 1
-        \]
+        \begin{align*}
+        (z^{-1} z')^{nn'} &= (z^{-1})^{nn'} (z')^{nn'} \\
+        &= \left[ (z^{-1})^n \right]^{n'} \left[ (z')^{n'} \right]^n \\
+        &= \left( \frac{1}{z^n} \right)^{n'} \times 1^n = 1^{n'} \times 1^n = 1
+        \end{align*}
         Donc $z^{-1} z' \in \U_\infty$.
     \end{itemize}
 \end{enumerate}
 \end{exemples}
 
-\begin{proposition}[Intersection de sous-groupes]
+\begin{proposition}[Intersection de sous-groupes]\label{prop:intersection-sg}
 Soit $(H_i)_{i \in I}$ une famille non vide ($I \neq \emptyset$) de sous-groupes de $(G, \cdot)$. Alors $\displaystyle\bigcap_{i \in I} H_i$ est un sous-groupe de $(G, \cdot)$.
 \end{proposition}
 
@@ -1104,14 +1155,14 @@ D'abord, $\displaystyle\bigcap_{i \in I} H_i \subset G$.
     \item Soient $x, y \in \displaystyle\bigcap_{i \in I} H_i$. Alors $\forall i \in I, \ x \in H_i$ et $y \in H_i$, donc $x^{-1} \cdot y \in H_i$.
     Ainsi, $x^{-1} \cdot y \in \displaystyle\bigcap_{i \in I} H_i$.
 \end{enumerate}
-De 1) et 2), il résulte que $\displaystyle\bigcap_{i \in I} H_i$ est un sous-groupe de $(G, \cdot)$.
+De 1) et 2), il résulte d'après la \lien{prop:caracterisation-sg}{caractérisation des sous-groupes} que $\displaystyle\bigcap_{i \in I} H_i$ est un sous-groupe de $(G, \cdot)$.
 \end{demonstration}
 
-\begin{remarque}
+\begin{remarque}\label{rem:reunion-sg-attention}
 \textbf{Attention :} La réunion de deux sous-groupes n'est pas toujours un sous-groupe.
 \end{remarque}
 
-\begin{proposition}[Réunion de deux sous-groupes -- Question de cours]
+\begin{proposition}[Réunion de deux sous-groupes -- Question de cours]\label{prop:reunion-sg}
 Soient $H$ et $K$ deux sous-groupes de $(G, \cdot)$. Alors $H \cup K$ est un sous-groupe de $(G, \cdot)$ si et seulement si $H \subset K$ ou $K \subset H$.
 \end{proposition}
 
@@ -1139,7 +1190,7 @@ Soient $H$ et $K$ deux sous-groupes de $(G, \cdot)$. Alors $H \cup K$ est un sou
 \end{itemize}
 \end{demonstration}
 
-\begin{remarque}[Exercices sur les réunions de sous-groupes]
+\begin{remarque}[Exercices sur les réunions de sous-groupes]\label{rem:reunion-croissante}
 \begin{enumerate}
     \item Soit $(H_n)_{n \in \N}$ une suite croissante de sous-groupes de $(G, \cdot)$. Alors $\displaystyle\bigcup_{n \in \N} H_n$ est un sous-groupe de $(G, \cdot)$.
     \item La suite $(\U_n)_{n \in \N^*}$ n'est pas croissante (pour l'inclusion), mais $\forall m, n \in \N^*, \ \exists p \in \N^*$ tel que $\U_m \cup \U_n \subset \U_p$ (par exemple $p = mn$). Cette propriété permet également de montrer que $\U_\infty = \displaystyle\bigcup_{n \ge 1} \U_n$ est un sous-groupe de $(\U, \times)$.
@@ -1147,15 +1198,15 @@ Soient $H$ et $K$ deux sous-groupes de $(G, \cdot)$. Alors $H \cup K$ est un sou
 \end{remarque}
 
 \newpage
-\subsection{3.2. Sous-groupe engendré par une partie}
+\subsection{Sous-groupe engendré par une partie}\label{subsec:sg-engendre}
 
-\begin{proposition}
+\begin{proposition}\label{prop:sg-engendre}
 Soient $(G, \cdot)$ un groupe et $S \subset G$. Il existe un plus petit sous-groupe (pour l'inclusion) contenant $S$. C'est l'intersection de l'ensemble des sous-groupes de $(G, \cdot)$ contenant $S$. On l'appelle le \mot{sous-groupe engendré par $S$} et on le note $\langle S \rangle$.
 \end{proposition}
 
 \begin{demonstration}
 Notons $\mathscr{S} = \{ H \mid H \text{ sous-groupe de } G \text{ et } S \subset H \}$.
-$\mathscr{S} \neq \emptyset$ car $G \in \mathscr{S}$. On peut donc former $\displaystyle\bigcap_{H \in \mathscr{S}} H$, qui est un sous-groupe de $(G, \cdot)$ d'après le paragraphe 3.1.
+$\mathscr{S} \neq \emptyset$ car $G \in \mathscr{S}$. On peut donc former $\displaystyle\bigcap_{H \in \mathscr{S}} H$, qui est un sous-groupe de $(G, \cdot)$ d'après la \lien{prop:intersection-sg}{proposition sur l'intersection de sous-groupes}.
 
 De plus, pour tout $H \in \mathscr{S}$, $S \subset H$, donc $S \subset \displaystyle\bigcap_{H \in \mathscr{S}} H$.
 
@@ -1164,11 +1215,11 @@ Enfin, si $H_0 \in \mathscr{S}$, alors $\displaystyle\bigcap_{H \in \mathscr{S}}
 Donc $\displaystyle\bigcap_{H \in \mathscr{S}} H$ est le plus petit sous-groupe de $G$ contenant $S$.
 \end{demonstration}
 
-\begin{remarque}
+\begin{remarque}\label{rem:sg-engendre-vide}
 Si $S = \emptyset$, alors $\langle \emptyset \rangle = \{e\}$ (car $\emptyset \subset \{e\}$ est vraie).
 \end{remarque}
 
-\begin{proposition}[Sous-groupe engendré par un élément]
+\begin{proposition}[Sous-groupe engendré par un élément]\label{prop:sg-monogene}
 Soit $(G, \cdot)$ un groupe et $x \in G$. Le sous-groupe engendré par $\{x\}$ (noté $\langle x \rangle$) est :
 \[
 \cadre{\langle x \rangle = \{ x^n \mid n \in \Z \}}
@@ -1186,7 +1237,7 @@ Donc $\forall n \in \Z^*, \ x^n \in \langle x \rangle$. Comme $x^0 = e \in \lang
 \{ x^n \mid n \in \Z \} \subset \langle x \rangle
 \]
 
-Il suffit de vérifier que $H = \{ x^n \mid n \in \Z \}$ est un sous-groupe de $(G, \cdot)$ pour conclure par minimalité de $\langle x \rangle$ :
+Il suffit de vérifier que $H = \{ x^n \mid n \in \Z \}$ est un sous-groupe de $(G, \cdot)$ pour conclure par minimalité de $\langle x \rangle$ (\lien{prop:sg-engendre}{proposition}) :
 \begin{itemize}
     \item $x^0 = e \in H$ ;
     \item Soient $m, n \in \Z$. Alors $x^m \cdot x^n = x^{m+n} \in H$ ;
@@ -1195,7 +1246,7 @@ Il suffit de vérifier que $H = \{ x^n \mid n \in \Z \}$ est un sous-groupe de $
 Donc $\{ x^n \mid n \in \Z \}$ est un sous-groupe de $(G, \cdot)$ contenant $x$, d'où $\langle x \rangle = \{ x^n \mid n \in \Z \}$.
 \end{demonstration}
 
-\begin{definition}[Groupe monogène]
+\begin{definition}[Groupe monogène]\label{def:groupe-monogene}
 Un groupe $(G, \cdot)$ est dit \mot{monogène} s'il est engendré par un seul élément, c'est-à-dire s'il existe $a \in G$ tel que :
 \[
 G = \langle a \rangle = \{ a^n \mid n \in \Z \}
@@ -1203,7 +1254,7 @@ G = \langle a \rangle = \{ a^n \mid n \in \Z \}
 Un tel élément $a$ s'appelle un \mot{générateur} du groupe $(G, \cdot)$ (on dit aussi que $a$ engendre $(G, \cdot)$).
 \end{definition}
 
-\begin{exemples}
+\begin{exemples}\label{ex:groupes-monogenes}
 \begin{enumerate}
     \item $(\U_n, \times)$ est un groupe monogène engendré par $\omega = e^{\frac{2i\pi}{n}}$ (on montre que les générateurs de $\U_n$ sont exactement les $\omega^k$ où $1 \le k \le n$ et $\mathrm{pgcd}(k, n) = 1$).
     
@@ -1226,11 +1277,11 @@ Un tel élément $a$ s'appelle un \mot{générateur} du groupe $(G, \cdot)$ (on 
 \end{exemples}
 
 \newpage
-\subsection{3.3. Les sous-groupes de $(\Z, +)$}
+\subsection{Les sous-groupes de $(\Z, +)$}\label{subsec:sg-z}
 
 \textbf{a) Division euclidienne dans $(\Z, +)$}
 
-\begin{theoreme}[Division euclidienne dans $\Z$]
+\begin{theoreme}[Division euclidienne dans $\Z$]\label{thm:division-euclidienne}
 Pour tout $(a, b) \in \Z \times \N^*$, il existe un unique couple $(q, r) \in \Z \times \N$ tel que :
 \[
 \begin{cases}
@@ -1265,12 +1316,12 @@ Donc $|q' - q| < 1$. Comme $|q' - q| \in \N$, on a $|q' - q| = 0$, d'où $q' = q
 \vspace{8pt}
 \textbf{b) Sous-groupes de $(\Z, +)$}
 
-\begin{theoreme}
+\begin{theoreme}\label{thm:sg-z}
 Les sous-groupes de $(\Z, +)$ sont les parties de $\Z$ de la forme $m\Z$ où $m \in \N$.
 \end{theoreme}
 
-\begin{remarque}
-Ce théorème affirme que tous les sous-groupes de $(\Z, +)$ sont monogènes. Si $m \in \N$, $m\Z = \{ k \cdot m \mid k \in \Z \} = \langle m \rangle$ (et on a aussi $\langle -m \rangle = \langle m \rangle$).
+\begin{remarque}\label{rem:sg-z-monogenes}
+Ce théorème (\lien{thm:sg-z}{théorème}) affirme que tous les sous-groupes de $(\Z, +)$ sont monogènes (\lien{def:groupe-monogene}{définition}). Si $m \in \N$, $m\Z = \{ k \cdot m \mid k \in \Z \} = \langle m \rangle$ (et on a aussi $\langle -m \rangle = \langle m \rangle$).
 \end{remarque}
 
 \begin{demonstration}
@@ -1287,7 +1338,7 @@ Ce théorème affirme que tous les sous-groupes de $(\Z, +)$ sont monogènes. Si
         Montrons que $H = m\Z$ par double inclusion :
         \begin{itemize}
             \item \textit{Inclusion $m\Z \subset H$ :} $m\Z = \langle m \rangle$ est le sous-groupe engendré par $m$, et $m \in H$ qui est un sous-groupe. Donc $\langle m \rangle \subset H$, c'est-à-dire $m\Z \subset H$.
-            \item \textit{Inclusion $H \subset m\Z$ :} Soit $x \in H$. Comme $m \neq 0$, on peut diviser euclidiennement $x$ par $m$ : il existe $q \in \Z$ et $r \in \intEnt{0}{m-1}$ tels que :
+            \item \textit{Inclusion $H \subset m\Z$ :} Soit $x \in H$. Comme $m \neq 0$, on peut diviser euclidiennement $x$ par $m$ (\lien{thm:division-euclidienne}{division euclidienne}) : il existe $q \in \Z$ et $r \in \intEnt{0}{m-1}$ tels que :
             \[
             x = q \cdot m + r
             \]
@@ -1300,14 +1351,14 @@ Ce théorème affirme que tous les sous-groupes de $(\Z, +)$ sont monogènes. Si
 Par double inclusion, $H = m\Z$.
 \end{demonstration}
 
-\begin{remarque}
+\begin{remarque}\label{rem:notation-externe-z}
 Dans $\Z$, la notation $q \cdot m = q \times m$ désigne à la fois la loi externe $\Z \times \Z \to \Z$ et la loi interne de multiplication usuelle.
 \end{remarque}
 
 \newpage
-\subsection{3.4. Classes à droite / Classes à gauche modulo un sous-groupe -- Théorème de Lagrange}
+\subsection{Classes à droite / Classes à gauche modulo un sous-groupe -- Théorème de Lagrange}\label{subsec:lagrange}
 
-\begin{definition}[Classes à gauche et à droite modulo un sous-groupe]
+\begin{definition}[Classes à gauche et à droite modulo un sous-groupe]\label{def:classes-modulo-sg}
 Soit $(G, \cdot)$ un groupe et $H \subset G$ un sous-groupe de $(G, \cdot)$.
 \begin{enumerate}
     \item La relation binaire $\mathcal{R}_g$ sur $G$ définie par :
@@ -1334,7 +1385,7 @@ Soit $(G, \cdot)$ un groupe et $H \subset G$ un sous-groupe de $(G, \cdot)$.
 \end{enumerate}
 \end{definition}
 
-\begin{lemme}
+\begin{lemme}\label{lem:egalite-classes}
 Soit $H$ un sous-groupe de $(G, \cdot)$ et $(x, y) \in G^2$. Alors :
 \begin{enumerate}
     \item $x^{-1} y \in H \iff xH = yH$
@@ -1351,7 +1402,7 @@ Soit $H$ un sous-groupe de $(G, \cdot)$ et $(x, y) \in G^2$. Alors :
         yH = (xh)H = x(hH)
         \]
         c'est-à-dire $yH = \gamma_y(H) = \gamma_{xh}(H) = (\gamma_x \circ \gamma_h)(H) = \gamma_x(\gamma_h(H))$.
-        Or, $h$ étant un élément du sous-groupe $H$, la translation $\gamma_h$ induit une permutation de $H$, donc $\gamma_h(H) = H$ (soit $hH = H$).
+        Or, $h$ étant un élément du sous-groupe $H$, la translation $\gamma_h$ induit une permutation de $H$ (\lien{prop:translations-permutations}{proposition}), donc $\gamma_h(H) = H$ (soit $hH = H$).
         Finalement, $yH = \gamma_x(H) = xH$.
         
         \item \textbf{Réciproque ($\Longleftarrow$) :} Supposons $xH = yH$. En particulier, $y = y \cdot e \in yH = xH$, donc il existe $h \in H$ tel que $y = xh$, d'où $x^{-1} y = h \in H$.
@@ -1366,8 +1417,9 @@ Soit $H$ un sous-groupe de $(G, \cdot)$ et $(x, y) \in G^2$. Alors :
 \end{enumerate}
 \end{demonstration}
 
-\begin{demonstration}[sur $\mathcal{R}_g$ et $\mathcal{R}_d$]
-D'après le lemme, on a pour tout $(x, y) \in G^2$ :
+\begin{demonstration}
+\textit{(Preuve de la \lien{def:classes-modulo-sg}{définition} sur $\mathcal{R}_g$ et $\mathcal{R}_d$.)}
+D'après le \lien{lem:egalite-classes}{lemme}, on a pour tout $(x, y) \in G^2$ :
 \[
 x \, \mathcal{R}_g \, y \iff x^{-1} y \in H \iff xH = yH
 \]
@@ -1375,7 +1427,7 @@ Il en résulte aisément que $\mathcal{R}_g$ est une relation d'équivalence sur
 \begin{itemize}
     \item \textbf{Réflexivité :} $\forall x \in G, \ x \, \mathcal{R}_g \, x$ car $xH = xH$.
     \item \textbf{Symétrie :} $\forall x, y \in G, \ x \, \mathcal{R}_g \, y \iff xH = yH \iff yH = xH \iff y \, \mathcal{R}_g \, x$.
-    \item \textbf{Transitivité :} $\forall x, y, z \in G, \ (x \, \mathcal{R}_g \, y \text{ et } y \, \mathcal{R}_g \, z) \implies (xH = yH \text{ et } yH = zH) \implies xH = zH \implies x \, \mathcal{R}_g \, z$.
+    \item \textbf{Transitivité :} $\forall x, y, z \in G$, si $x \, \mathcal{R}_g \, y$ et $y \, \mathcal{R}_g \, z$, alors $xH = yH$ et $yH = zH$, d'où $xH = zH$ et donc $x \, \mathcal{R}_g \, z$.
 \end{itemize}
 Soit $x \in G$. La classe d'équivalence de $x$ modulo $\mathcal{R}_g$ est :
 \begin{align*}
@@ -1388,8 +1440,8 @@ Soit $x \in G$. La classe d'équivalence de $x$ modulo $\mathcal{R}_g$ est :
 On prouve de même que $\mathcal{R}_d$ est une relation d'équivalence sur $G$ et que pour tout $x \in G$, $\mathrm{Cl}_{\mathcal{R}_d}(x) = Hx$.
 \end{demonstration}
 
-\begin{proposition}[Équipotence des ensembles quotients $G / H$ et $H \backslash G$]
-Soit $H$ un sous-groupe de $(G, \cdot)$. Les ensembles quotients $G / H$ et $H \backslash G$ sont équipotents. Plus précisément, l'application :
+\begin{proposition}[Équipotence des ensembles quotients $G / H$ et $H \backslash G$]\label{prop:equipotence-quotients}
+Soit $H$ un sous-groupe de $(G, \cdot)$. Les ensembles quotients $G / H$ et $H \backslash G$ (\lien{def:classes-modulo-sg}{définition}) sont équipotents. Plus précisément, l'application :
 \[
 \varphi : G / H \longrightarrow H \backslash G, \quad xH \longmapsto Hx^{-1}
 \]
@@ -1417,12 +1469,12 @@ est bien définie et bijective.
 \vspace{10pt}
 \textbf{Théorème de Lagrange :}
 
-\begin{definition}[Ordre d'un groupe fini]
+\begin{definition}[Ordre d'un groupe fini]\label{def:ordre-groupe}
 Soit $G$ un groupe fini. Le cardinal de $G$ est appelé l'\mot{ordre} de $G$. On le note $|G|$ ou $\Card(G)$.
 \end{definition}
 
-\begin{theoreme}[Lagrange]
-Soit $(G, \cdot)$ un groupe fini et $H$ un sous-groupe de $(G, \cdot)$. Alors l'ordre de $H$ divise l'ordre de $G$.
+\begin{theoreme}[Lagrange]\label{thm:lagrange}
+Soit $(G, \cdot)$ un groupe fini et $H$ un sous-groupe de $(G, \cdot)$. Alors l'ordre (\lien{def:ordre-groupe}{définition}) de $H$ divise l'ordre de $G$.
 \end{theoreme}
 
 \begin{demonstration}
@@ -1435,7 +1487,7 @@ Ainsi :
 \[
 \Card(G) = \sum_{X \in G/H} \Card(X)
 \]
-Or toute classe $X \in G/H$ est équipotente à $H$ car elle est de la forme $xH = \gamma_x(H)$ avec $x \in G$. En effet, $\gamma_x$, étant une permutation de $G$, induit une bijection de $H$ sur $\gamma_x(H)$.
+Or toute classe $X \in G/H$ est équipotente à $H$ car elle est de la forme $xH = \gamma_x(H)$ avec $x \in G$. En effet, $\gamma_x$, étant une permutation de $G$ (\lien{prop:translations-permutations}{proposition}), induit une bijection de $H$ sur $\gamma_x(H)$.
 
 Donc $\Card(X) = \Card(H)$ pour tout $X \in G/H$. Par suite :
 \[
@@ -1443,14 +1495,14 @@ Donc $\Card(X) = \Card(H)$ pour tout $X \in G/H$. Par suite :
 \]
 \end{demonstration}
 
-\begin{remarque}
+\begin{remarque}\label{rem:indice-sg}
 La démonstration montre en particulier que :
 \[
 \Card(G/H) = \frac{\Card(G)}{\Card(H)}
 \]
 \end{remarque}
 
-\begin{exercice}[1]
+\begin{exercice}[Application du théorème de Lagrange]\label{exo:lagrange-cours}
 \begin{enumerate}
   \item Soit $G$ un groupe fini d'ordre $n$ et $a \in G$ tel que $a \neq e$ et $a^2 = e$. Montrer que $n$ est pair.
   \item Soit $G$ un groupe fini d'ordre premier $p$ ($p$ étant un nombre premier). Montrer que $G$ est monogène et que, pour tout $a \in G \setminus \{e\}$, on a $\langle a \rangle = G$.
@@ -1459,21 +1511,24 @@ La démonstration montre en particulier que :
 
 \begin{demonstration}
 \begin{enumerate}
-  \item L'ensemble $H = \{e, a\}$ est un sous-groupe de $G$ d'ordre $2$ (puisque $a \neq e$ et $a^2 = e$). Par le théorème de Lagrange, $|H| = 2$ divise $|G| = n$, donc $n$ est pair.
-  \item Si $a \in G \setminus \{e\}$, le sous-groupe $\langle a \rangle$ engendré par $a$ est d'ordre supérieur ou égal à $2$ car il contient les deux éléments distincts $e$ et $a$.
+  \item L'ensemble $H = \{e, a\}$ est un sous-groupe de $G$ d'ordre $2$ (puisque $a \neq e$ et $a^2 = e$). Par le \lien{thm:lagrange}{théorème de Lagrange}, $|H| = 2$ divise $|G| = n$, donc $n$ est pair.
+  \item Si $a \in G \setminus \{e\}$, le sous-groupe $\langle a \rangle$ engendré par $a$ (\lien{prop:sg-monogene}{proposition}) est d'ordre supérieur ou égal à $2$ car il contient les deux éléments distincts $e$ et $a$.
   
-  Par le théorème de Lagrange, $|\langle a \rangle|$ divise $p = |G|$. Comme $p$ est premier et $|\langle a \rangle| > 1$, on a nécessairement $|\langle a \rangle| = p = |G|$.
+  Par le \lien{thm:lagrange}{théorème de Lagrange}, $|\langle a \rangle|$ divise $p = |G|$. Comme $p$ est premier et $|\langle a \rangle| > 1$, on a nécessairement $|\langle a \rangle| = p = |G|$.
   
-  Comme $\langle a \rangle \subset G$ et qu'ils ont le même cardinal fini, on conclut que $G = \langle a \rangle$, donc $G$ est monogène.
+  Comme $\langle a \rangle \subset G$ et qu'ils ont le même cardinal fini, on conclut que $G = \langle a \rangle$, donc $G$ est monogène (\lien{def:groupe-monogene}{définition}).
 \end{enumerate}
 \end{demonstration}
 
 \newpage
-\section{IV -- Morphismes de groupes}
+%==================================================================
+% SECTION IV
+%==================================================================
+\section{Morphismes de groupes}\label{sec:morphismes}
 
-\subsection{4.1. Définitions et exemples}
+\subsection{Définitions et exemples}\label{subsec:morphismes-def}
 
-\begin{definition}
+\begin{definition}\label{def:morphisme}
 Soient $(G_1, \cdot)$ et $(G_2, \cdot)$ deux groupes (les deux lois étant distinctes bien que notées par le même symbole $\cdot$). On dit qu'une application $\varphi : G_1 \to G_2$ est un \mot{morphisme de groupes} si :
 \[
 \forall (x, y) \in G_1^2, \quad \varphi(x \cdot y) = \varphi(x) \cdot \varphi(y)
@@ -1481,7 +1536,7 @@ Soient $(G_1, \cdot)$ et $(G_2, \cdot)$ deux groupes (les deux lois étant disti
 \textit{(où $\cdot$ à gauche est la loi interne de $G_1$ et $\cdot$ à droite est la loi interne de $G_2$)}.
 \end{definition}
 
-\begin{exemples}
+\begin{exemples}\label{ex:morphismes}
 \begin{enumerate}
   \item $\exp : (\C, +) \to (\C^*, \times), \ z \mapsto e^z$ est un morphisme de groupes :
   \[
@@ -1503,8 +1558,8 @@ Soient $(G_1, \cdot)$ et $(G_2, \cdot)$ deux groupes (les deux lois étant disti
 \end{enumerate}
 \end{exemples}
 
-\begin{proposition}[Propriétés élémentaires des morphismes]
-Soient $(G_1, \cdot)$ et $(G_2, \cdot)$ deux groupes, de neutres respectifs $e_1$ et $e_2$, et $\varphi : G_1 \to G_2$ un morphisme de groupes. Alors :
+\begin{proposition}[Propriétés élémentaires des morphismes]\label{prop:proprietes-morphismes}
+Soient $(G_1, \cdot)$ et $(G_2, \cdot)$ deux groupes, de neutres respectifs $e_1$ et $e_2$, et $\varphi : G_1 \to G_2$ un morphisme de groupes (\lien{def:morphisme}{définition}). Alors :
 \begin{enumerate}
   \item $\varphi(e_1) = e_2$
   \item $\forall x \in G_1, \quad \varphi(x^{-1}) = \varphi(x)^{-1}$
@@ -1524,7 +1579,7 @@ Soient $(G_1, \cdot)$ et $(G_2, \cdot)$ deux groupes, de neutres respectifs $e_1
   \]
   \item Soit $x \in G_1$. Alors $x \cdot x^{-1} = e_1$, donc $\varphi(x \cdot x^{-1}) = \varphi(e_1) = e_2$, soit $\varphi(x) \cdot \varphi(x^{-1}) = e_2$.
   
-  Comme $\varphi(x)$ est inversible dans $G_2$, on en déduit nécessairement :
+  Comme $\varphi(x)$ est inversible dans $G_2$, on en déduit nécessairement (\lien{rem:inverse-unilateral}{remarque}) :
   \[
   \varphi(x^{-1}) = \varphi(x)^{-1}
   \]
@@ -1542,17 +1597,17 @@ Soient $(G_1, \cdot)$ et $(G_2, \cdot)$ deux groupes, de neutres respectifs $e_1
 \end{enumerate}
 \end{demonstration}
 
-\begin{exemples}
-Pour le morphisme $f : (\R, +) \to (\U, \times), \ \theta \mapsto e^{i\theta}$, la propriété 3) donne :
+\begin{exemples}\label{ex:moivre}
+Pour le morphisme $f : (\R, +) \to (\U, \times), \ \theta \mapsto e^{i\theta}$, la propriété 3) de la \lien{prop:proprietes-morphismes}{proposition} donne :
 \[
 \forall n \in \Z, \ \forall \theta \in \R, \quad f(n \cdot \theta) = f(\theta)^n, \quad \text{c'est-à-dire} \quad e^{in\theta} = \left(e^{i\theta}\right)^n
 \]
 \end{exemples}
 
 \newpage
-\subsection{4.2. Image directe et image réciproque d'un sous-groupe par un morphisme}
+\subsection{Image directe et image réciproque d'un sous-groupe par un morphisme}\label{subsec:image-sg}
 
-\begin{proposition}
+\begin{proposition}\label{prop:image-sg}
 Soit $\varphi : (G_1, \cdot) \to (G_2, \cdot)$ un morphisme de groupes.
 \begin{enumerate}
   \item Si $H$ est un sous-groupe de $(G_1, \cdot)$, alors $\varphi(H)$ est un sous-groupe de $(G_2, \cdot)$.
@@ -1564,7 +1619,7 @@ Soit $\varphi : (G_1, \cdot) \to (G_2, \cdot)$ un morphisme de groupes.
 \begin{enumerate}
   \item D'abord, $\varphi(H) \subset G_2$.
   \begin{itemize}
-    \item $e_1 \in H$ donc $\varphi(e_1) = e_2 \in \varphi(H)$.
+    \item $e_1 \in H$ donc $\varphi(e_1) = e_2 \in \varphi(H)$ (\lien{prop:proprietes-morphismes}{proposition}).
     \item Soient $x_2, y_2 \in \varphi(H)$. Il existe donc $x_1, y_1 \in H$ tels que $x_2 = \varphi(x_1)$ et $y_2 = \varphi(y_1)$.
     Alors :
     \[
@@ -1572,7 +1627,7 @@ Soit $\varphi : (G_1, \cdot) \to (G_2, \cdot)$ un morphisme de groupes.
     \]
     Comme $H$ est un sous-groupe, $x_1 y_1^{-1} \in H$, donc $x_2 y_2^{-1} \in \varphi(H)$.
   \end{itemize}
-  Ainsi, $\varphi(H)$ est un sous-groupe de $(G_2, \cdot)$.
+  Ainsi, d'après la \lien{prop:caracterisation-sg}{caractérisation des sous-groupes}, $\varphi(H)$ est un sous-groupe de $(G_2, \cdot)$.
 
   \item Soit $K$ un sous-groupe de $(G_2, \cdot)$. Par définition, $\varphi^{-1}(K) = \{x \in G_1 \mid \varphi(x) \in K\} \subset G_1$.
   \begin{itemize}
@@ -1587,16 +1642,16 @@ Soit $\varphi : (G_1, \cdot) \to (G_2, \cdot)$ un morphisme de groupes.
 \end{enumerate}
 \end{demonstration}
 
-\subsection{4.3. Noyau et image d'un morphisme}
+\subsection{Noyau et image d'un morphisme}\label{subsec:noyau-image}
 
-\begin{definition}[Noyau d'un morphisme]
+\begin{definition}[Noyau d'un morphisme]\label{def:noyau}
 Soit $\varphi : (G_1, \cdot) \to (G_2, \cdot)$ un morphisme de groupes. On appelle \mot{noyau} de $\varphi$, et on note $\Ker(\varphi)$ ou $\Ker \varphi$, l'ensemble $\varphi^{-1}(\{e_2\})$ où $e_2$ est le neutre de $(G_2, \cdot)$. Autrement dit :
 \[
 \cadre{\Ker(\varphi) = \{x \in G_1 \mid \varphi(x) = e_2\}}
 \]
 \end{definition}
 
-\begin{exemples}
+\begin{exemples}\label{ex:noyaux}
 \begin{enumerate}
   \item $\exp : (\C, +) \to (\C^*, \times), \ z \mapsto e^z$ :
   \[
@@ -1618,32 +1673,32 @@ Soit $\varphi : (G_1, \cdot) \to (G_2, \cdot)$ un morphisme de groupes. On appel
 \end{enumerate}
 \end{exemples}
 
-\begin{definition}[Image d'un morphisme]
+\begin{definition}[Image d'un morphisme]\label{def:image-morphisme}
 Soit $\varphi : (G_1, \cdot) \to (G_2, \cdot)$ un morphisme de groupes. On appelle \mot{image} de $\varphi$, et on note $\Image(\varphi)$ ou $\Image \varphi$, l'ensemble $\varphi(G_1)$.
 \end{definition}
 
-\begin{proposition}
-L'image et le noyau d'un morphisme de groupes $\varphi : (G_1, \cdot) \to (G_2, \cdot)$ sont des sous-groupes respectifs de $(G_2, \cdot)$ et $(G_1, \cdot)$.
+\begin{proposition}\label{prop:ker-im-sg}
+L'image (\lien{def:image-morphisme}{définition}) et le noyau (\lien{def:noyau}{définition}) d'un morphisme de groupes $\varphi : (G_1, \cdot) \to (G_2, \cdot)$ sont des sous-groupes respectifs de $(G_2, \cdot)$ et $(G_1, \cdot)$.
 \end{proposition}
 
 \begin{demonstration}
 \begin{itemize}
-  \item $H = G_1$ est un sous-groupe de $(G_1, \cdot)$, donc $\Image(\varphi) = \varphi(G_1)$ est un sous-groupe de $(G_2, \cdot)$ d'après la proposition précédente.
+  \item $H = G_1$ est un sous-groupe de $(G_1, \cdot)$, donc $\Image(\varphi) = \varphi(G_1)$ est un sous-groupe de $(G_2, \cdot)$ d'après la \lien{prop:image-sg}{proposition précédente}.
   \item $K = \{e_2\}$ est un sous-groupe de $(G_2, \cdot)$, donc $\Ker(\varphi) = \varphi^{-1}(\{e_2\})$ est un sous-groupe de $(G_1, \cdot)$.
 \end{itemize}
 \end{demonstration}
 
-\begin{exemples}[Démonstration rapide de « $\U_n$ est un sous-groupe de $(\C^*, \times)$ »]
+\begin{exemples}[Démonstration rapide de « $\U_n$ est un sous-groupe de $(\C^*, \times)$ »]\label{ex:un-noyau}
 Soit $n \in \N^*$ et $\varphi_n : \C^* \to \C^*, \ z \mapsto z^n$.
 
 C'est un morphisme de groupes car :
 \[
 \forall (z, z') \in (\C^*)^2, \quad (zz')^n = z^n z'^n
 \]
-Donc $\Ker(\varphi_n) = \{z \in \C^* \mid z^n = 1\} = \U_n$ est un sous-groupe de $(\C^*, \times)$.
+Donc $\Ker(\varphi_n) = \{z \in \C^* \mid z^n = 1\} = \U_n$ est un sous-groupe de $(\C^*, \times)$ par la \lien{prop:ker-im-sg}{proposition}.
 \end{exemples}
 
-\begin{proposition}[Résolution de l'équation $\varphi(x) = a$]
+\begin{proposition}[Résolution de l'équation $\varphi(x) = a$]\label{prop:equation-morphisme}
 Soit $\varphi : (G_1, \cdot) \to (G_2, \cdot)$ un morphisme de groupes, $a \in G_2$ et $x_0 \in G_1$ tel que $\varphi(x_0) = a$.
 
 Alors l'ensemble des solutions $x \in G_1$ de l'équation $\varphi(x) = a$ est :
@@ -1673,7 +1728,7 @@ De manière symétrique, en multipliant à gauche par $\varphi(x_0)^{-1}$ :
 \end{align*}
 \end{demonstration}
 
-\begin{remarque}[Lien avec les équations différentielles linéaires]
+\begin{remarque}[Lien avec les équations différentielles linéaires]\label{rem:edl-morphisme}
 Considérons l'équation différentielle linéaire avec second membre $(E_f)$ et son équation homogène associée $(E_0)$ sur un intervalle $I$ :
 \[
 (E_f) : \sum_{k=0}^p a_k(t) y^{(k)} = f(t) \qquad (t \in I) \qquad \text{et} \qquad (E_0) : \sum_{k=0}^p a_k(t) y^{(k)} = 0
@@ -1686,13 +1741,13 @@ On a $\forall y, z \in \D^p(I, \K), \ \varphi(y + z) = \varphi(y) + \varphi(z)$,
 
 Son noyau est $\Ker(\varphi) = \{y \in \D^p(I, \K) \mid \varphi(y) = 0\} = \mathcal{S}_0$ (ensemble des solutions de l'équation homogène $(E_0)$).
 
-S'il existe $y_0 \in \D^p(I, \K)$ tel que $\varphi(y_0) = f$, c'est-à-dire une solution particulière de $(E_f)$, alors l'ensemble des solutions de $(E_f)$ est :
+S'il existe $y_0 \in \D^p(I, \K)$ tel que $\varphi(y_0) = f$, c'est-à-dire une solution particulière de $(E_f)$, alors d'après la \lien{prop:equation-morphisme}{proposition}, l'ensemble des solutions de $(E_f)$ est :
 \[
 y_0 + \Ker \varphi = y_0 + \mathcal{S}_0
 \]
 \end{remarque}
 
-\begin{proposition}[Caractérisation de l'injectivité d'un morphisme]
+\begin{proposition}[Caractérisation de l'injectivité d'un morphisme]\label{prop:injectivite-morphisme}
 Soit $\varphi : (G_1, \cdot) \to (G_2, \cdot)$ un morphisme de groupes.
 Alors $\varphi$ est injectif si et seulement si $\Ker \varphi = \{e_1\}$.
 \end{proposition}
@@ -1715,8 +1770,8 @@ Alors $\varphi$ est injectif si et seulement si $\Ker \varphi = \{e_1\}$.
 \end{itemize}
 \end{demonstration}
 
-\begin{methode}
-Pour prouver qu'un morphisme de groupes $\varphi : (G_1, \cdot) \to (G_2, \cdot)$ est injectif, il suffit de montrer que :
+\begin{methode}\label{meth:injectivite-morphisme}
+Pour prouver qu'un morphisme de groupes $\varphi : (G_1, \cdot) \to (G_2, \cdot)$ est injectif (\lien{prop:injectivite-morphisme}{proposition}), il suffit de montrer que :
 \[
 \forall x \in G_1, \quad \varphi(x) = e_2 \implies x = e_1
 \]
@@ -1724,9 +1779,9 @@ Il est inutile de rédiger la réciproque.
 \end{methode}
 
 \newpage
-\subsection{4.4. Isomorphismes de groupes}
+\subsection{Isomorphismes de groupes}\label{subsec:isomorphismes}
 
-Soit $E = \{0, 1\}$. On sait que $(\mathcal{P}(E), \Delta)$ \textit{(où $\Delta$ désigne la différence symétrique)} est un groupe d'ordre $4$. Le groupe produit $(\U_2 \times \U_2, \times)$ est également d'ordre $4$.
+Soit $E = \{0, 1\}$. On sait que $(\mathcal{P}(E), \Delta)$ \textit{(où $\Delta$ désigne la différence symétrique)} est un groupe d'ordre $4$. Le groupe produit $(\U_2 \times \U_2, \times)$ (\lien{ex:klein}{groupe de Klein}) est également d'ordre $4$.
 
 Leurs tables de Cayley respectives sont :
 \[
@@ -1761,14 +1816,14 @@ alors que $i^2 = -1 \neq 1$ (neutre de $\U_4$).
 
 Pour cette raison, il n'existe aucune bijection de $(\U_2 \times \U_2, \times)$ vers $(\U_4, \times)$ qui identifie les deux tables. On dira que $(\mathcal{P}(E), \Delta)$ et $(\U_2 \times \U_2, \times)$ sont \mot{isomorphes}, mais $(\U_2 \times \U_2, \times)$ et $(\U_4, \times)$ ne le sont pas.
 
-\begin{definition}[Isomorphisme de groupes]
+\begin{definition}[Isomorphisme de groupes]\label{def:isomorphisme}
 Soient $(G_1, \cdot)$ et $(G_2, \cdot)$ deux groupes. On appelle \mot{isomorphisme} de $(G_1, \cdot)$ sur $(G_2, \cdot)$ tout morphisme de groupes bijectif $\varphi : (G_1, \cdot) \to (G_2, \cdot)$.
 
 S'il existe un isomorphisme entre $(G_1, \cdot)$ et $(G_2, \cdot)$, on dit que les deux groupes sont \mot{isomorphes}.
 \end{definition}
 
-\begin{proposition}
-Si $\varphi : (G_1, \cdot) \to (G_2, \cdot)$ est un isomorphisme de groupes, alors sa bijection réciproque $\varphi^{-1} : (G_2, \cdot) \to (G_1, \cdot)$ est également un isomorphisme de groupes.
+\begin{proposition}\label{prop:isomorphisme-reciproque}
+Si $\varphi : (G_1, \cdot) \to (G_2, \cdot)$ est un isomorphisme de groupes (\lien{def:isomorphisme}{définition}), alors sa bijection réciproque $\varphi^{-1} : (G_2, \cdot) \to (G_1, \cdot)$ est également un isomorphisme de groupes.
 \end{proposition}
 
 \begin{demonstration}
@@ -1785,7 +1840,7 @@ En appliquant $\varphi^{-1}$, on obtient $x_1 \cdot y_1 = \varphi^{-1}(x_2 \cdot
 Cette égalité étant vraie pour tout $(x_2, y_2) \in G_2^2$, $\varphi^{-1}$ est un morphisme de groupes bijectif, donc un isomorphisme.
 \end{demonstration}
 
-\begin{exemples}
+\begin{exemples}\label{ex:isomorphismes}
 \begin{enumerate}
   \item L'application $\varphi : (\Z/2\Z, +) \to (\U_2, \times)$ définie par $\begin{cases} \dot{0} \longmapsto 1 \\ \dot{1} \longmapsto -1 \end{cases}$ est un isomorphisme.
   
@@ -1816,16 +1871,19 @@ Cette égalité étant vraie pour tout $(x_2, y_2) \in G_2^2$, $\varphi^{-1}$ es
   
   On a alors $\varphi(i)^2 = (1, 1)$ (car $\forall x \in \U_2 \times \U_2, \ x^2 = (1, 1)$), soit $\varphi(i^2) = (1, 1)$, le neutre de $\U_2 \times \U_2$.
   
-  Donc $i^2 = -1 \in \Ker \varphi$, ce qui entraîne $\Ker \varphi \neq \{1\}$. Ainsi $\varphi$ n'est pas injectif, et \textit{a fortiori} pas bijectif, d'où une contradiction.
+  Donc $i^2 = -1 \in \Ker \varphi$, ce qui entraîne $\Ker \varphi \neq \{1\}$. Ainsi $\varphi$ n'est pas injectif (\lien{prop:injectivite-morphisme}{proposition}), et \textit{a fortiori} pas bijectif, d'où une contradiction.
 \end{enumerate}
 \end{exemples}
 
 \newpage
-\section{V -- Structure quotient -- Applications}
+%==================================================================
+% SECTION V
+%==================================================================
+\section{Structure quotient -- Applications}\label{sec:quotient}
 
-\subsection{5.1. Relation d'équivalence compatible avec une loi interne}
+\subsection{Relation d'équivalence compatible avec une loi interne}\label{subsec:compatibilite}
 
-\begin{definition}
+\begin{definition}\label{def:compatibilite}
 Soit $(M, T)$ un magma et $\mathcal{R}$ une relation d'équivalence sur $M$.
 \begin{itemize}
     \item On dit que $\mathcal{R}$ est \mot{compatible} avec $T$ si :
@@ -1843,8 +1901,8 @@ Soit $(M, T)$ un magma et $\mathcal{R}$ une relation d'équivalence sur $M$.
 \end{itemize}
 \end{definition}
 
-\begin{proposition}
-Une relation d'équivalence $\mathcal{R}$ sur $M$ est compatible avec $T$ si et seulement si elle est compatible à droite et à gauche avec $T$.
+\begin{proposition}\label{prop:compatibilite-gd}
+Une relation d'équivalence $\mathcal{R}$ sur $M$ est compatible avec $T$ (\lien{def:compatibilite}{définition}) si et seulement si elle est compatible à droite et à gauche avec $T$.
 \end{proposition}
 
 \begin{demonstration}
@@ -1867,7 +1925,7 @@ Une relation d'équivalence $\mathcal{R}$ sur $M$ est compatible avec $T$ si et 
 \end{itemize}
 \end{demonstration}
 
-\begin{theoreme}[et Définition]
+\begin{theoreme}[et Définition]\label{thm:loi-quotient}
 Soit $(M, T)$ un magma et $\mathcal{R}$ une relation d'équivalence compatible avec $T$.
 Soit la surjection canonique :
 \[
@@ -1913,7 +1971,7 @@ Procédons par analyse-synthèse :
 \end{itemize}
 \end{demonstration}
 
-\begin{remarque}[NB]
+\begin{remarque}[NB]\label{rem:graphe-loi-quotient}
 Dans l'analyse, on montre que $\overline{T}$ a pour graphe :
 \[
 \big\{ ((X, Y), \, \overline{x \, T \, y}) \mid (X, Y) \in (M / \mathcal{R})^2, \ x \in X, \ y \in Y \big\}
@@ -1921,8 +1979,8 @@ Dans l'analyse, on montre que $\overline{T}$ a pour graphe :
 (ce n'était pas encore une fonction qu'on définissait, mais un graphe). Dans la synthèse, on vérifie que ce graphe est fonctionnel.
 \end{remarque}
 
-\begin{proposition}
-Soit $(M, T)$ un magma, $\mathcal{R}$ une relation d'équivalence sur $M$ compatible avec $T$, et $\overline{T}$ la loi quotient sur $M / \mathcal{R}$.
+\begin{proposition}\label{prop:proprietes-loi-quotient}
+Soit $(M, T)$ un magma, $\mathcal{R}$ une relation d'équivalence sur $M$ compatible avec $T$, et $\overline{T}$ la loi quotient sur $M / \mathcal{R}$ (\lien{thm:loi-quotient}{théorème}).
 \begin{enumerate}
     \item Si $T$ est associative, alors $\overline{T}$ aussi.
     \item Si $T$ est commutative, alors $\overline{T}$ aussi.
@@ -1953,13 +2011,13 @@ Les propriétés 1) à 3) découlent de la surjectivité de $s$ et de la propri�
 \end{demonstration}
 
 \newpage
-\subsection{5.2. Symétrisation d'un monoïde régulier}
+\subsection{Symétrisation d'un monoïde régulier}\label{subsec:symetrisation}
 
 \textbf{Objectif :} Donner une construction permettant d'obtenir le groupe $(\Z, +)$ à partir du monoïde $(\N, +)$.
 
 Plus généralement, si $(M, +)$ est un monoïde abélien, on veut construire un groupe $(G, +)$ aussi petit que possible tel que $M \subset G$, et dont la loi prolonge celle de $M$.
 
-Cela ne sera possible que si $(M, +)$ est un \mot{monoïde régulier}, c'est-à-dire :
+Cela ne sera possible que si $(M, +)$ est un \mot{monoïde régulier} (\lien{def:regulier}{définition}), c'est-à-dire :
 \[
 \forall m \in M, \ \forall (p, q) \in M^2, \quad m + p = m + q \implies p = q
 \]
@@ -1970,18 +2028,18 @@ Soit $(M, +)$ un monoïde abélien régulier de neutre $0$. Munissons $M^2$ de l
 \]
 \textit{(L'idée sous-jacente est de s'affranchir de la soustraction en écrivant $m - n = m' - n'$ sous la forme $m + n' = m' + n$ pour pouvoir construire les symétriques).}
 
-Munissons par ailleurs $M^2$ de la structure de \mot{monoïde produit} :
+Munissons par ailleurs $M^2$ de la structure de \mot{monoïde produit} (\lien{prop:groupe-produit}{structure produit}) :
 \[
 \forall (m, n), (m', n') \in M^2, \quad (m, n) + (m', n') = (m + m', \, n + n')
 \]
 Il est facile de vérifier que cette addition produit est associative, commutative et possède $(0, 0)$ pour élément neutre.
 
-\begin{theoreme}
+\begin{theoreme}\label{thm:symetrisation-compatibilite}
 Soit $(M, +)$ un monoïde abélien régulier. La relation $\mathcal{R}$ sur $M^2$ définie par :
 \[
 (m, n) \, \mathcal{R} \, (m', n') \iff m + n' = m' + n
 \]
-est une relation d'équivalence compatible avec la loi produit sur $M^2$.
+est une relation d'équivalence compatible avec la loi produit sur $M^2$ (\lien{def:compatibilite}{définition}).
 \end{theoreme}
 
 \begin{demonstration}
@@ -2002,7 +2060,7 @@ est une relation d'équivalence compatible avec la loi produit sur $M^2$.
     \]
     c'est-à-dire $(m, n) \, \mathcal{R} \, (m'', n'')$. Donc $\mathcal{R}$ est une relation d'équivalence.
 
-    \item \textbf{Compatibilité avec la loi produit :} La loi produit sur $M^2$ étant commutative, il suffit de vérifier que $\mathcal{R}$ est compatible à gauche avec cette loi.
+    \item \textbf{Compatibilité avec la loi produit :} La loi produit sur $M^2$ étant commutative, il suffit d'après la \lien{prop:compatibilite-gd}{proposition} de vérifier que $\mathcal{R}$ est compatible à gauche avec cette loi.
     
     Soient $(m, n), (m', n'), (m'', n'') \in M^2$ tels que $(m', n') \, \mathcal{R} \, (m'', n'')$, c'est-à-dire $m' + n'' = m'' + n'$.
     Vérifions que :
@@ -2019,15 +2077,15 @@ est une relation d'équivalence compatible avec la loi produit sur $M^2$.
 \end{itemize}
 \end{demonstration}
 
-D'après le paragraphe 5.1, l'ensemble quotient $M^2 / \mathcal{R}$ peut être muni de la loi quotient $\dot{+}$ telle que :
+D'après le \lien{thm:loi-quotient}{paragraphe 5.1}, l'ensemble quotient $M^2 / \mathcal{R}$ peut être muni de la loi quotient $\dot{+}$ telle que :
 \[
 \forall (m, n), (m', n') \in M^2, \quad [m, n] \, \dot{+} \, [m', n'] = [m + m', \, n + n']
 \]
 où $[m, n]$ désigne la classe d'équivalence de $(m, n) \in M^2$ modulo $\mathcal{R}$.
 
-Notons $(G, \dot{+})$ le magma quotient $(M^2 / \mathcal{R}, \dot{+})$. On sait déjà, d'après le paragraphe 5.1, que $(G, \dot{+})$ est un monoïde commutatif dont le neutre est $[0, 0]$.
+Notons $(G, \dot{+})$ le magma quotient $(M^2 / \mathcal{R}, \dot{+})$. On sait déjà, d'après la \lien{prop:proprietes-loi-quotient}{proposition du paragraphe 5.1}, que $(G, \dot{+})$ est un monoïde commutatif dont le neutre est $[0, 0]$.
 
-\begin{theoreme}
+\begin{theoreme}\label{thm:symetrisation-groupe}
 Soit $(M, +)$ un monoïde abélien régulier et $(G, \dot{+})$ le magma $(M^2 / \mathcal{R}, \dot{+})$ défini ci-dessus.
 Alors :
 \begin{enumerate}
@@ -2058,7 +2116,12 @@ On sait déjà que $(G, \dot{+})$ est un monoïde abélien de neutre $[0, 0]$.
 
     \item \textbf{Propriétés de $f$ :} Considérons $f : M \to G, \ m \mapsto [m, 0]$.
     \begin{itemize}
-        \item Elle vérifie $\forall m, n \in M, \ f(m + n) = [m + n, 0] = [m, 0] \, \dot{+} \, [n, 0] = f(m) \, \dot{+} \, f(n)$, ainsi que $f(0) = [0, 0]$ (condition nécessaire pour un morphisme de monoïdes). Donc $f$ est un morphisme de monoïdes.
+        \item Elle vérifie, pour tous $m, n \in M$ :
+        \begin{align*}
+        f(m + n) &= [m + n, 0] \\
+                 &= [m, 0] \, \dot{+} \, [n, 0] = f(m) \, \dot{+} \, f(n)
+        \end{align*}
+        ainsi que $f(0) = [0, 0]$ (condition nécessaire pour un morphisme de monoïdes). Donc $f$ est un morphisme de monoïdes.
         \item De plus, si $m, n \in M$ vérifient $f(m) = f(n)$, c'est-à-dire $[m, 0] = [n, 0]$, alors $(m, 0) \, \mathcal{R} \, (n, 0)$, soit $m + 0 = n + 0$, d'où $m = n$. Donc $f$ est injective.
     \end{itemize}
     Ainsi, $f(M)$, muni de la loi induite par $\dot{+}$, est un sous-monoïde du groupe $(G, \dot{+})$ isomorphe à $(M, +)$.
@@ -2072,13 +2135,13 @@ On sait déjà que $(G, \dot{+})$ est un monoïde abélien de neutre $[0, 0]$.
 \end{itemize}
 \end{demonstration}
 
-\begin{remarque}
+\begin{remarque}\label{rem:plongement-monoide}
 On peut identifier $M$ à $f(M)$, et donc noter simplement $m$ pour $f(m)$ si $m \in M$.
 Par la propriété morphique de $f$, $m + n$ désigne aussi bien $f(m + n)$ que $f(m) \, \dot{+} \, f(n)$.
 \end{remarque}
 
-\begin{exemples}[Construction de $(\Z, +)$]
-$(\N, +)$ est un monoïde abélien régulier. Par la construction décrite ci-dessus, on obtient le groupe $(\Z, +)$ (où la loi quotient $\dot{+}$ est notée $+$).
+\begin{exemples}[Construction de $(\Z, +)$]\label{ex:construction-z}
+$(\N, +)$ est un monoïde abélien régulier. Par la construction décrite dans les théorèmes \lien{thm:symetrisation-compatibilite}{precedent} et \lien{thm:symetrisation-groupe}{suivant}, on obtient le groupe $(\Z, +)$ (où la loi quotient $\dot{+}$ est notée $+$).
 
 \textbf{Premières propriétés de $(\Z, +)$ :}
 \begin{itemize}
@@ -2095,6 +2158,7 @@ $(\N, +)$ est un monoïde abélien régulier. Par la construction décrite ci-de
     \]
     \item On note $\Z^+ = \N$ et $\Z^- = -\N$. L'application $\Z^+ \to \Z^-, \ x \mapsto -x$ est une bijection.
 \end{itemize}
+\end{exemples}
 
 \begin{center}
 \begin{tikzpicture}[scale=0.85]
@@ -2124,6 +2188,7 @@ $(\N, +)$ est un monoïde abélien régulier. Par la construction décrite ci-de
 \end{tikzpicture}
 \end{center}
 
+\begin{remarque}[Propriétés algébriques et d'ordre de $\Z$]\label{rem:proprietes-z}
 \begin{itemize}
     \item Comme $(\Z, +)$ est un groupe abélien, la soustraction ne pose plus de problème : si $x, y \in \Z$, il existe un et un seul $d \in \Z$ tel que $x + d = y$, c'est $d = y - x$.
     \item Puisque $\Z = \N \cup (-\N)$ et $\N \cap (-\N) = \{0\}$, pour tout $x \in \Z$, un et un seul des éléments $x$ ou $-x$ appartient à $\N$. On le note $|x|$, appelé \mot{valeur absolue} de $x$. Pour tous $x, y \in \Z$, on a $|x + y| \le |x| + |y|$.
@@ -2148,6 +2213,59 @@ $(\N, +)$ est un monoïde abélien régulier. Par la construction décrite ci-de
     \forall (x, y) \in \Z^2, \quad x \times y = 0 \implies x = 0 \ \text{ou} \ y = 0
     \]
 \end{itemize}
-\end{exemples}
+\end{remarque}
+
+\newpage
+%==================================================================
+% SECTION FINALE OBLIGATOIRE
+%==================================================================
+\section{Exercices d'application directe (Échauffement)}\label{sec:exercices-echauffement}
+
+\begin{exercice}[Loi de composition interne sur un intervalle — Bibm@th]\label{exo:echauffement-1}
+On munit l'intervalle $I = ]-1, 1[$ de la loi de composition interne $*$ définie par :
+\[
+\forall (x, y) \in I^2, \quad x * y = \frac{x + y}{1 + xy}
+\]
+Montrer que $(I, *)$ est un groupe abélien.
+
+\textit{Indication :} Vérifier d'abord que $*$ est bien une loi interne en factorisant $1 - x * y$ et $1 + x * y$, puis vérifier l'associativité, l'existence d'un neutre et l'existence de symétriques dans $I$.
+\end{exercice}
+
+\begin{exercice}[Sous-groupes de $(\R^*, \times)$ et de $(\C^*, \times)$ — Exo7]\label{exo:echauffement-2}
+Déterminer si les parties suivantes sont des sous-groupes des groupes indiqués :
+\begin{enumerate}
+    \item $H_1 = \{ a + b\sqrt{2} \mid (a, b) \in \Q^2 \setminus \{(0, 0)\} \}$ dans $(\R^*, \times)$.
+    \item $H_2 = \{ z \in \C^* \mid \exists n \in \N^*, \ z^n = 1 \}$ dans $(\C^*, \times)$.
+    \item $H_3 = \{ 2^m 3^n \mid (m, n) \in \Z^2 \}$ dans $(\Q_+^*, \times)$.
+\end{enumerate}
+
+\textit{Indication :} Utiliser la \lien{prop:caracterisation-sg}{caractérisation des sous-groupes} (non-vacuité et stabilité par $x y^{-1}$). Pour $H_1$, penser à la quantité conjuguée $a - b\sqrt{2}$.
+\end{exercice}
+
+\begin{exercice}[Groupe dont tous les éléments sont involutifs — Bibm@th]\label{exo:echauffement-3}
+Soit $(G, \cdot)$ un groupe d'élément neutre $e$ tel que :
+\[
+\forall x \in G, \quad x^2 = e
+\]
+Montrer que $(G, \cdot)$ est un groupe abélien.
+
+\textit{Indication :} Remarquer que chaque élément est égal à son propre inverse, puis calculer $(xy)^2$ pour deux éléments quelconques $x, y \in G$.
+\end{exercice}
+
+\begin{exercice}[Morphismes de groupes et exponentielle complexe — Exo7]\label{exo:echauffement-4}
+On considère l'application $\varphi : (\C, +) \to (\C^*, \times)$ définie par $\varphi(z) = e^z$.
+\begin{enumerate}
+    \item Rappeler pourquoi $\varphi$ est un morphisme de groupes et déterminer $\Ker(\varphi)$ ainsi que $\Image(\varphi)$.
+    \item Déterminer $\varphi^{-1}(\U)$ et $\varphi^{-1}(\U_n)$ pour un entier $n \in \N^*$ fixé.
+\end{enumerate}
+
+\textit{Indication :} Écrire $z = x + iy$ avec $(x, y) \in \R^2$ et utiliser la \lien{prop:image-sg}{proposition sur l'image réciproque d'un sous-groupe}.
+\end{exercice}
+
+\begin{exercice}[Non-isomorphisme de groupes — Bibm@th]\label{exo:echauffement-5}
+Montrer que les groupes $(\Q, +)$ et $(\Q_+^*, \times)$ ne sont pas isomorphes.
+
+\textit{Indication :} Raisonner par l'absurde en supposant qu'il existe un isomorphisme $\varphi : (\Q_+^*, \times) \to (\Q, +)$ (\lien{def:isomorphisme}{définition}) et chercher un antécédent $x \in \Q_+^*$ tel que $\varphi(x) = \dfrac{1}{2}\varphi(2)$.
+\end{exercice}
 
 \end{document}

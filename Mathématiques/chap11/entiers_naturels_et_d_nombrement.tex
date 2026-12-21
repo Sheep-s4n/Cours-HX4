@@ -1,0 +1,1994 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\IfFileExists{french.ldf}{\usepackage[french]{babel}}{\usepackage{babel}\providecommand{\og}{\guillemotleft\,}\providecommand{\fg}{\,\guillemotright}\renewcommand{\contentsname}{Table des mati\`eres}}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath,amssymb}
+\IfFileExists{stmaryrd.sty}{\usepackage{stmaryrd}}{\newcommand{\llbracket}{[\![}\newcommand{\rrbracket}{]\!]}}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\tcbuselibrary{skins,breakable}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{microtype}
+\usepackage{mathrsfs}
+\usepackage[
+  colorlinks=true,
+  linkcolor=bleu,
+  urlcolor=bleu,
+  citecolor=vert,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=2,
+  pdfpagemode=UseOutlines
+]{hyperref}
+\usepackage{bookmark}
+
+%==================================================================
+% COULEURS
+%==================================================================
+\definecolor{brun}{RGB}{140,90,15}
+\definecolor{bordeaux}{RGB}{150,30,45}
+\definecolor{bleu}{RGB}{40,100,170}
+\definecolor{bleuclair}{RGB}{228,239,250}
+\definecolor{vert}{RGB}{30,120,80}
+\definecolor{orange}{RGB}{205,100,20}
+\definecolor{violet}{RGB}{110,60,150}
+\definecolor{grisbleu}{RGB}{55,85,115}
+
+%==================================================================
+% STYLE DES LIENS INTERNES CLIQUABLES
+%==================================================================
+\let\oldhyperref\hyperref
+\renewcommand{\hyperref}[2][]{%
+  \oldhyperref[#1]{\textcolor{bleu}{\dotuline{#2}}}%
+}
+\newcommand{\lien}[2]{\hyperref[#1]{#2}}
+
+%==================================================================
+% RACCOURCIS MATHÉMATIQUES
+%==================================================================
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\cS}{\mathscr{S}}
+\newcommand{\cB}{\mathscr{B}}
+\newcommand{\cC}{\mathscr{C}}
+\newcommand{\dd}{\,\mathrm{d}}
+\DeclareMathOperator{\Argch}{Argch}
+\DeclareMathOperator{\sgn}{signe}
+\DeclareMathOperator{\longueur}{long}
+
+% Formule mise en valeur
+\newcommand{\cadre}[1]{%
+  \tcbox[on line,enhanced,colback=white,colframe=brun,arc=3pt,boxrule=0.7pt,
+         boxsep=3pt,left=2pt,right=2pt,top=1pt,bottom=1pt]{$\displaystyle #1$}}
+
+% Mot ou expression mis en valeur dans le texte
+\newcommand{\mot}[1]{\textcolor{bordeaux}{\textbf{#1}}}
+\newcommand{\cas}[1]{\textbf{\textcolor{orange}{#1}}}
+
+%==================================================================
+% PAGE, EN-TÊTE, TITRES (Aéré, espacé, sans double numérotation TOC)
+%==================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{brun}{Mathématiques — MPSI HX4}}
+\fancyhead[R]{\small\textcolor{brun}{Chapitre 11 : Entiers naturels et dénombrement}}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{14pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{brun}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt}
+\renewcommand{\labelitemi}{\textcolor{bleu}{\textbullet}}
+
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\titleformat{\section}{\Large\scshape\color{bordeaux}}{\thesection\ —\ }{0pt}{}[{\color{bordeaux}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\large\scshape\color{brun}}{\thesubsection.\ }{0pt}{}
+\titlespacing*{\section}{0pt}{20pt}{10pt}
+\titlespacing*{\subsection}{0pt}{16pt}{8pt}
+
+%==================================================================
+% BLOCS COLORÉS (Espacement vertical augmenté pour aérer)
+%==================================================================
+\newcommand{\titrebloc}[2]{\textsc{#1}\ifx\relax#2\relax\else\ \textsc{(#2)}\fi}
+\newcommand{\titreblocnum}[2]{\textsc{#1}\ifx\relax#2\relax\else~#2\fi}
+
+\tcbset{
+  bloc/.style={enhanced,breakable,arc=3pt,boxrule=0.8pt,
+    left=8pt,right=8pt,top=7pt,bottom=7pt,
+    fonttitle=\small,attach title to upper={\ \ },
+    before skip=14pt,after skip=14pt},
+  marge/.style={enhanced,breakable,frame hidden,arc=2pt,
+    left=10pt,right=6pt,top=6pt,bottom=6pt,
+    fonttitle=\small,attach title to upper={\ \ },
+    before skip=12pt,after skip=12pt}
+}
+
+\newtcolorbox{definition}[1][]{bloc, colback=brun!7,colframe=brun,coltitle=brun,colbacktitle=brun!7, title={\titrebloc{Définition}{#1}}}
+\newtcolorbox{proposition}[1][]{bloc, colback=bordeaux!5,colframe=bordeaux,coltitle=bordeaux,colbacktitle=bordeaux!5, title={\titrebloc{Proposition}{#1}}}
+\newtcolorbox{theoreme}[1][]{bloc, colback=bordeaux!8,colframe=bordeaux,boxrule=1.4pt, coltitle=bordeaux,colbacktitle=bordeaux!8, title={\titrebloc{Théorème}{#1}}}
+\newtcolorbox{demonstration}{marge, colback=bleuclair,borderline west={2.5pt}{0pt}{bleu}, before upper={\textcolor{bleu}{\small\scshape Démonstration.}\ }, after upper={\par\nopagebreak\hfill\textcolor{bleu}{$\blacksquare$}}}
+\newtcolorbox{remarque}[1][]{marge, colback=vert!6,borderline west={2.5pt}{0pt}{vert}, coltitle=vert!70!black,colbacktitle=vert!6, title={\titreblocnum{Remarque}{#1}}}
+\newtcolorbox{exemples}[1][Exemples]{marge, colback=orange!6,borderline west={2.5pt}{0pt}{orange}, coltitle=orange!85!black,colbacktitle=orange!6, title={\textsc{#1}}}
+\newtcolorbox{methode}[1][Méthode]{marge, colback=violet!6,borderline west={2.5pt}{0pt}{violet}, coltitle=violet,colbacktitle=violet!6, title={\textsc{#1}}}
+\newtcolorbox{lemme}[1][]{bloc, colback=bleu!5,colframe=bleu,coltitle=bleu,colbacktitle=bleu!5, title={\titrebloc{Lemme}{#1}}}
+\newtcolorbox{corollaire}[1][]{bloc, colback=orange!5,colframe=orange,coltitle=orange,colbacktitle=orange!5, title={\titrebloc{Corollaire}{#1}}}
+\newtcolorbox{synthese}[1][]{bloc, colback=violet!5,colframe=violet,coltitle=violet,colbacktitle=violet!5, title={\titrebloc{Synthèse}{#1}}}
+\newtcolorbox{exostd}[1][Feuille d'exercices — Exercices associés]{marge, colback=grisbleu!7,borderline west={2.5pt}{0pt}{grisbleu}, coltitle=grisbleu!90!black,colbacktitle=grisbleu!7, title={\textsc{#1}}}
+\newtcolorbox{exercice}[1][]{bloc, colback=vert!5,colframe=vert,coltitle=vert!80!black,colbacktitle=vert!5, title={\titrebloc{Exercice}{#1}}}
+
+\begin{document}
+
+%==================================================================
+% TITRE DU CHAPITRE ET SOMMAIRE
+%==================================================================
+\begin{center}
+  {\LARGE\bfseries\scshape\color{bordeaux} Chapitre 11 — Entiers naturels et dénombrement}\\[6pt]
+  {\color{brun}\rule{0.6\textwidth}{1pt}}
+\end{center}
+
+\vspace{6pt}
+\tableofcontents
+\vspace{10pt}
+
+%==================================================================
+% SECTION I
+%==================================================================
+\newpage
+\section{Ensemble des entiers naturels}
+\label{sec:ensemble-entiers-naturels}
+
+\subsection{Axiome}
+\label{subsec:axiome}
+
+\begin{definition}[Ensemble naturel]
+\label{def:ensemble-naturel}
+On appelle \mot{ensemble naturel} tout ensemble non vide ordonné $\mathcal{N}$ vérifiant les $3$ propriétés suivantes :
+\begin{itemize}
+  \item \textbf{(A1)} Toute partie non vide de $\mathcal{N}$ a un plus petit élément (ppe).
+  \item \textbf{(A2)} Toute partie non vide et majorée de $\mathcal{N}$ a un plus grand élément (pge).
+  \item \textbf{(A3)} $\mathcal{N}$ n'a pas de plus grand élément (pge).
+\end{itemize}
+\end{definition}
+
+La théorie ZF postule l'existence d'un tel ensemble. Plus précisément, un nouvel axiome, appelé \mot{axiome de l'infini}, permet de prouver l'existence d'un ensemble naturel $\mathcal{N}$.
+
+De manière intuitive, on construit :
+\begin{align*}
+  \emptyset^+ &= \{\emptyset\} = \{0\} \\
+  \{\emptyset\}^+ &= \{\emptyset\} \cup \{\{\emptyset\}\} = \{\emptyset, \{\emptyset\}\} = \{0, 1\} \quad (\text{noté } 2) \\
+  3 &= 2^+ = 2 \cup \{2\} = \{0, 1\} \cup \{2\} = \{0, 1, 2\} \\
+  n^+ &= n \cup \{n\} = \{0, 1, 2, \dots, n\}
+\end{align*}
+\textit{« Il existe un ensemble contenant l'ensemble vide et stable par l'application successeur. »}
+
+\newpage
+\subsection{Conséquences de la définition}
+\label{subsec:consequences-definition}
+
+\begin{remarque}
+\label{rem:ordre-total}
+On remarque que toute partie à $2$ éléments $\{x, y\}$ de $\mathcal{N}$ possède un ppe d'après l'axiome \textbf{(A1)} de la \lien{def:ensemble-naturel}{définition d'ensemble naturel}. Donc l'ordre sur $\mathcal{N}$ est \mot{total}. Il sera noté $\le$.
+\end{remarque}
+
+\begin{theoreme}[Unicité à isomorphisme près — Admis]
+\label{thm:unicite-ensemble-naturel}
+Étant donnés $2$ ensembles naturels $\mathcal{N}_1$ et $\mathcal{N}_2$, il existe une et une seule application $f : \mathcal{N}_1 \to \mathcal{N}_2$ telle que :
+\begin{enumerate}
+  \item $f$ soit bijective ;
+  \item $f$ soit strictement croissante.
+\end{enumerate}
+On a donc :
+\[
+  \forall n, n' \in \mathcal{N}_1, \quad n < n' \iff f(n) < f(n')
+\]
+\end{theoreme}
+
+Ainsi, $f^{-1}$ vérifie également les propriétés 1) et 2) de $\mathcal{N}_2$ vers $\mathcal{N}_1$.
+
+\begin{remarque}
+\label{rem:isomorphisme-ensemble-naturel}
+En substance, le \lien{thm:unicite-ensemble-naturel}{théorème précédent} dit qu'à isomorphisme d'ensemble ordonné près, il existe un seul ensemble naturel.
+\end{remarque}
+
+\begin{proposition}[Plus petit élément et successeur]
+\label{prop:ppe-successeur}
+Dans tout \lien{def:ensemble-naturel}{ensemble naturel} $\mathcal{N}$ :
+\begin{itemize}
+  \item \textbf{(B1)} $\mathcal{N}$ a un ppe, que l'on note $e$.
+  \item \textbf{(B2)} Tout $a \in \mathcal{N}$ a un \mot{successeur} :
+  \[
+    \forall a \in \mathcal{N}, \quad \exists a' \in \mathcal{N}, \quad a < a' \quad \text{et} \quad ]a, a'[ = \emptyset
+  \]
+\end{itemize}
+\end{proposition}
+
+\begin{demonstration}
+Le point \textbf{(B1)} découle directement de \textbf{(A1)} appliqué à $\mathcal{N}$ tout entier (qui est non vide).
+
+Pour \textbf{(B2)}, fixons $a \in \mathcal{N}$ et posons :
+\[
+  X(a) = \{ n \in \mathcal{N} \mid a < n \}
+\]
+D'abord, $X(a) \neq \emptyset$, car sinon, l'ordre étant total (\lien{rem:ordre-total}{remarque}), on aurait $\forall n \in \mathcal{N},\ n \le a$. Donc $a$ serait le pge de $\mathcal{N}$, ce qui contredit \textbf{(A3)}.
+
+D'après \textbf{(A1)}, $X(a)$ possède un ppe, noté $a'$.
+
+Donc $a'$ vérifie $a < a'$ et $]a, a'[ = \emptyset$, car si $b \in ]a, a'[$, alors $b \in X(a)$ et $b < a' = \mathrm{ppe}(X(a))$, ce qui est une contradiction.
+\end{demonstration}
+
+\begin{proposition}[Existence du prédécesseur — (B3)]
+\label{prop:predecesseur}
+Tout $a \in \mathcal{N} \setminus \{e\}$ a un \mot{prédécesseur} :
+\[
+  \forall a \in \mathcal{N} \setminus \{e\}, \quad \exists a'' \in \mathcal{N}, \quad a'' < a \quad \text{et} \quad ]a'', a[ = \emptyset
+\]
+\end{proposition}
+
+\begin{demonstration}
+Fixons $a \in \mathcal{N} \setminus \{e\}$. Posons :
+\[
+  Y(a) = \{ n \in \mathcal{N} \mid n < a \}
+\]
+Comme $a \neq e$ et $e = \mathrm{ppe}(\mathcal{N})$, on a $e \in Y(a)$.
+
+Donc $Y(a)$ est une partie non vide et majorée (par $a$) de $\mathcal{N}$.
+
+Donc par \textbf{(A2)}, $Y(a)$ possède un pge, noté $a''$. On a donc $a'' < a$ et $]a'', a[ = \emptyset$ (même preuve que pour \textbf{(B2)}).
+\end{demonstration}
+
+Il résulte de \textbf{(B2)} (\lien{prop:ppe-successeur}{proposition}) et \textbf{(B3)} (\lien{prop:predecesseur}{proposition}) le théorème suivant :
+
+\begin{theoreme}[Bijection successeur-prédécesseur]
+\label{thm:bijection-successeur}
+L'application successeur :
+\[
+  f : \mathcal{N} \longrightarrow \mathcal{N} \setminus \{e\}, \quad n \longmapsto n'
+\]
+est une bijection strictement croissante dont la réciproque est l'application prédécesseur :
+\[
+  g : \mathcal{N} \setminus \{e\} \longrightarrow \mathcal{N}, \quad n \longmapsto n''
+\]
+\end{theoreme}
+
+\newpage
+\subsection{L'ensemble $\N$}
+\label{subsec:ensemble-N}
+
+L'isomorphisme du \lien{thm:unicite-ensemble-naturel}{théorème d'unicité admis} permet d'identifier tous les ensembles naturels à l'un d'entre eux, que nous notons $\N$, appelé \mot{ensemble des entiers naturels}.
+
+Ses éléments sont :
+\begin{align*}
+  0 &= \emptyset \\
+  1 &= \{\emptyset\} = \{0\} \\
+  2 &= \{\emptyset, \{\emptyset\}\} = \{0, 1\} \\
+  3 &= \{0, 1, 2\} \\
+  &\vdots \\
+  n' &= n + 1 = \{0, 1, 2, \dots, n\}
+\end{align*}
+
+\newpage
+\subsection{Le raisonnement par récurrence}
+\label{subsec:raisonnement-recurrence}
+
+\begin{proposition}[Principe d'induction]
+\label{prop:principe-induction}
+Toute partie $A$ de $\N$ contenant $0$ et stable par l'application successeur $f : \N \to \N, \ n \mapsto n + 1$ est égale à $\N$.
+\end{proposition}
+
+\begin{demonstration}
+Par l'absurde, supposons que $A \neq \N$.
+
+Posons $B = \N \setminus A$. Donc $B$ est une partie non vide de $\N$. À ce titre, d'après \textbf{(A1)}, elle admet un ppe $b$.
+
+Mais $b \neq 0$ car $0 \in A$ (donc $0 \notin B$).
+
+Donc $b$ admet un prédécesseur $b''$ d'après la \lien{prop:predecesseur}{proposition sur le prédécesseur}. Comme $b'' < b = \mathrm{ppe}(B)$, on a $b'' \notin B$, donc $b'' \in A$.
+
+Or $A$ est stable par l'application successeur, donc $f(b'') \in A$, c'est-à-dire $b \in A$.
+
+On a donc à la fois $b \in \N \setminus A$ et $b \in A$. Contradiction !
+
+Donc $A = \N$.
+\end{demonstration}
+
+\begin{corollaire}[Principe d'induction forte]
+\label{cor:induction-forte}
+Toute partie $A$ de $\N$ telle que :
+\[
+  0 \in A \quad \text{et} \quad \forall n \in \N, \quad \big( \llbracket 0, n \rrbracket \subset A \implies n' = n + 1 \in A \big)
+\]
+est égale à $\N$.
+\end{corollaire}
+
+\begin{demonstration}
+On pose $B = \{ n \in \N \mid \llbracket 0, n \rrbracket \subset A \}$.
+
+Alors $0 \in B$ et $\forall n \in B,\ n' = n + 1 \in B$.
+
+Donc d'après la \lien{prop:principe-induction}{proposition précédente}, $B = \N$. A fortiori, $A = \N$.
+\end{demonstration}
+
+\begin{theoreme}[Raisonnement par récurrence]
+\label{thm:raisonnement-recurrence}
+Soit $P(n)$ un prédicat sur l'ensemble $\N$ tel que :
+\begin{itemize}
+  \item[\textbf{a)}] $P(0)$ est vraie ;
+  \item[\textbf{b)}] $\forall n \in \N, \quad P(n) \implies P(n+1)$ ;
+  \item[\textbf{ou b')}] $\forall n \in \N, \quad \big( P(0) \land P(1) \land \dots \land P(n) \big) \implies P(n+1)$.
+\end{itemize}
+Alors $P(n)$ est vraie pour tout $n \in \N$.
+\end{theoreme}
+
+\begin{demonstration}
+On pose $A = \{ n \in \N \mid P(n) \}$, qui vérifie les hypothèses de la \lien{prop:principe-induction}{proposition sur le principe d'induction} (dans le cas \textbf{b)}) ou du \lien{cor:induction-forte}{corollaire d'induction forte} (dans le cas \textbf{b')}).
+\end{demonstration}
+
+\begin{remarque}
+\label{rem:types-recurrence}
+Le cas \textbf{b)} correspond à la \mot{récurrence simple}. Le cas \textbf{b')} correspond à la \mot{récurrence forte} (cf. chapitre 8 pour les exemples).
+\end{remarque}
+
+\newpage
+\subsection{Application aux suites récurrentes}
+\label{subsec:suites-recurrentes}
+
+\begin{definition}[Suite d'éléments d'un ensemble]
+\label{def:suite}
+Une \mot{suite} d'éléments d'un ensemble $X$ est une famille d'éléments de $X$ indexée par $\N$ (ou $\N^*$, ou $\N \setminus \{0, 1, \dots, n_0\}$, etc.), c'est-à-dire une application :
+\[
+  \N \longrightarrow X, \quad n \longmapsto u_n
+\]
+\end{definition}
+
+Par définition de l'égalité de deux applications, deux suites $(u_n)_{n \in \N}$ et $(v_n)_{n \in \N}$ sont égales si et seulement si :
+\[
+  \forall n \in \N, \quad u_n = v_n
+\]
+
+\begin{theoreme}[Définition par récurrence simple]
+\label{thm:existence-unicite-suite-ordre1}
+Soit $f : X \to X$ une application d'un ensemble $X$ dans lui-même.
+
+Pour tout $a \in X$, il existe une unique suite $(u_n)_{n \in \N}$ telle que :
+\[
+  \begin{cases}
+    u_0 = a \\
+    \forall n \in \N, \quad u_{n+1} = f(u_n)
+  \end{cases}
+\]
+\end{theoreme}
+
+\begin{demonstration}
+\cas{Unicité :} L'unicité se prouve aisément par récurrence sur $n$ (\lien{thm:raisonnement-recurrence}{théorème}).
+
+Soient $(u_n)_{n \in \N}$ et $(v_n)_{n \in \N}$ deux suites telles que $u_0 = v_0 = a$ et $\forall n \in \N,\ u_{n+1} = f(u_n)$ et $v_{n+1} = f(v_n)$.
+
+Notons $P(n) : \og u_n = v_n \fg$. Clairement, $P(0)$ est vraie.
+\begin{align*}
+  \forall n \in \N, \quad P(n) &\implies u_n = v_n \\
+  &\implies f(u_n) = f(v_n) \\
+  &\implies u_{n+1} = v_{n+1} \\
+  &\implies P(n+1)
+\end{align*}
+Donc par le principe de récurrence, $\forall n \in \N,\ u_n = v_n$.
+
+\cas{Existence :} admise.
+\end{demonstration}
+
+\begin{remarque}
+\label{rem:iteratrice}
+Posons :
+\[
+  f^0 = \mathrm{id}, \quad f^1 = f, \quad f^2 = f \circ f, \quad \dots, \quad f^{n+1} = f \circ f^n
+\]
+Alors $\forall n \in \N,\ u_n = f^n(a)$. En toute rigueur, il a fallu invoquer le \lien{thm:existence-unicite-suite-ordre1}{théorème précédent} pour définir la suite $(f^n)_{n \in \N}$ par la relation de récurrence :
+\[
+  \begin{cases}
+    f^0 = \mathrm{id} \\
+    \forall n \in \N, \quad f^{n+1} = \varphi(f^n)
+  \end{cases}
+\]
+où $\varphi : X^X \to X^X, \ g \mapsto f \circ g$.
+
+\textbf{Terminologie :} on dit que $(u_n)_n$ est une suite \mot{d'itératrice} la fonction $f$.
+\end{remarque}
+
+\newpage
+\subsection{Suites récurrentes d'ordre 2}
+\label{subsec:suites-recurrentes-ordre2}
+
+\begin{proposition}[Définition par récurrence d'ordre 2]
+\label{prop:suite-ordre2}
+Soit $g : X \times X \to X$.
+
+Pour tout couple $(a, b) \in X^2$, il existe une unique suite $(u_n)_{n \in \N} \in X^{\N}$ telle que :
+\[
+  \begin{cases}
+    u_0 = a, \quad u_1 = b \\
+    \forall n \in \N, \quad u_{n+2} = g(u_n, u_{n+1})
+  \end{cases}
+\]
+\end{proposition}
+
+\begin{demonstration}
+On se ramène au \lien{thm:existence-unicite-suite-ordre1}{théorème d'ordre 1} par le procédé de \mot{vectorisation} (transformer en suite de couples pour se ramener à une récurrence d'ordre $1$).
+
+On écrit que :
+\[
+  \forall n \in \N, \quad u_{n+2} = g(u_n, u_{n+1}) \iff (u_{n+1}, u_{n+2}) = (u_{n+1}, g(u_n, u_{n+1}))
+\]
+En posant $U_n = (u_n, u_{n+1})$, on a :
+\[
+  \forall n \in \N, \quad u_{n+2} = g(u_n, u_{n+1}) \iff U_{n+1} = F(U_n)
+\]
+où $F : X^2 \to X^2, \ (x, y) \mapsto (y, g(x, y))$.
+
+Les conditions portant sur $(u_n)_n$, à savoir :
+\[
+  \begin{cases}
+    u_0 = a, \ u_1 = b \\
+    \text{et } \forall n \in \N, \ u_{n+2} = g(u_n, u_{n+1})
+  \end{cases}
+\]
+sont équivalentes aux conditions portant sur $(U_n)_n$, où $U_n = (u_n, u_{n+1})$ :
+\[
+  \begin{cases}
+    U_0 = (a, b) \\
+    \text{et } \forall n \in \N, \ U_{n+1} = F(U_n)
+  \end{cases}
+\]
+L'existence et l'unicité de $(U_n)_n$, donc de $(u_n)_n$, découle alors du \lien{thm:existence-unicite-suite-ordre1}{théorème précédent} appliqué à $F : X^2 \to X^2$ et $(a, b) \in X^2$.
+\end{demonstration}
+
+\textbf{Interprétation :} Les suites récurrentes telles que $\forall n \in \N,\ u_{n+2} = g(u_n, u_{n+1})$ sont les éléments d'un ensemble $\mathcal{S}_g$ qui est en bijection avec $X^2$ :
+\begin{align*}
+  X^2 &\longrightarrow \mathcal{S}_g \\
+  (a, b) &\longmapsto \text{l'unique suite } (u_n)_n \text{ telle que } u_0 = a, \ u_1 = b \text{ et } \forall n \in \N, \ u_{n+2} = g(u_n, u_{n+1})
+\end{align*}
+La bijection réciproque est $\mathcal{S}_g \to X^2, \ (u_n)_{n \in \N} \mapsto (u_0, u_1)$.
+
+\begin{exemples}[Suites récurrentes linéaires d'ordre 2]
+\label{ex:suites-lineaires-ordre2}
+Les suites définies par la relation de récurrence linéaire homogène à coefficients constants :
+\[
+  \forall n \in \N, \quad u_{n+2} = a u_{n+1} + b u_n \quad \text{(où } (a, b) \in \C^2\text{)}
+\]
+sont un cas particulier fondamental de la \lien{prop:suite-ordre2}{proposition précédente}.
+\end{exemples}
+
+\textbf{Généralisation : suites récurrentes d'ordre $p$ ($p \in \N^*$)}
+
+Soit $g : X^p \to X$. Pour tout $(a_0, a_1, \dots, a_{p-1}) \in X^p$, il existe une unique suite $(u_n)_{n \in \N} \in X^{\N}$ telle que :
+\[
+  \begin{cases}
+    u_0 = a_0, \ u_1 = a_1, \dots, \ u_{p-1} = a_{p-1} \\
+    \forall n \in \N, \quad u_{n+p} = g(u_n, u_{n+1}, \dots, u_{n+p-1})
+  \end{cases}
+\]
+
+%==================================================================
+% SECTION II
+%==================================================================
+\newpage
+\section{Opérations sur $\N$}
+\label{sec:operations-sur-N}
+
+On note $n+1$ le successeur de $n$, pour tout $n \in \N$ (en toute rigueur, $n+1 = n^+ = n \cup \{n\}$).
+
+\begin{definition}[Addition et produit sur $\N$]
+\label{def:addition-produit-N}
+\begin{itemize}
+  \item \mot{Addition :} On définit $n+p$ par récurrence sur $p$ (à $n$ fixé) :
+  \[
+    \begin{cases}
+      n + 0 = n \\
+      \forall p \in \N, \quad n + (p+1) = (n+p) + 1
+    \end{cases}
+  \]
+  On dispose alors d'une loi de composition interne :
+  \[
+    \N \times \N \longrightarrow \N, \quad (n, p) \longmapsto n+p
+  \]
+  \item \mot{Produit :} On définit $n \times p$ par récurrence sur $p$ (à $n$ fixé) :
+  \[
+    \begin{cases}
+      n \times 0 = 0 \\
+      \forall p \in \N, \quad n \times (p+1) = (n \times p) + n
+    \end{cases}
+  \]
+  Au fond :
+  \[
+    n \times p = \underbrace{n + n + \dots + n}_{p \text{ fois}}
+  \]
+\end{itemize}
+\end{definition}
+
+\begin{remarque}
+\label{rem:construction-addition-produit}
+En utilisant le \lien{thm:existence-unicite-suite-ordre1}{théorème de définition par récurrence} :
+\begin{itemize}
+  \item pour l'addition, avec $f : \N \to \N, \ p \mapsto p+1$, la suite $(U_p)_{p \in \N}$ est définie par $U_0 = n$ et $\forall p \in \N,\ U_{p+1} = f(U_p)$, puis on note $n+p = U_p$ ;
+  \item pour le produit, avec $f : \N \to \N, \ x \mapsto x+n$, on définit $(U_p)_{p \in \N}$ par $U_0 = 0$ et $\forall p \in \N,\ U_{p+1} = f(U_p)$, puis on note $n \times p = U_p$.
+\end{itemize}
+\end{remarque}
+
+\begin{proposition}[Propriétés algébriques et d'ordre de $+$ et $\times$]
+\label{prop:proprietes-operations-N}
+Pour tous entiers naturels $m, n, p \in \N$ :
+\begin{itemize}
+  \item \textbf{(C, $+$)} Commutativité : $m+p = p+m$.
+  \item \textbf{(A, $+$)} Associativité : $(m+n)+p = m+(n+p)$.
+  \item \textbf{(N, $+$)} Élément neutre : $\exists 0 \in \N, \quad \forall m \in \N, \quad m+0 = 0+m = m$.
+  \item \textbf{(R, $+$)} Régularité : $m+p = n+p \implies m = n$.
+  \item Intégrité additive : $m+n = 0 \implies m = 0 \text{ et } n = 0$.
+  \item \textbf{(C, $\times$)} Commutativité : $m \times p = p \times m$.
+  \item \textbf{(A, $\times$)} Associativité : $(m \times n) \times p = m \times (n \times p)$.
+  \item \textbf{(N, $\times$)} Élément neutre : $\exists 1 \in \N, \quad \forall m \in \N, \quad m \times 1 = 1 \times m = m$.
+  \item \textbf{(R, $\times$)} Régularité : $(m \times p = n \times p \text{ et } p \neq 0) \implies m = n$.
+  \item Intégrité multiplicative : $m \times n = 0 \implies m = 0 \text{ ou } n = 0$.
+  \item \textbf{Distributivité de $\times$ sur $+$} : $(m+n) \times p = m \times p + n \times p$.
+  \item \textbf{Compatibilité de $\le$ avec $+$ et $\times$} :
+  \[
+    m \le n \implies m+p \le n+p \qquad \text{et} \qquad m \le n \implies m \times p \le n \times p
+  \]
+  \item Enfin, $m \times n = 1 \implies m = n = 1$.
+\end{itemize}
+\end{proposition}
+
+%==================================================================
+% SECTION III
+%==================================================================
+\newpage
+\section{Ensembles finis}
+\label{sec:ensembles-finis}
+
+\subsection{Cardinal d'un ensemble fini}
+\label{subsec:cardinal-ensemble-fini}
+
+On note, pour $n \in \N^*$, $\llbracket 1, n \rrbracket$ l'ensemble :
+\[
+  \llbracket 1, n \rrbracket = \{ k \in \N \mid 1 \le k \le n \}
+\]
+
+\begin{definition}[Ensemble fini]
+\label{def:ensemble-fini}
+Un ensemble $E$ est dit \mot{fini} si $E = \emptyset$ ou s'il existe $n \in \N^*$ et une bijection $E \to \llbracket 1, n \rrbracket$.
+\end{definition}
+
+\begin{theoreme}[Existence d'injections entre intervalles d'entiers]
+\label{thm:injection-intervalles-entiers}
+Soient $n, p \in \N^*$. Les assertions suivantes sont équivalentes :
+\begin{enumerate}
+  \item[(i)] $n \le p$ ;
+  \item[(ii)] il existe une injection $\llbracket 1, n \rrbracket \to \llbracket 1, p \rrbracket$.
+\end{enumerate}
+\end{theoreme}
+
+\begin{demonstration}
+\cas{(i) $\implies$ (ii) :} Évidente, car si $n \le p$ alors $\llbracket 1, n \rrbracket \subset \llbracket 1, p \rrbracket$, donc l'injection canonique $j : \llbracket 1, n \rrbracket \to \llbracket 1, p \rrbracket$ convient.
+
+\cas{(ii) $\implies$ (i) :} Par récurrence sur $n$ (\lien{thm:raisonnement-recurrence}{théorème}).
+
+Posons $HR(n) : \og \text{Pour tout } p \in \N^*,\text{ s'il existe une injection de } \llbracket 1, n \rrbracket \text{ dans } \llbracket 1, p \rrbracket,\text{ alors } n \le p \fg$.
+
+$HR(1)$ est vraie car pour tout $p \in \N^*,\ 1 \le p$.
+
+$HR(n) \implies HR(n+1)$ : Supposons $HR(n)$ et montrons $HR(n+1)$. Soient $p \in \N^*$ et $f : \llbracket 1, n+1 \rrbracket \to \llbracket 1, p \rrbracket$ une injection.
+
+\textbf{1er cas :} $f(n+1) = p$.
+Alors $f$ induit, par restriction à $\llbracket 1, n \rrbracket$, une injection de $\llbracket 1, n \rrbracket$ dans $\llbracket 1, p-1 \rrbracket$. Donc, d'après $HR(n)$, $n \le p-1$, d'où $n+1 \le p$.
+
+\textbf{2nd cas :} $f(n+1) = y \neq p$.
+On définit la transposition $\varphi : \llbracket 1, p \rrbracket \to \llbracket 1, p \rrbracket$ par :
+\[
+  \begin{cases}
+    y \longmapsto p \\
+    p \longmapsto y \\
+    x \longmapsto x \quad \text{si } x \neq p, y
+  \end{cases}
+\]
+(c'est une involution). Clairement, $\varphi$ est bijective ($\varphi^2 = \mathrm{id}_{\llbracket 1, p \rrbracket}$).
+
+Donc $\tilde{f} = \varphi \circ f : \llbracket 1, n+1 \rrbracket \to \llbracket 1, p \rrbracket$ est injective et vérifie $\tilde{f}(n+1) = p$. D'après le 1er cas, $n+1 \le p$. Ce qui prouve $HR(n+1)$ dans tous les cas.
+\end{demonstration}
+
+\begin{center}
+\begin{tikzpicture}[xscale=3, yscale=1.1]
+  % Colonne 1 : [[1, n+1]]
+  \node[font=\small\bfseries, bordeaux] at (0, 4.7) {$\llbracket 1, n+1 \rrbracket$};
+  \node (A_n1) at (0, 4) {$n+1$};
+  \node (A_dot) at (0, 3.2) {$\bullet$};
+  \node (A_vdots) at (0, 2.1) {$\vdots$};
+  \node (A_2) at (0, 1) {$2$};
+  \node (A_1) at (0, 0) {$1$};
+
+  % Colonne 2 : [[1, p]]
+  \node[font=\small\bfseries, bleu] at (1, 4.7) {$\llbracket 1, p \rrbracket$};
+  \node (B_p) at (1, 4) {$p$};
+  \node (B_y) at (1, 3) {$y$};
+  \node (B_vdots) at (1, 2.1) {$\vdots$};
+  \node (B_2) at (1, 1) {$2$};
+  \node (B_1) at (1, 0) {$1$};
+
+  % Colonne 3 : [[1, p]]
+  \node[font=\small\bfseries, vert] at (2, 4.7) {$\llbracket 1, p \rrbracket$};
+  \node (C_p) at (2, 4) {$p$};
+  \node (C_y) at (2, 3) {$y$};
+  \node (C_vdots) at (2, 2.1) {$\vdots$};
+  \node (C_2) at (2, 1) {$2$};
+  \node (C_1) at (2, 0) {$1$};
+
+  % f
+  \draw[->, >=stealth, bordeaux, thick] (A_n1) -- (B_y) node[midway, above right] {$f$};
+  \draw[->, >=stealth, bleu] (A_dot) -- (B_p);
+  \draw[->, >=stealth, dashed, gray] (A_2) -- (B_2);
+  \draw[->, >=stealth, dashed, gray] (A_1) -- (B_1);
+
+  % phi
+  \draw[->, >=stealth, orange, thick] (B_p) -- (C_y);
+  \draw[->, >=stealth, vert, thick] (B_y) -- (C_p) node[midway, above right, xshift=-4pt, yshift=4pt] {$\varphi$};
+  \draw[->, >=stealth, dashed, gray] (B_2) -- (C_2);
+  \draw[->, >=stealth, dashed, gray] (B_1) -- (C_1);
+\end{tikzpicture}
+\end{center}
+
+\begin{definition}[Équipotence]
+\label{def:equipotence}
+Soient $E, F$ deux ensembles. On dit que $E$ est \mot{équipotent} à $F$ s'il existe une bijection $f : E \to F$. On note $E \sim F$.
+\end{definition}
+
+\begin{proposition}[Propriétés de l'équipotence]
+\label{prop:equipotence-equivalence}
+La relation d'\lien{def:equipotence}{équipotence} vérifie les propriétés d'une relation d'équivalence :
+\begin{itemize}
+  \item $\forall E, \quad E \sim E$ ;
+  \item $\forall E, F, \quad E \sim F \implies F \sim E$ ;
+  \item $\forall E, F, G, \quad (E \sim F \text{ et } F \sim G) \implies E \sim G$.
+\end{itemize}
+\end{proposition}
+
+\begin{demonstration}
+Preuve immédiate : l'identité $\mathrm{id}_E$ est bijective, la réciproque $f^{-1}$ d'une bijection $f$ est bijective, et la composée $g \circ f$ de deux bijections est bijective.
+\end{demonstration}
+
+\begin{remarque}
+\label{rem:paradoxe-russell}
+$\sim$ n'est pas une relation d'équivalence au sens strict : il n'existe pas d'ensemble de tous les ensembles (paradoxe de Russell), donc $\sim$ est une relation sur une \emph{classe} et non sur un ensemble. Les trois propriétés ci-dessus sont néanmoins celles d'une relation d'équivalence.
+\end{remarque}
+
+\begin{corollaire}[Corollaire 1 — Équipotence des intervalles d'entiers]
+\label{cor:equipotence-intervalles}
+$\llbracket 1, n \rrbracket$ et $\llbracket 1, p \rrbracket$ sont équipotents si et seulement si $n = p$.
+\end{corollaire}
+
+\begin{demonstration}
+\cas{Sens « $\Leftarrow$ » ($n = p \implies$ équipotents) :} Si $n = p$, alors $\llbracket 1, n \rrbracket$ et $\llbracket 1, p \rrbracket$ sont le même ensemble, et l'identité $\mathrm{id}_{\llbracket 1, n \rrbracket}$ en est une bijection.
+
+\cas{Sens « $\Rightarrow$ » (équipotents $\implies n = p$) :} D'après le \lien{thm:injection-intervalles-entiers}{théorème précédent}, $n \le p$ si et seulement s'il existe une injection $\llbracket 1, n \rrbracket \to \llbracket 1, p \rrbracket$. Si les deux ensembles sont équipotents, il existe une bijection $f : \llbracket 1, n \rrbracket \to \llbracket 1, p \rrbracket$. On en déduit deux injections :
+\begin{itemize}
+  \item $f$ elle-même est injective, donc $n \le p$ ;
+  \item $f^{-1} : \llbracket 1, p \rrbracket \to \llbracket 1, n \rrbracket$ est aussi une bijection, donc injective, donc $p \le n$.
+\end{itemize}
+Comme $\le$ est antisymétrique, $n \le p$ et $p \le n$ donnent $n = p$.
+\end{demonstration}
+
+\begin{corollaire}[Corollaire 2 — Unicité du cardinal]
+\label{cor:unicite-cardinal}
+Si $E$ est un \lien{def:ensemble-fini}{ensemble fini} $\neq \emptyset$, il existe un unique entier naturel $n \in \N^*$ tel que $E$ soit équipotent à $\llbracket 1, n \rrbracket$.
+\end{corollaire}
+
+\begin{demonstration}
+Soient $n$ et $p \in \N^*$ tels qu'il existe deux fonctions bijectives $f : E \to \llbracket 1, n \rrbracket$ et $g : E \to \llbracket 1, p \rrbracket$. Alors $g \circ f^{-1} : \llbracket 1, n \rrbracket \to \llbracket 1, p \rrbracket$ est une bijection. Donc $n = p$ d'après le \lien{cor:equipotence-intervalles}{corollaire 1}.
+\end{demonstration}
+
+\begin{definition}[Cardinal et ensemble infini]
+\label{def:cardinal}
+\begin{itemize}
+  \item Si $E = \emptyset$, le \mot{cardinal} de $E$ est $0$.
+  \item Si $E$ est fini non vide, son \mot{cardinal} est l'unique entier naturel $n \in \N^*$ (donné par le \lien{cor:unicite-cardinal}{corollaire 2}) tel que $E$ soit équipotent à $\llbracket 1, n \rrbracket$. On le note $\mathrm{Card}(E)$.
+  \item Un ensemble qui n'est pas fini est dit \mot{infini}.
+\end{itemize}
+\end{definition}
+
+\textbf{Conséquence :} Soient $E$ et $F$ deux ensembles finis. Ils sont équipotents si et seulement si $\mathrm{Card}(E) = \mathrm{Card}(F)$.
+
+\newpage
+\subsection{Propriétés des ensembles finis}
+\label{subsec:proprietes-ensembles-finis}
+
+\subsubsection*{a) Sous-ensemble d'un ensemble fini}
+
+\begin{lemme}[Retrait d'un élément]
+\label{lem:retrait-element}
+Soit $E$ un ensemble fini de cardinal $n \neq 0$. Soit $a \in E$. Alors l'ensemble $E \setminus \{a\}$ est fini de cardinal $n - 1$.
+\end{lemme}
+
+\begin{demonstration}
+On choisit une bijection $f : E \to \llbracket 1, n \rrbracket$.
+\begin{itemize}
+  \item Si $f(a) = n$, alors $f$ induit une bijection de $E \setminus \{a\}$ sur $\llbracket 1, n-1 \rrbracket$, donc $E \setminus \{a\}$ est fini de cardinal $n - 1$.
+  \item Si $f(a) = p < n$, on se ramène au cas précédent en posant $\tilde{f} = \varphi \circ f$, où $\varphi$ est la permutation de $\llbracket 1, n \rrbracket$ qui échange $p$ et $n$, et laisse fixes les autres éléments. De la sorte, $\tilde{f} : E \to \llbracket 1, n \rrbracket$ est une bijection qui vérifie $\tilde{f}(a) = n$.
+\end{itemize}
+\end{demonstration}
+
+\begin{theoreme}[Cardinal d'une partie d'un ensemble fini]
+\label{thm:cardinal-partie}
+Soit $E$ un ensemble fini et $F$ une partie de $E$. Alors :
+\begin{enumerate}
+  \item $F$ est un ensemble fini et $\mathrm{Card}(F) \le \mathrm{Card}(E)$ ;
+  \item $\mathrm{Card}(F) = \mathrm{Card}(E) \iff F = E$.
+\end{enumerate}
+\end{theoreme}
+
+\begin{demonstration}
+Par récurrence sur le cardinal $n$.
+
+Posons $HR(n) : \og \text{Pour tout ensemble fini } E \text{ de cardinal } n,\text{ et toute partie } F \text{ de } E,\text{ on a 1) et 2)} \fg$.
+
+$HR(0)$ est vraie car $E = \emptyset$ et $F = \emptyset$.
+
+Supposons $HR(n)$ pour un entier $n \in \N$, et montrons $HR(n+1)$. Soit $E$ un ensemble fini de cardinal $n+1$, et $F$ une partie de $E$.
+\begin{itemize}
+  \item Si $F = E$, alors $F$ est fini et $\mathrm{Card}(F) = \mathrm{Card}(E)$.
+  \item Si $F \neq E$, alors il existe $a \in E \setminus F$, donc $F \subset E \setminus \{a\}$. Or d'après le \lien{lem:retrait-element}{lemme précédent}, $\mathrm{Card}(E \setminus \{a\}) = n$ et donc, d'après $HR(n)$, $F$ est fini de cardinal $\le n$. A fortiori, $\mathrm{Card}(F) < n+1 = \mathrm{Card}(E)$.
+\end{itemize}
+En faisant la synthèse des $2$ cas, on voit que $\mathrm{Card}(F) \le \mathrm{Card}(E)$ et $(F = E \iff \mathrm{Card}(F) = \mathrm{Card}(E))$. Ce qui prouve $HR(n+1)$.
+\end{demonstration}
+
+\begin{remarque}
+\label{rem:double-implication-cardinal}
+Le cas $F \neq E$ démontre que $\mathrm{Card}(F) < \mathrm{Card}(E)$, ce qui fait d'une pierre deux coups :
+\begin{enumerate}
+  \item Cela prouve le point 1) car une inégalité stricte ($<$) implique l'inégalité large ($\le$).
+  \item Cela prouve le sens réciproque du point 2) par contraposition ($F \neq E \implies \mathrm{Card}(F) \neq \mathrm{Card}(E)$).
+\end{enumerate}
+\end{remarque}
+
+\begin{remarque}
+\label{rem:partie-stricte-infini}
+Le \lien{thm:cardinal-partie}{théorème précédent} dit qu'un ensemble fini n'est équipotent à aucune de ses parties strictes. Les ensembles infinis au contraire ne vérifient pas cette propriété.
+\end{remarque}
+
+\begin{exemples}
+\label{ex:bijection-N-2N}
+L'application $n \mapsto 2n$ réalise une bijection de $\N$ sur $2\N$ (= l'ensemble des entiers naturels pairs). Donc $2\N$ est une partie stricte de $\N$, équipotente à $\N$.
+\end{exemples}
+
+\begin{proposition}[Caractérisation des ensembles infinis]
+\label{prop:caracterisation-ensembles-infinis}
+Soit $E$ un ensemble. Les assertions suivantes sont équivalentes :
+\begin{enumerate}
+  \item[(i)] $E$ est infini ;
+  \item[(ii)] il existe une application injective $f : \N \to E$, autrement dit, une suite d'éléments $2$ à $2$ distincts de $E$ ;
+  \item[(iii)] il existe une partie de $E$ en bijection avec $\N$.
+\end{enumerate}
+\end{proposition}
+
+\begin{demonstration}
+\cas{(i) $\implies$ (ii) :} Supposons $E$ infini. En particulier $E \neq \emptyset$, donc on peut choisir $x_0 \in E$. De même, $E \neq \{x_0\}$ car $E$ est infini. Donc on peut choisir $x_1 \in E \setminus \{x_0\}$. On a donc $x_0, x_1 \in E$ distincts.
+
+Supposons construits $x_0, x_1, \dots, x_n \in E$ deux à deux distincts. Comme $E \neq \{x_0, x_1, \dots, x_n\}$ (sinon $E$ serait fini), on peut choisir $x_{n+1} \in E \setminus \{x_0, x_1, \dots, x_n\}$.
+
+Pour conclure quant à l'existence d'une suite $(x_n)_{n \in \N}$ d'éléments deux à deux distincts de $E$, on invoque l'axiome du choix dénombrable. L'application $f : \N \to E, \ n \mapsto x_n$ est bien une injection.
+
+\cas{(ii) $\implies$ (iii) :} En supposant qu'il existe $f : \N \to E$ injective, elle induit une bijection de $\N$ sur $f(\N)$. Donc $f(\N)$ est une partie de $E$ équipotente à $\N$.
+
+\cas{(iii) $\implies$ (i) :} Si (iii) est vérifiée, $E$ ne peut être fini car dans ce cas toutes ses parties seraient également finies d'après le \lien{thm:cardinal-partie}{théorème sur le cardinal d'une partie}.
+\end{demonstration}
+
+\begin{remarque}[Sur l'axiome du choix]
+\label{rem:axiome-du-choix}
+\textbf{Axiome du choix (AC).} Pour toute famille $(A_i)_{i \in I}$ d'ensembles non vides, il existe une application
+\[
+  c : I \to \bigcup_{i \in I} A_i \quad \text{telle que} \quad \forall i \in I,\ c(i) \in A_i
+\]
+On choisit un élément dans chaque $A_i$ simultanément, l'ensemble d'indices $I$ étant \emph{quelconque} (par exemple $I = \R$).
+
+Ce que veut l'axiome, c'est un représentant de \emph{chaque} $A_i$, c'est-à-dire un élément pris dans $A_1$, un dans $A_2$, un dans $A_3$, etc. La condition $\forall i \in I,\ c(i) \in A_i$ est donc le cœur de l'énoncé. L'union ne sert qu'à avoir un ensemble d'arrivée pour écrire « $c : I \to \dots$ ».
+
+\textbf{Pourquoi l'union plutôt qu'un plus gros ensemble ?} On pourrait prendre n'importe quel ensemble contenant tous les $A_i$, et l'énoncé resterait équivalent. L'union est simplement le plus petit ensemble qui convient, et il existe toujours : l'axiome de la réunion de ZF garantit que $\bigcup_{i \in I} A_i$ est un ensemble.
+
+\textbf{Axiome du choix dénombrable (ACD).} Même énoncé, mais uniquement pour $I = \N$ : pour toute suite $(A_n)_{n \in \N}$ d'ensembles non vides, il existe une suite $(a_n)_{n \in \N}$ telle que $\forall n \in \N,\ a_n \in A_n$. On ne fait donc qu'une infinité \emph{dénombrable} de choix.
+
+\textbf{Différence.} L'AC autorise un ensemble d'indices quelconque, l'ACD seulement $\N$. On a $\mathrm{AC} \implies \mathrm{ACD}$ (cas particulier $I = \N$), mais pas la réciproque : l'ACD est strictement plus faible.
+
+\textbf{Pourquoi un axiome ?} Pour un nombre fini de choix, aucun axiome n'est nécessaire : on enchaîne les choix par récurrence. Le problème n'apparaît qu'avec une infinité de choix, lorsqu'aucune règle explicite ne désigne un élément plutôt qu'un autre. Dans une infinité de paires de chaussures, on choisit la chaussure gauche de chaque paire ; dans une infinité de paires de chaussettes identiques, rien ne distingue les deux, et il faut l'axiome du choix.
+
+\textbf{Dans la preuve de (i) $\implies$ (ii) de la \lien{prop:caracterisation-ensembles-infinis}{proposition précédente}.} Une récurrence rigoureuse ne donne que
+\[
+  \forall n \in \N,\ \exists (x_0, \dots, x_n) \text{ deux à deux distincts,}
+\]
+alors qu'on veut
+\[
+  \exists (x_n)_{n \in \N},\ \forall n,\ x_n \notin \{x_0, \dots, x_{n-1}\}.
+\]
+Rien ne garantit que les listes finies s'emboîtent en une unique suite infinie : c'est ce que permet l'axiome du choix dénombrable (plus précisément, du choix dépendant, où chaque choix peut dépendre des précédents).
+\end{remarque}
+
+\begin{proposition}[Caractérisation de Dedekind]
+\label{prop:dedekind}
+Un ensemble est infini si et seulement si il est équipotent à l'une de ses parties strictes.
+\end{proposition}
+
+\begin{exemples}
+\label{ex:dedekind-N}
+$\N$ est équipotent à $\N^*$.
+\end{exemples}
+
+\begin{demonstration}
+Soit $E$ un ensemble.
+\begin{itemize}
+  \item S'il existe $F \subset E$, $F \neq E$, tel que $E \sim F$ (lire : « est équipotent à »), alors $E$ ne peut être fini d'après le \lien{thm:cardinal-partie}{théorème du a)}.
+  \item Réciproquement, supposons $E$ infini. D'après la \lien{prop:caracterisation-ensembles-infinis}{proposition précédente}, il existe une suite $(x_n)_{n \in \N}$ d'éléments deux à deux distincts de $E$. Définissons :
+  \begin{align*}
+    f : E &\longrightarrow E \setminus \{x_0\} \\
+    x &\longmapsto 
+    \begin{cases} 
+      x & \text{si } x \notin \{x_n \mid n \in \N\} \\
+      x_{n+1} & \text{si } x = x_n \text{ ($n$ est alors unique)}
+    \end{cases}
+  \end{align*}
+  Ainsi $f$ est bien définie et c'est une bijection de $E$ sur $E \setminus \{x_0\}$, qui est une partie stricte de $E$.
+\end{itemize}
+\end{demonstration}
+
+\subsubsection*{b) Parties de $\N$}
+
+\begin{theoreme}[Caractérisation des parties finies de $\N$]
+\label{thm:parties-finies-N}
+Les parties finies de $\N$ sont les parties majorées.
+\end{theoreme}
+
+\begin{demonstration}
+Si $P \subset \N$ est majorée par $n_0 \in \N$, alors $P \subset \llbracket 0, n_0 \rrbracket$. Donc $P$ est une partie d'un ensemble fini, donc est un ensemble fini d'après le \lien{thm:cardinal-partie}{théorème sur les parties d'un ensemble fini}.
+
+Réciproquement, démontrons par récurrence sur $n$ que :
+\[
+  HR(n) : \og \text{Toute partie } A \text{ de cardinal } n \text{ de } \N \text{ est majorée.} \fg
+\]
+$HR(0)$ est vraie, car $A = \emptyset$ est majorée.
+
+Soit $n \in \N$. Supposons $HR(n)$. Soit $A \subset \N$ de cardinal $n+1$. Comme $n+1 \ge 1$, il existe $a \in A$. Alors $A \setminus \{a\}$ est une partie de cardinal $n$ de $\N$ (\lien{lem:retrait-element}{lemme}), donc, d'après $HR(n)$, elle est majorée, disons par $M$. Alors $\max(a, M)$ majore $A$. Ce qui prouve $HR(n+1)$.
+\end{demonstration}
+
+\subsubsection*{c) Énumération des éléments d'une partie de $\N$}
+
+\begin{lemme}[Minoration par l'identité des applications strictement croissantes]
+\label{lem:minoration-identite}
+\begin{enumerate}
+  \item Si $f : \llbracket 0, n \rrbracket \to \N$ est strictement croissante, alors $\forall p \in \llbracket 0, n \rrbracket, \; f(p) \ge p$.
+  \item Si $f : \N \to \N$ est strictement croissante, alors $\forall p \in \N, \; f(p) \ge p$.
+\end{enumerate}
+\end{lemme}
+
+\begin{demonstration}
+\cas{Preuve 1 :} Par récurrence sur $n$.
+\begin{itemize}
+  \item $n=0$ : Évident car $f(0) \ge 0$ (puisque $f(0) \in \N$).
+  \item Supposons l'énoncé 1) vrai au rang $n$. Soit $f : \llbracket 0, n+1 \rrbracket \to \N$ strictement croissante. Alors sa restriction à $\llbracket 0, n \rrbracket$ est strictement croissante donc d'après $HR(n)$ elle vérifie $\forall p \in \llbracket 0, n \rrbracket, \; f(p) \ge p$.
+  
+  De plus, par stricte croissance de $f$, $f(n+1) > f(n) \ge n$. Donc $f(n+1) > n$, c'est-à-dire $f(n+1) \ge n+1$. Donc $HR(n+1)$ est vraie.
+\end{itemize}
+
+\cas{Preuve 2 :} Soit $f : \N \to \N$ strictement croissante. Alors pour tout $n \in \N$, la restriction $f_{|\llbracket 0, n \rrbracket} : \llbracket 0, n \rrbracket \to \N$ est strictement croissante. Donc d'après 1), $\forall n \in \N, \; f(n) \ge n$.
+\end{demonstration}
+
+\begin{proposition}[Énumération d'une partie finie de $\N$]
+\label{prop:enumeration-partie-finie}
+Pour toute partie finie non vide $P$ de cardinal $n$ de $\N$, il existe une unique bijection strictement croissante de $\llbracket 1, n \rrbracket$ dans $P$.
+\end{proposition}
+
+\begin{demonstration}
+\cas{Existence :} Par récurrence sur $n$.
+\begin{itemize}
+  \item $n=1$ : $P=\{x\}$. L'application $f : \{1\} \to P$ définie par $1 \mapsto x$ convient.
+  \item Supposons le résultat vrai au rang $n \ge 1$. Soit $P$ une partie de $\N$ de cardinal $n+1$. Elle est non vide et majorée (d'après la \lien{thm:parties-finies-N}{caractérisation des parties finies de $\N$}). Donc $P$ possède un plus grand élément (pge) $a$ par \textbf{(A2)}.
+  
+  Alors $P' = P \setminus \{a\}$ est de cardinal $n$ (\lien{lem:retrait-element}{lemme}), donc d'après $HR(n)$, il existe une bijection strictement croissante $f : \llbracket 1, n \rrbracket \to P'$. On prolonge $f$ à $\llbracket 1, n+1 \rrbracket$ en posant $f(n+1) = a$. On obtient alors une bijection strictement croissante de $\llbracket 1, n+1 \rrbracket$ sur $P$. Donc $HR(n+1)$ est vérifiée.
+\end{itemize}
+
+\cas{Unicité :} Soient $f$ et $g$ deux bijections strictement croissantes de $\llbracket 1, n \rrbracket$ dans $P$. Alors $f^{-1} : P \to \llbracket 1, n \rrbracket$ est également strictement croissante. Donc, par composition, $f^{-1} \circ g : \llbracket 1, n \rrbracket \to \llbracket 1, n \rrbracket$ est strictement croissante.
+
+D'après le \lien{lem:minoration-identite}{lemme précédent} (1), on a :
+\[
+  \forall p \in \llbracket 1, n \rrbracket, \quad f^{-1}(g(p)) \ge p
+\]
+Donc $\forall p \in \llbracket 1, n \rrbracket, \quad g(p) \ge f(p)$. En échangeant les rôles de $f$ et $g$, on a aussi :
+\[
+  \forall p \in \llbracket 1, n \rrbracket, \quad f(p) \ge g(p)
+\]
+Donc $f = g$.
+\end{demonstration}
+
+\begin{proposition}[Énumération d'une partie infinie de $\N$]
+\label{prop:enumeration-partie-infinie}
+Pour toute partie infinie $P$ de $\N$, il existe une unique bijection strictement croissante de $\N$ sur $P$.
+\end{proposition}
+
+\begin{remarque}
+\label{rem:partie-infinie-denombrable}
+En particulier, toute partie infinie de $\N$ est équipotente à $\N$ (on dit \mot{dénombrable}).
+\end{remarque}
+
+\begin{demonstration}
+\cas{Existence :} Comme $P$ est infinie, $P \neq \emptyset$, donc $P$ possède un plus petit élément (ppe) $a_0$. On pose $f(0) = a_0$.
+
+Supposons construits $f(0) < f(1) < \dots < f(n)$ tels que $P \cap \llbracket 0, f(n) \rrbracket = \{f(0), f(1), \dots, f(n)\}$.
+
+Comme $P$ est infinie, $P$ n'est pas majorée (par $f(n)$) d'après la \lien{thm:parties-finies-N}{caractérisation des parties finies de $\N$}. Donc $P \cap \mathopen{]} f(n), \to \mathclose{[} \neq \emptyset$. Cette partie non vide de $\N$ possède un ppe, et on pose $f(n+1) = \mathrm{ppe} \left(P \cap \mathopen{]} f(n), \to \mathclose{[} \right)$.
+
+La formule de récurrence :
+\[
+  \begin{cases} 
+    f(0) = a_0 \\
+    f(n+1) = \mathrm{ppe} \left(P \cap \mathopen{]} f(n), \to \mathclose{[} \right)
+  \end{cases}
+\]
+définit $f : \N \to P$ strictement croissante (ici, l'itératrice au sens de la \lien{rem:iteratrice}{remarque} est $\varphi : P \to P, \; x \mapsto \mathrm{ppe} \left(P \cap \mathopen{]} x, \to \mathclose{[} \right)$).
+
+En particulier $f$ est injective. Montrons que $f$ est surjective. Par l'absurde, supposons $P \setminus f(\N)$ non vide. Il existe donc $a = \mathrm{ppe} \left(P \setminus f(\N) \right)$. Considérons l'ensemble $E$ des éléments de $P$ qui sont $< a$.
+
+En particulier $E \subset f(\N)$. De plus $E \neq \emptyset$ car $a_0 \in E$. En effet $a_0 = \mathrm{ppe}(P) \le a$, mais $a_0 = f(0)$, donc $a_0 \notin P \setminus f(\N)$, donc $a_0 \neq a$, d'où $a_0 < a$.
+
+Ainsi, $E$ est une partie majorée non vide de $\N$ (par $a$). Donc elle possède un pge $b$. Comme $b \in E \subset f(\N)$, il existe $n \in \N$ tel que $b = f(n)$. Mais alors $f(n+1) = \mathrm{ppe} \left(P \cap \mathopen{]} b, \to \mathclose{[} \right)$. Or $\mathrm{ppe} \left(P \cap \mathopen{]} b, \to \mathclose{[} \right)$ n'est autre que $a$ (puisque $b = \max(E)$ et $a = \mathrm{ppe}(P \setminus f(\N))$). Donc $a = f(n+1) \in f(\N)$ : contradiction !
+
+On en conclut que $f$ est surjective. Finalement $f : \N \to P$ est une bijection strictement croissante.
+
+\cas{Unicité :} Découle du \lien{lem:minoration-identite}{lemme} (2). Si $f$ et $g$ sont deux bijections strictement croissantes de $\N$ sur $P$, alors $g^{-1} \circ f : \N \to \N$ est strictement croissante donc :
+\[
+  \forall n \in \N, \quad g^{-1}(f(n)) \ge n \implies f(n) \ge g(n)
+\]
+En échangeant les rôles de $f$ et $g$, on a aussi $\forall n \in \N, \quad g(n) \ge f(n)$. Donc $f = g$.
+\end{demonstration}
+
+\begin{synthese}[Structure des parties de $\N$]
+\label{syn:parties-de-N}
+Les \lien{prop:enumeration-partie-finie}{deux propositions} précédentes permettent de décrire :
+\begin{itemize}
+  \item \textbf{Les parties finies de $\N$ :} elles sont de la forme $\{x_1, x_2, \dots, x_n\}$ avec $x_1 < x_2 < \dots < x_n$.
+  \item \textbf{Les parties infinies de $\N$ :} elles sont de la forme $\{x_n ; n \in \N\}$ où $(x_n)_{n \in \N}$ est une suite d'entiers strictement croissante.
+\end{itemize}
+On pourra également retenir que toute partie de $\N$ est finie ou équipotente à $\N$ (c'est-à-dire dénombrable) :
+\[
+  \mot{\og Toute partie de }\N\mot{ est finie ou dénombrable \fg}
+\]
+\end{synthese}
+
+\subsubsection*{d) Réunions d'ensembles finis / produits d'ensembles finis}
+
+\begin{proposition}[Cardinal d'une réunion disjointe]
+\label{prop:cardinal-reunion-disjointe}
+Si $A$ et $B$ sont deux ensembles finis disjoints, alors $A \cup B$ est un ensemble fini et :
+\[
+  \cadre{\mathrm{Card}(A \cup B) = \mathrm{Card}(A) + \mathrm{Card}(B)}
+\]
+\end{proposition}
+
+\begin{demonstration}
+Soient $n = \mathrm{Card}(A)$ et $m = \mathrm{Card}(B)$.
+
+Si $A = \emptyset$ ou $B = \emptyset$ le résultat est évident. On peut donc supposer $n \ge 1$ et $m \ge 1$.
+
+Il existe donc deux bijections :
+\[
+  f : A \to \llbracket 1, n \rrbracket \quad \text{et} \quad g : B \to \llbracket 1, m \rrbracket
+\]
+Alors l'application $h : A \cup B \to \llbracket 1, n+m \rrbracket$ définie par :
+\[
+  x \longmapsto 
+  \begin{cases}
+    f(x) & \text{si } x \in A \\
+    g(x) + n & \text{si } x \in B
+  \end{cases}
+\]
+est une bijection, car ses restrictions aux deux ensembles disjoints $A$ et $B$ réalisent des bijections sur $\llbracket 1, n \rrbracket$ et $\llbracket n+1, n+m \rrbracket$ respectivement.
+
+Donc $A \cup B$ est fini et $\mathrm{Card}(A \cup B) = n+m = \mathrm{Card}(A) + \mathrm{Card}(B)$.
+\end{demonstration}
+
+\begin{corollaire}[Cardinal du complémentaire]
+\label{cor:cardinal-complementaire}
+Si $A$ est une partie d'un ensemble fini $E$, alors :
+\[
+  \cadre{\mathrm{Card}(\complement_E^A) = \mathrm{Card}(E) - \mathrm{Card}(A)}
+\]
+\end{corollaire}
+
+\begin{demonstration}
+$E = A \sqcup \complement_E^A$, et l'on applique la \lien{prop:cardinal-reunion-disjointe}{proposition sur la réunion disjointe}.
+\end{demonstration}
+
+\begin{proposition}[Cardinal d'une réunion finie disjointe]
+\label{prop:cardinal-reunion-finie-disjointe}
+Soit $(A_k)_{1 \le k \le p}$ une famille de $p$ ensembles finis, $2$ à $2$ disjoints. Alors $\bigsqcup_{k=1}^p A_k$ est fini et :
+\[
+  \cadre{\mathrm{Card}\left(\bigsqcup_{k=1}^p A_k\right) = \sum_{k=1}^p \mathrm{Card}(A_k)}
+\]
+\end{proposition}
+
+\begin{demonstration}
+Par récurrence immédiate sur $p$ à partir de la \lien{prop:cardinal-reunion-disjointe}{proposition précédente}.
+\end{demonstration}
+
+\begin{proposition}[Formule du crible pour deux ensembles]
+\label{prop:cardinal-reunion-quelconque}
+Si $A$ et $B$ sont $2$ ensembles finis, alors $A \cup B$ est fini, et :
+\[
+  \cadre{\mathrm{Card}(A \cup B) = \mathrm{Card}(A) + \mathrm{Card}(B) - \mathrm{Card}(A \cap B)}
+\]
+\end{proposition}
+
+\begin{demonstration}
+On écrit $A \cup B = A \cup (B \setminus A)$ où $A \cap (B \setminus A) = \emptyset$. Donc $A \cup B$ peut se décrire comme réunion de deux ensembles finis disjoints.
+
+D'après la \lien{prop:cardinal-reunion-disjointe}{proposition sur la réunion disjointe}, $A \cup B$ est fini et :
+\[
+  \mathrm{Card}(A \cup B) = \mathrm{Card}(A) + \mathrm{Card}(B \setminus A) \quad (*)
+\]
+De même, $B = (B \setminus A) \cup (A \cap B)$ (où $(B \setminus A) \cap (A \cap B) = \emptyset$). Donc :
+\[
+  \mathrm{Card}(B) = \mathrm{Card}(B \setminus A) + \mathrm{Card}(A \cap B) \quad (**)
+\]
+En combinant $(*)$ et $(**)$ on obtient :
+\[
+  \mathrm{Card}(A \cup B) = \mathrm{Card}(A) + \mathrm{Card}(B) - \mathrm{Card}(A \cap B)
+\]
+\end{demonstration}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.05, thick]
+  % Premier diagramme : A union (B \ A)
+  \begin{scope}[xshift=-3.6cm]
+    \begin{scope}
+      \clip (1.4,0) ellipse (1.3 and 0.9);
+      \fill[bleuclair] (1.4,0) ellipse (1.3 and 0.9);
+      \fill[white] (0,0) ellipse (1.3 and 0.9);
+    \end{scope}
+    \draw[bleu] (0,0) ellipse (1.3 and 0.9);
+    \draw[bleu] (1.4,0) ellipse (1.3 and 0.9);
+    \node[bleu] at (-0.5, 0) {$A$};
+    \node[bleu] at (1.95, 0) {$B \setminus A$};
+    \node[font=\small] at (0.7, -1.35) {$A \cup B = A \sqcup (B \setminus A)$};
+  \end{scope}
+
+  % Second diagramme : A inter B
+  \begin{scope}[xshift=2.4cm]
+    \begin{scope}
+      \clip (0,0) ellipse (1.3 and 0.9);
+      \fill[bordeaux!20] (1.4,0) ellipse (1.3 and 0.9);
+    \end{scope}
+    \draw[bordeaux] (0,0) ellipse (1.3 and 0.9);
+    \draw[bordeaux] (1.4,0) ellipse (1.3 and 0.9);
+    \node[bordeaux] at (-0.45, 0) {$A$};
+    \node[bordeaux] at (1.85, 0) {$B$};
+    \draw[<-, >=stealth, bordeaux] (0.7, -0.3) -- (0.7, -1.1) node[below, font=\small] {$A \cap B$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{proposition}[Cardinal d'un produit cartésien]
+\label{prop:cardinal-produit}
+Soient $A$ et $B$ deux ensembles finis. Alors $A \times B$ est un ensemble fini, et :
+\[
+  \cadre{\mathrm{Card}(A \times B) = \mathrm{Card}(A) \times \mathrm{Card}(B)}
+\]
+\end{proposition}
+
+\begin{demonstration}
+Évident si $A = \emptyset$. On suppose donc $A \neq \emptyset$.
+
+Décrivons $A$ en extension sous la forme $A = \{x_1, x_2, \dots, x_n\}$ où $n = \mathrm{Card}(A)$. Alors :
+\[
+  A \times B = \bigsqcup_{k=1}^n \{x_k\} \times B
+\]
+est une réunion de $n$ ensembles finis disjoints, chaque ensemble $\{x_k\} \times B$ étant équipotent à $B$ via l'application :
+\[
+  B \longrightarrow \{x_k\} \times B, \quad b \longmapsto (x_k, b)
+\]
+Donc d'après la \lien{prop:cardinal-reunion-finie-disjointe}{proposition sur la réunion finie disjointe} :
+\begin{align*}
+  \mathrm{Card}(A \times B) &= \sum_{k=1}^n \mathrm{Card}(\{x_k\} \times B) \\
+  &= \sum_{k=1}^n \mathrm{Card}(B) \\
+  &= n \times \mathrm{Card}(B) \\
+  &= \mathrm{Card}(A) \times \mathrm{Card}(B)
+\end{align*}
+\end{demonstration}
+
+\begin{corollaire}[Cardinal d'une puissance cartésienne]
+\label{cor:cardinal-puissance}
+Soit $p \in \N^*$ et $A$ un ensemble fini. Alors $A^p$ est un ensemble fini et :
+\[
+  \cadre{\mathrm{Card}(A^p) = \mathrm{Card}(A)^p}
+\]
+\end{corollaire}
+
+\begin{demonstration}
+Par récurrence sur $p$ en utilisant $A^{p+1} = A^p \times A$ et la \lien{prop:cardinal-produit}{proposition précédente}.
+\end{demonstration}
+
+\subsubsection*{e) Applications entre $2$ ensembles finis}
+
+\begin{proposition}[Caractérisation de l'injectivité par les cardinaux]
+\label{prop:cardinal-image-injectivite}
+Soient $E$ et $F$ deux ensembles finis, et $f : E \to F$. Alors :
+\begin{enumerate}
+  \item $\mathrm{Card}(f(E)) \le \mathrm{Card}(E)$ ;
+  \item l'application $f$ est injective si et seulement si $\mathrm{Card}(f(E)) = \mathrm{Card}(E)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{demonstration}
+\cas{1)} En notant $n = \mathrm{Card}(E)$, on peut décrire $E$ en extension $E = \{x_1, x_2, \dots, x_n\}$.
+
+Pour tout $y \in f(E)$, choisissons un antécédent $x \in E$ de $y$, c'est-à-dire tel que $y = f(x)$. Par exemple, on choisit l'antécédent qui a le plus petit indice.
+
+Soit $A$ l'ensemble des éléments $x$ de $E$ ainsi sélectionnés. Alors l'application :
+\begin{align*}
+  A &\longrightarrow f(E) \\
+  x &\longmapsto f(x)
+\end{align*}
+est bijective puisque tout $y \in f(E)$ possède un unique antécédent dans $A$. Donc $\mathrm{Card}(A) = \mathrm{Card}(f(E))$. Comme $A \subset E$, on a $\mathrm{Card}(A) \le \mathrm{Card}(E)$ (\lien{thm:cardinal-partie}{théorème}), donc :
+\[
+  \mathrm{Card}(f(E)) \le \mathrm{Card}(E)
+\]
+
+\cas{2)} Si $f$ est injective, alors $f$ réalise une bijection de $E$ sur $f(E)$, d'où $\mathrm{Card}(f(E)) = \mathrm{Card}(E)$.
+
+Réciproquement, supposons $\mathrm{Card}(f(E)) = \mathrm{Card}(E)$. Donc $\mathrm{Card}(A) = \mathrm{Card}(E)$. Comme $E$ est fini et $A \subset E$, il vient $A = E$ par le \lien{thm:cardinal-partie}{théorème sur l'égalité des cardinaux}. Comme l'application $A \to f(E), \ x \mapsto f(x)$ est bijective, elle est injective. Puisque $A = E$, $f$ est injective.
+\end{demonstration}
+
+On a aussi la proposition « duale » suivante :
+
+\begin{proposition}[Caractérisation de la surjectivité par les cardinaux]
+\label{prop:cardinal-image-surjectivite}
+Soient $E$ et $F$ deux ensembles finis et $f : E \to F$. Alors :
+\begin{enumerate}
+  \item $\mathrm{Card}(f(E)) \le \mathrm{Card}(F)$ ;
+  \item l'application $f$ est surjective si et seulement si $\mathrm{Card}(f(E)) = \mathrm{Card}(F)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{demonstration}
+\cas{1)} Découle de $f(E) \subset F$ et du \lien{thm:cardinal-partie}{théorème sur les parties d'un ensemble fini}.
+
+\cas{2)} $f$ est surjective $\iff f(E) = F \iff \mathrm{Card}(f(E)) = \mathrm{Card}(F)$ car $F$ est fini (\lien{thm:cardinal-partie}{théorème}).
+\end{demonstration}
+
+\begin{theoreme}[Équivalence injection / surjection / bijection en cardinal égal]
+\label{thm:equivalence-inj-surj-bij}
+Soient $E$ et $F$ deux ensembles finis de même cardinal, et $f : E \to F$. Les assertions suivantes sont équivalentes :
+\begin{enumerate}
+  \item[(i)] $f$ est injective ;
+  \item[(ii)] $f$ est surjective ;
+  \item[(iii)] $f$ est bijective.
+\end{enumerate}
+\end{theoreme}
+
+\begin{demonstration}
+D'après les \lien{prop:cardinal-image-injectivite}{propositions d'injectivité} et \lien{prop:cardinal-image-surjectivite}{de surjectivité} :
+\begin{align*}
+  f \text{ est injective} &\iff \mathrm{Card}(f(E)) = \mathrm{Card}(E) \\
+  f \text{ est surjective} &\iff \mathrm{Card}(f(E)) = \mathrm{Card}(F)
+\end{align*}
+Ici, $\mathrm{Card}(E) = \mathrm{Card}(F)$. Donc $f$ est injective $\iff f$ est surjective. Par suite :
+\[
+  \cadre{f \text{ injective} \iff f \text{ surjective} \iff f \text{ bijective}}
+\]
+\end{demonstration}
+
+%==================================================================
+% SECTION IV
+%==================================================================
+\newpage
+\section{Dénombrement}
+\label{sec:denombrement}
+
+Dans toute cette section, $n$ et $p$ désignent deux entiers naturels $\ge 0$.
+
+\subsection{Ensembles des applications d'un ensemble fini dans un autre}
+\label{subsec:ensembles-applications}
+
+\begin{proposition}[Bijection entre $F^E$ et $F^p$]
+\label{prop:bijection-FE-Fp}
+Soit $E$ un ensemble fini de cardinal $p$, décrit en extension par $E = \{a_1, a_2, \dots, a_p\}$, et $F$ un ensemble. Alors l'application :
+\begin{align*}
+  \Phi : F^E &\longrightarrow F^p \\
+  u &\longmapsto (u(a_1), \dots, u(a_p))
+\end{align*}
+est une bijection.
+\end{proposition}
+
+\begin{demonstration}
+On rappelle que $F^E$ désigne $\mathcal{F}(E, F)$. Clairement, pour tout $(b_1, \dots, b_p) \in F^p$, il existe une et une unique application $u : E \to F$ telle que :
+\[
+  \forall i \in \llbracket 1, p \rrbracket, \quad u(a_i) = b_i
+\]
+Autrement dit :
+\[
+  \forall b \in F^p, \quad \exists! u \in F^E, \quad \Phi(u) = b
+\]
+Donc $\Phi$ est bijective.
+\end{demonstration}
+
+\begin{corollaire}[Nombre d'applications d'un ensemble fini dans un autre]
+\label{cor:nombre-applications}
+Si $\mathrm{Card}(E) = p$ et $\mathrm{Card}(F) = n$, alors :
+\[
+  \cadre{\mathrm{Card}(F^E) = n^p = \mathrm{Card}(F)^{\mathrm{Card}(E)}}
+\]
+\end{corollaire}
+
+\begin{demonstration}
+Conséquence de l'équipotence $F^E \simeq F^p$ (\lien{prop:bijection-FE-Fp}{proposition}) et du \lien{cor:cardinal-puissance}{corollaire sur le cardinal d'une puissance cartésienne}.
+\end{demonstration}
+
+\begin{remarque}
+\label{rem:cas-limites-applications}
+Cette formule est valide si $E = \emptyset$ (i.e. $p=0$, et $n$ quelconque) avec la convention que $n^0 = 1$. En effet, si $E = \emptyset$ et $F$ quelconque, il existe une et une seule application de $\emptyset$ dans $F$ : c'est le triplet $(\emptyset, F, \emptyset)$ (c'est bien un graphe fonctionnel).
+
+Si $F = \emptyset$ et $E \neq \emptyset$, alors il n'existe pas d'application de $E$ dans $\emptyset$ ($(E, \emptyset, \emptyset)$ n'est pas un graphe fonctionnel : pour tout $x \in E$, il n'existe pas de $y$ dans $\emptyset$). La formule est encore vraie car $n^p = 0^p = 0$ si $p \ge 1$.
+\end{remarque}
+
+\subsubsection*{Nombre d'injections}
+
+Étant donnés $2$ ensembles $E$ et $F$, $E$ étant fini de cardinal $p$, la bijection $\Phi : F^E \to F^p, \ u \mapsto (u(a_1), \dots, u(a_p))$ de la \lien{prop:bijection-FE-Fp}{proposition précédente} induit une bijection de l'ensemble $\mathcal{I}(E, F)$ des injections de $E$ vers $F$ dans l'ensemble des $p$-uplets d'éléments $2$ à $2$ distincts de $F$.
+
+Ainsi, dénombrer les $p$-uplets d'éléments $2$ à $2$ distincts de $F$, c'est dénombrer les applications injectives de $\llbracket 1, p \rrbracket$ dans $F$.
+
+\begin{proposition}[Nombre d'arrangements / d'injections]
+\label{prop:nombre-injections}
+Soient $n$ et $p$ deux entiers $\ge 1$, ainsi qu'un ensemble $F$ de cardinal $n$. Le nombre de $p$-uplets d'éléments $2$ à $2$ distincts de $F$ est égal à :
+\[
+  \cadre{A_n^p = n(n-1)\dots(n-p+1)}
+\]
+Il est nul si $p > n$ (d'après le \lien{thm:injection-intervalles-entiers}{théorème sur l'existence d'injections}).
+\end{proposition}
+
+\begin{demonstration}
+\cas{Preuve heuristique :} Pour définir un élément de $F^p$ à composantes $2$ à $2$ distinctes, il y a $n$ choix pour la $1^{\text{ère}}$ composante, $n-1$ choix pour la $2^{\text{ème}}$ composante, $\dots$, $n-p+1$ choix pour la $p^{\text{ème}}$ composante. Au total, cela fait $n(n-1)\dots(n-p+1)$ choix possibles.
+
+\cas{Preuve rigoureuse :} Par récurrence sur $p$. On note $HR(p)$ l'hypothèse au rang $p$ : $\og \text{Pour tout } n \ge 1 \text{ et tout ensemble fini } F \text{ de cardinal } n,\text{ le nombre de } p\text{-uplets d'éléments } 2 \text{ à } 2 \text{ distincts de } F \text{ est } n(n-1)\dots(n-p+1) \fg$.
+
+\begin{itemize}
+  \item $HR(1)$ est vraie car le nombre de $1$-uplets d'éléments de $F$ est $\mathrm{Card}(F) = n$.
+  \item Supposons $HR(p)$ vraie pour un entier $p \ge 1$ et prouvons $HR(p+1)$. Soient $n \ge 1$ et $F$ un ensemble de cardinal $n$. Un $(p+1)$-uplet d'éléments $2$ à $2$ distincts de $F$ est de la forme $(a_0, a_1, \dots, a_p)$ où $a_0 \in F$ et $(a_1, \dots, a_p)$ est un $p$-uplet d'éléments $2$ à $2$ distincts de $F \setminus \{a_0\}$.
+  
+  En notant $\mathcal{E}_p(F)$ l'ensemble des $p$-uplets d'éléments $2$ à $2$ distincts de $F$, on a donc :
+  \[
+    \mathcal{E}_{p+1}(F) = \bigsqcup_{a_0 \in F} \{a_0\} \times \mathcal{E}_p(F \setminus \{a_0\})
+  \]
+  Donc, par la \lien{prop:cardinal-reunion-finie-disjointe}{proposition sur la réunion finie disjointe} et la \lien{prop:cardinal-produit}{proposition sur le produit cartésien} :
+  \begin{align*}
+    \mathrm{Card}(\mathcal{E}_{p+1}(F)) &= \sum_{a_0 \in F} \mathrm{Card}\big(\{a_0\} \times \mathcal{E}_p(F \setminus \{a_0\})\big) \\
+    &= \sum_{a_0 \in F} \mathrm{Card}\big(\mathcal{E}_p(F \setminus \{a_0\})\big)
+  \end{align*}
+  Or d'après $HR(p)$ et le \lien{lem:retrait-element}{lemme sur le retrait d'un élément} ($\mathrm{Card}(F \setminus \{a_0\}) = n-1$) :
+  \[
+    \mathrm{Card}\big(\mathcal{E}_p(F \setminus \{a_0\})\big) = A_{n-1}^p = (n-1)(n-2)\dots(n-1-p+1)
+  \]
+  D'où :
+  \begin{align*}
+    \mathrm{Card}(\mathcal{E}_{p+1}(F)) &= n \times A_{n-1}^p \\
+    &= n(n-1)\dots(n-1-p+1) \\
+    &= A_n^{p+1}
+  \end{align*}
+  Donc $HR(p+1)$ est vérifiée.
+\end{itemize}
+\end{demonstration}
+
+\subsubsection*{Nombre de permutations}
+
+\begin{definition}[Permutation]
+\label{def:permutation}
+Si $E$ est un ensemble, on appelle \mot{permutation} de $E$ toute bijection de $E$ dans lui-même. On note $\mathfrak{S}_E$ l'ensemble des permutations de $E$.
+\end{definition}
+
+\begin{proposition}[Nombre de permutations d'un ensemble fini]
+\label{prop:nombre-permutations}
+Soit $E$ un ensemble fini de cardinal $n$. Le nombre de \lien{def:permutation}{permutations} de $E$ est égal à $n!$.
+\end{proposition}
+
+\begin{demonstration}
+Comme $E$ est fini, d'après le \lien{thm:equivalence-inj-surj-bij}{théorème d'équivalence}, une application $\sigma : E \to E$ est bijective si et seulement si elle est injective. Le nombre de permutations de $E$ est donc égal au nombre d'injections de $E$ dans $E$ (\lien{prop:nombre-injections}{proposition}), soit :
+\[
+  A_n^n = n(n-1)\dots \times 1 = n!
+\]
+\end{demonstration}
+
+\begin{remarque}
+\label{rem:factorielle-zero}
+$0! = 1$ car il existe une unique bijection de $\emptyset$ dans $\emptyset$, c'est le triplet $(\emptyset, \emptyset, \emptyset)$. Plus généralement, le nombre de bijections entre deux ensembles finis de même cardinal $n$ est $n!$.
+\end{remarque}
+
+\newpage
+\subsection{Nombre de parties à $p$ éléments}
+\label{subsec:nombre-parties-p-elements}
+
+Soit $E$ un ensemble fini de cardinal $n$. Pour tout $p \in \llbracket 0, n \rrbracket$, on note $\mathcal{P}_p(E)$ l'ensemble des parties à $p$ éléments de $E$. On a donc $\mathcal{P}_p(E) \subset \mathcal{P}(E)$.
+
+Une bijection $f : E \to E'$ induit une bijection :
+\begin{align*}
+  f_* : \mathcal{P}_p(E) &\longrightarrow \mathcal{P}_p(E') \\
+  A &\longmapsto f(A)
+\end{align*}
+Donc le cardinal de $\mathcal{P}_p(E)$ ne dépend que de $p$ et de $\mathrm{Card}(E)$.
+
+\begin{lemme}[Principe des bergers]
+\label{lem:principe-bergers}
+Soit $u : S \to T$ une application surjective entre $2$ ensembles finis. On suppose que pour tout $t \in T$, $u^{-1}(\{t\})$ possède $q$ éléments où $q \in \N^*$ est indépendant de $t$. Alors on a la relation :
+\[
+  \cadre{\mathrm{Card}(S) = q\,\mathrm{Card}(T)}
+\]
+\end{lemme}
+
+\begin{demonstration}
+L'ensemble $\{u^{-1}(\{t\}),\ t \in T\}$ est une partition de $S$, donc :
+\[
+  S = \bigsqcup_{t \in T} u^{-1}(\{t\}) \quad \text{(union disjointe)}
+\]
+Par la \lien{prop:cardinal-reunion-finie-disjointe}{proposition sur la réunion finie disjointe} :
+\[
+  \mathrm{Card}(S) = \sum_{t \in T} \underbrace{\mathrm{Card}\big(u^{-1}(\{t\})\big)}_{= q} = q\,\mathrm{Card}(T)
+\]
+\end{demonstration}
+
+\begin{theoreme}[Coefficients binomiaux et parties à $p$ éléments]
+\label{thm:coefficients-binomiaux}
+Le nombre de parties à $p$ éléments d'un ensemble $E$ de cardinal $n$ est :
+\[
+  \cadre{\binom{n}{p} = \frac{n(n-1)\dots(n-p+1)}{p!}}
+\]
+Par convention, le numérateur vaut $1$ si $p = 0$ (donc $\binom{n}{0} = 1$).
+\end{theoreme}
+
+\begin{demonstration}
+Introduisons l'ensemble $\mathcal{I}(\llbracket 1, p \rrbracket, E)$ des injections de $\llbracket 1, p \rrbracket$ dans $E$ (qui est l'ensemble des $p$-uplets d'éléments $2$ à $2$ distincts de $E$).
+
+Considérons l'application :
+\begin{align*}
+  \Psi : \mathcal{I}(\llbracket 1, p \rrbracket, E) &\longrightarrow \mathcal{P}_p(E) \\
+  f &\longmapsto f(\llbracket 1, p \rrbracket) = \{f(1), f(2), \dots, f(p)\}
+\end{align*}
+Elle est surjective car toute partie $P$ de $E$ de cardinal $p$ est l'image d'une bijection de $\llbracket 1, p \rrbracket$ dans $P$, donc d'une injection de $\llbracket 1, p \rrbracket$ dans $E$.
+
+De plus, pour tout $P \in \mathcal{P}_p(E)$, l'ensemble :
+\[
+  \Psi^{-1}(\{P\}) = \{ f \in \mathcal{I}(\llbracket 1, p \rrbracket, E) \mid f(\llbracket 1, p \rrbracket) = P \}
+\]
+est équipotent à $\mathrm{Bij}(\llbracket 1, p \rrbracket, P)$ par l'application de corestriction à $P$ :
+\begin{align*}
+  \Psi^{-1}(\{P\}) &\longrightarrow \mathrm{Bij}(\llbracket 1, p \rrbracket, P) \\
+  f &\longmapsto f|^{P}
+\end{align*}
+(Pour toute $g \in \mathrm{Bij}(\llbracket 1, p \rrbracket, P)$, il existe une unique $f \in \Psi^{-1}(\{P\})$ telle que $f|^{P} = g$, c'est $f = j \circ g$ où $j : P \to E$ est l'injection canonique).
+
+Donc pour tout $P \in \mathcal{P}_p(E)$, d'après la \lien{rem:factorielle-zero}{remarque sur les permutations} :
+\[
+  \mathrm{Card}\big(\Psi^{-1}(\{P\})\big) = \mathrm{Card}\big(\mathrm{Bij}(\llbracket 1, p \rrbracket, P)\big) = p!
+\]
+Par le \lien{lem:principe-bergers}{principe des bergers} et la \lien{prop:nombre-injections}{proposition sur le nombre d'injections} :
+\[
+  \underbrace{\mathrm{Card}\big(\mathcal{I}(\llbracket 1, p \rrbracket, E)\big)}_{= A_n^p} = p!\,\mathrm{Card}(\mathcal{P}_p(E))
+\]
+Donc :
+\[
+  \mathrm{Card}(\mathcal{P}_p(E)) = \frac{A_n^p}{p!} = \frac{n(n-1)\dots(n-p+1)}{p!}
+\]
+\end{demonstration}
+
+\begin{definition}[Fonction caractéristique d'une partie]
+\label{def:fonction-caracteristique}
+Soit $E$ un ensemble et $A \in \mathcal{P}(E)$. On appelle \mot{fonction caractéristique} de $A$ l'application notée $\mathbb{I}_A$ (ou $\chi_A$) de $E$ dans $\{0, 1\}$ telle que :
+\[
+  \mathbb{I}_A(x) = \begin{cases} 1 & \text{si } x \in A \\ 0 & \text{si } x \in E \setminus A \end{cases}
+\]
+\end{definition}
+
+\begin{lemme}[Bijection entre $\mathcal{P}(E)$ et $\{0, 1\}^E$]
+\label{lem:bijection-parties-fonctions-carac}
+L'application $\chi : \mathcal{P}(E) \to \{0, 1\}^E = \mathcal{F}(E, \{0, 1\}), \ A \mapsto \mathbb{I}_A$ est une bijection.
+\end{lemme}
+
+\begin{demonstration}
+Pour toute $f \in \mathcal{F}(E, \{0, 1\})$, il existe une unique $A \in \mathcal{P}(E)$ telle que $f = \mathbb{I}_A$, c'est $A = f^{-1}(\{1\})$.
+\end{demonstration}
+
+\begin{proposition}[Cardinal de l'ensemble des parties]
+\label{prop:cardinal-ensemble-parties}
+Soit $E$ un ensemble fini de cardinal $n$. Alors $\mathcal{P}(E)$ est de cardinal $2^n$.
+\end{proposition}
+
+\begin{demonstration}
+D'après le \lien{lem:bijection-parties-fonctions-carac}{lemme précédent}, $\mathcal{P}(E) \simeq \{0, 1\}^E$. Donc, par le \lien{cor:nombre-applications}{corollaire sur le nombre d'applications} :
+\[
+  \mathrm{Card}(\mathcal{P}(E)) = \mathrm{Card}\big(\{0, 1\}^E\big) = 2^n
+\]
+\end{demonstration}
+
+\begin{remarque}[Seconde preuve, par récurrence sur $n$]
+\label{rem:recurrence-cardinal-PE}
+\begin{itemize}
+  \item $n=0 : \mathcal{P}(\emptyset) = \{\emptyset\}$ donc $\mathrm{Card}(\mathcal{P}(\emptyset)) = 1 = 2^0$.
+  \item Supposons $\mathrm{Card}(\mathcal{P}(E)) = 2^n$ pour tout ensemble fini de cardinal $n$. Soit $E$ un ensemble fini de cardinal $n+1$. Fixons $a \in E$ et posons $E' = E \setminus \{a\}$. Soit $P$ une partie de $E$ :
+  \begin{itemize}
+    \item ou bien $a \notin P$, et alors $P \in \mathcal{P}(E')$. Il y a $2^n$ parties de ce genre d'après $HR(n)$ ;
+    \item ou bien $a \in P$, et alors $P = \{a\} \cup P'$ où $P' \in \mathcal{P}(E')$. Il y a autant de tels $P$ que de $P' \in \mathcal{P}(E')$, soit $2^n$.
+  \end{itemize}
+  Donc au total, cela fait $2^n + 2^n = 2^{n+1}$ parties de $E$.
+\end{itemize}
+\end{remarque}
+
+\begin{corollaire}[Somme des coefficients binomiaux]
+\label{cor:somme-binomiaux}
+Pour tout $n \in \N$,
+\[
+  \cadre{\sum_{p=0}^n \binom{n}{p} = 2^n}
+\]
+\end{corollaire}
+
+\begin{demonstration}
+Conséquence de la partition $\mathcal{P}(E) = \bigsqcup_{p=0}^n \mathcal{P}_p(E)$ et des \lien{thm:coefficients-binomiaux}{théorème} et \lien{prop:cardinal-ensemble-parties}{proposition} précédents :
+\[
+  2^n = \mathrm{Card}(\mathcal{P}(E)) = \sum_{p=0}^n \mathrm{Card}(\mathcal{P}_p(E)) = \sum_{p=0}^n \binom{n}{p}
+\]
+\end{demonstration}
+
+\begin{proposition}[Symétrie des coefficients binomiaux]
+\label{prop:symetrie-binomiaux}
+\[
+  \forall p \in \llbracket 0, n \rrbracket, \quad \binom{n}{p} = \binom{n}{n-p}
+\]
+\end{proposition}
+
+\begin{demonstration}
+C'est la conséquence de la bijection :
+\begin{align*}
+  \mathcal{P}_p(E) &\longrightarrow \mathcal{P}_{n-p}(E) \\
+  A &\longmapsto \complement_E^A
+\end{align*}
+\end{demonstration}
+
+\begin{proposition}[Formule de Pascal]
+\label{prop:formule-pascal}
+Pour tout $n \ge 1$ et tout $p \in \llbracket 1, n-1 \rrbracket$ :
+\[
+  \cadre{\binom{n-1}{p-1} + \binom{n-1}{p} = \binom{n}{p}}
+\]
+Cette formule reste valide pour $p=n$ avec la convention $\binom{n}{k} = 0$ si $k > n$, ainsi que pour $p=0$ avec la convention $\binom{n}{k} = 0$ si $k < 0$.
+\end{proposition}
+
+\begin{demonstration}
+\cas{Preuve combinatoire :} Soit $E$ de cardinal $n \ge 1$. Choisissons $a \in E$. Les $\binom{n}{p}$ parties de $E$ de cardinal $p$ se répartissent en $2$ types disjoints :
+\begin{itemize}
+  \item celles qui contiennent $a$ : elles sont de la forme $\{a\} \cup P$ où $P$ est une partie à $p-1$ éléments de $E \setminus \{a\}$. Il y en a $\binom{n-1}{p-1}$ ;
+  \item celles qui ne contiennent pas $a$ : ce sont des parties à $p$ éléments de $E \setminus \{a\}$. Il y en a $\binom{n-1}{p}$.
+\end{itemize}
+Au total, par la \lien{prop:cardinal-reunion-disjointe}{proposition sur la réunion disjointe} :
+\[
+  \binom{n}{p} = \binom{n-1}{p-1} + \binom{n-1}{p}
+\]
+(cf. Triangle de Pascal).
+\end{demonstration}
+
+\begin{proposition}[Retour sur la formule du binôme de Newton]
+\label{prop:binome-newton}
+\[
+  \forall n \in \N, \quad \forall (a, b) \in \C^2, \quad (a+b)^n = \sum_{k=0}^n \binom{n}{k} a^k b^{n-k}
+\]
+\end{proposition}
+
+\begin{demonstration}
+\cas{Preuve combinatoire :} Soient $a_1, \dots, a_n$ et $b_1, \dots, b_n \in \C$. Alors le produit :
+\[
+  (a_1+b_1)(a_2+b_2)\dots(a_n+b_n)
+\]
+se développe en une somme de termes $a_{i_1} a_{i_2} \dots a_{i_k} b_{j_1} \dots b_{j_{n-k}}$ où les ensembles $\{i_1, \dots, i_k\}$ et $\{j_1, \dots, j_{n-k}\}$ (qui sont complémentaires) forment une partition de $\llbracket 1, n \rrbracket$.
+
+Plus formellement, pour toute partie $I$ de $\llbracket 1, n \rrbracket$ (éventuellement vide), décrite sous la forme :
+\[
+  I = \{i_1, i_2, \dots, i_k\} \quad \text{où } k = \mathrm{Card}(I) \text{ et } i_1 < i_2 < \dots < i_k
+\]
+posons $a_I = a_{i_1} a_{i_2} \dots a_{i_k}$ et notons également $\bar{I} = \llbracket 1, n \rrbracket \setminus I$. Alors :
+\[
+  (a_1+b_1)(a_2+b_2)\dots(a_n+b_n) = \sum_{I \in \mathcal{P}(\llbracket 1, n \rrbracket)} a_I b_{\bar{I}}
+\]
+Supposons que $\forall i \in \llbracket 1, n \rrbracket,\ a_i = a$ et $b_i = b$. Alors $a_I b_{\bar{I}} = a^k b^{n-k}$ si $k = \mathrm{Card}(I)$. Donc, en regroupant selon le cardinal de $I$ (\lien{thm:coefficients-binomiaux}{théorème}) :
+\begin{align*}
+  (a+b)^n &= \sum_{I \in \mathcal{P}(\llbracket 1, n \rrbracket)} a_I b_{\bar{I}} \\
+  &= \sum_{k=0}^n \sum_{I \in \mathcal{P}_k(\llbracket 1, n \rrbracket)} a_I b_{\bar{I}} \\
+  &= \sum_{k=0}^n \underbrace{\mathrm{Card}\big(\mathcal{P}_k(\llbracket 1, n \rrbracket)\big)}_{= \binom{n}{k}} a^k b^{n-k}
+\end{align*}
+\end{demonstration}
+
+\newpage
+\subsection{Ensembles dénombrables}
+\label{subsec:ensembles-denombrables}
+
+\begin{proposition}[Image d'un ensemble dénombrable par une surjection]
+\label{prop:image-surjection-denombrable}
+Soient $E$ un ensemble dénombrable, $F$ un ensemble, et $f : E \to F$ une surjection. Alors $F$ est au plus dénombrable.
+\end{proposition}
+
+\begin{demonstration}
+Construisons une section $s : F \to E$ de $f$. Comme $E$ est dénombrable, il existe une bijection $\N \to E$, notée $m \mapsto x_m$.
+
+Soit $y \in F$. Alors :
+\[
+  \{m \in \N \mid f(x_m) = y\} \neq \emptyset
+\]
+puisque $f$ est surjective. Cette partie non vide de $\N$ possède donc un plus petit élément (p.p.e.), noté $n_y$.
+
+On pose alors $s : F \to E, \ y \mapsto x_{n_y}$ où $n_y = \min \{m \in \N \mid f(x_m) = y\}$.
+
+Par construction, on a $f \circ s = \mathrm{id}_F$. En particulier, $s$ est injective, donc $s$ induit une bijection de $F$ sur $s(F) \subset E$. Comme $E$ est dénombrable, $s(F)$ est au plus dénombrable d'après la \lien{syn:parties-de-N}{synthèse sur les parties de $\N$}. Donc $F$ aussi.
+\end{demonstration}
+
+\begin{corollaire}[Réunion de deux ensembles dénombrables]
+\label{cor:reunion-deux-denombrables}
+Si $E$ et $F$ sont dénombrables, alors $E \cup F$ est aussi dénombrable.
+\end{corollaire}
+
+\begin{demonstration}
+On dispose de deux bijections $f : \N \to E$ et $g : \N \to F$. Construisons $h : \N \to E \cup F$ telle que :
+\[
+  \forall m \in \N, \quad \begin{cases} h(2m) = f(m) \\ h(2m+1) = g(m) \end{cases}
+\]
+Alors :
+\[
+  h(\N) = h\big(2\N \cup (2\N+1)\big) = h(2\N) \cup h(2\N+1) = E \cup F
+\]
+Donc $h$ est surjective. D'après la \lien{prop:image-surjection-denombrable}{proposition précédente}, $E \cup F$ est au plus dénombrable ; or ce n'est pas un ensemble fini (car $E$ et $F$ sont infinis), donc $E \cup F$ est dénombrable.
+\end{demonstration}
+
+\begin{theoreme}[Produit cartésien d'ensembles dénombrables]
+\label{thm:produit-denombrables}
+Si $E$ et $F$ sont dénombrables, alors $E \times F$ est dénombrable.
+\end{theoreme}
+
+\begin{demonstration}
+Quitte à composer avec une bijection, on peut supposer $E = \N$ et $F = \N$. Il s'agit donc de montrer que $\N^2$ est dénombrable.
+
+On numérote les points de $\N^2$ en suivant les diagonales (\mot{énumération diagonale}). Elle est donnée par la formule :
+\[
+  \N^2 \longrightarrow \N, \quad (x, y) \longmapsto [1 + 2 + \dots + (x + y)] + y = \frac{(x+y)(x+y+1)}{2} + y
+\]
+qui est une bijection (on ne le prouve pas ici).
+\end{demonstration}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+  % Axes
+  \draw[->, >=stealth, thick] (-0.5,0) -- (5.5,0) node[right] {$x$};
+  \draw[->, >=stealth, thick] (0,-0.5) -- (0,5.5) node[above] {$y$};
+  
+  % Points du réseau
+  \foreach \x in {0,1,2,3,4} {
+    \foreach \y in {0,1,2,3,4} {
+      \fill (\x,\y) circle (2.2pt);
+    }
+  }
+  
+  % Diagonales
+  \draw[bleu, thick] (0,1) -- (1,0);
+  \draw[bleu, thick] (0,2) -- (2,0);
+  \draw[bleu, thick] (0,3) -- (3,0);
+  \draw[bleu, thick] (0,4) -- (4,0);
+  
+  % Étiquettes
+  \node at (0,0) [below left] {$0$};
+  \node at (1,0) [below] {$1$};
+  \node at (2,0) [below] {$2$};
+  \node at (3,0) [below] {$3$};
+  \node at (0,1) [left] {$1$};
+  \node at (0,2) [left] {$2$};
+  \node at (0,3) [left] {$3$};
+  
+  \node[bordeaux] at (2.75,2.55) {$(x,y)$};
+  \draw[->, >=stealth, bordeaux] (2.05,2.05) -- (2.4,2.4);
+  
+  \node[bleu] at (4.3, 4.3) {$x+y = \text{cste}$};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Généralisation :} Par récurrence sur $n$, en utilisant l'associativité du produit cartésien $E_1 \times \dots \times E_n \times E = (E_1 \times \dots \times E_n) \times E$, on montre que le produit cartésien de $n$ ensembles dénombrables est dénombrable (pour tout $n \ge 1$).
+
+\begin{corollaire}[Réunion dénombrable d'ensembles dénombrables]
+\label{cor:reunion-denombrable-denombrables}
+Toute réunion d'une famille dénombrable d'ensembles dénombrables est dénombrable (c'est-à-dire : si $\forall m \in \N,\ E_m$ est dénombrable, alors $\bigcup_{m \in \N} E_m$ est dénombrable).
+\end{corollaire}
+
+\begin{demonstration}
+Soit $(E_m)_{m \in \N}$ une famille d'ensembles dénombrables indexée par $\N$. Pour tout $m \in \N$, il existe une bijection $\varphi_m : \N \to E_m$. Posons alors :
+\[
+  \psi : \N^2 \longrightarrow \bigcup_{m \in \N} E_m, \quad (m, p) \longmapsto \varphi_m(p)
+\]
+$\psi$ est surjective, car :
+\begin{align*}
+  \psi(\N^2) &= \psi\left(\bigcup_{m \in \N} \{m\} \times \N\right) \\
+  &= \bigcup_{m \in \N} \psi(\{m\} \times \N) \\
+  &= \bigcup_{m \in \N} \varphi_m(\N) \\
+  &= \bigcup_{m \in \N} E_m
+\end{align*}
+Comme $\N^2$ est dénombrable (\lien{thm:produit-denombrables}{théorème}), on en déduit par la \lien{prop:image-surjection-denombrable}{proposition sur les surjections} que $\bigcup_{m \in \N} E_m$ est dénombrable.
+\end{demonstration}
+
+\begin{remarque}
+\label{rem:produit-infini-non-denombrable}
+\textbf{Attention :} Un produit infini d'ensembles dénombrables (ou même d'ensembles à deux éléments) n'est pas dénombrable.
+\end{remarque}
+
+\begin{exemples}[Dénombrabilité de $\Z$ et $\Q$]
+\label{ex:Z-Q-denombrables}
+\begin{itemize}
+  \item L'application $f : \N \to \Z$ définie par :
+  \[
+    \begin{cases} 2n \longmapsto n \\ 2n+1 \longmapsto -n-1 \end{cases}
+  \]
+  est bijective, donc $\Z$ est dénombrable.
+  \item L'application $g : \Z \times \N^* \to \Q$ définie par $(p, q) \mapsto \frac{p}{q}$ est surjective. Or $\Z \times \N^*$ est dénombrable comme produit de deux ensembles dénombrables (\lien{thm:produit-denombrables}{théorème}). Donc $\Q$ est dénombrable d'après la \lien{prop:image-surjection-denombrable}{proposition sur les surjections}.
+\end{itemize}
+\end{exemples}
+
+\subsubsection*{Exemple d'ensemble infini non dénombrable}
+
+\begin{theoreme}[Théorème de Cantor]
+\label{thm:cantor}
+Pour tout ensemble $E$, il n'existe aucune surjection (donc aucune bijection) de $E$ sur $\mathcal{P}(E)$.
+\end{theoreme}
+
+\begin{remarque}
+\label{rem:cantor-fini-retraction}
+C'est évident si $E$ est fini de cardinal $n$, car alors $2^n > n$. D'après le \lien{thm:cantor}{théorème de Cantor}, il n'existe pas non plus d'injection $f : \mathcal{P}(E) \to E$ (car alors $f$ posséderait une rétraction $r : E \to \mathcal{P}(E)$, c'est-à-dire telle que $r \circ f = \mathrm{id}_{\mathcal{P}(E)}$, et $r$ serait alors une surjection de $E$ dans $\mathcal{P}(E)$).
+\end{remarque}
+
+\begin{demonstration}
+Par l'absurde, supposons qu'il existe une surjection $f : E \to \mathcal{P}(E)$.
+
+Posons $A = \{x \in E \mid x \notin f(x)\}$. Alors $A \in \mathcal{P}(E)$. Par surjectivité de $f$, il existe $x_0 \in E$ tel que $A = f(x_0)$. On obtient alors l'équivalence :
+\[
+  x_0 \in A \iff x_0 \in f(x_0) \iff x_0 \notin A \quad \text{(par définition de } A\text{)}
+\]
+On obtient une contradiction. Donc il n'existe pas de surjection de $E$ sur $\mathcal{P}(E)$.
+\end{demonstration}
+
+\begin{remarque}
+\label{rem:cantor-puissance}
+En revanche, il existe une injection de $E$ dans $\mathcal{P}(E)$, par exemple $x \in E \mapsto \{x\} \in \mathcal{P}(E)$. En substance, le \lien{thm:cantor}{théorème de Cantor} montre que $E$ est strictement \mot{moins puissant} que $\mathcal{P}(E)$ (il existe une injection de $E$ dans $\mathcal{P}(E)$, mais pas de $\mathcal{P}(E)$ dans $E$).
+
+\textbf{Conséquence :} $\mathcal{P}(\N)$ n'est pas dénombrable (puisqu'il n'existe pas de bijection de $\N$ sur $\mathcal{P}(\N)$). Or $\mathcal{P}(\N)$ est équipotent à $\{0, 1\}^{\N}$ via l'application caractéristique (\lien{lem:bijection-parties-fonctions-carac}{lemme}) :
+\[
+  \chi : \mathcal{P}(\N) \longrightarrow \{0, 1\}^{\N}, \quad A \longmapsto \mathbb{I}_A
+\]
+On démontrera (à l'aide du développement dyadique d'un nombre réel) que $\R$ et $\{0, 1\}^{\N}$ sont équipotents ($2^{\aleph_0} = \aleph_1$ : hypothèse du continu). Donc $\R$ n'est pas dénombrable.
+\end{remarque}
+
+%==================================================================
+% SECTION V
+%==================================================================
+\newpage
+\section{Division euclidienne — Système de numération}
+\label{sec:division-euclidienne-numeration}
+
+\subsection{Division euclidienne}
+\label{subsec:division-euclidienne}
+
+\begin{lemme}[Encadrement dans une suite strictement croissante d'entiers]
+\label{lem:encadrement-suite-croissante}
+Soit $(u_n)_{n \in \N}$ une suite strictement croissante d'entiers naturels telle que $u_0 = 0$. Alors :
+\[
+  \forall m \in \N, \quad \exists! k \in \N, \quad u_k \le m < u_{k+1}
+\]
+\end{lemme}
+
+\begin{demonstration}
+Soit $m \in \N$. Posons $P = \{k \in \N \mid u_k \le m\}$. On note que $0 \in P$ car $u_0 = 0 \le m$. Donc $P \neq \emptyset$.
+
+De plus, par stricte croissance de $(u_n)_{n \in \N}$ (\lien{lem:minoration-identite}{lemme}), on a $\forall k \in \N,\ k \le u_k$. Donc :
+\[
+  \forall k \in P, \quad k \le u_k \le m
+\]
+Donc $P$ est majoré par $m$. Par suite, $P$ est une partie non vide majorée de $\N$, qui possède à ce titre un plus grand élément d'après \textbf{(A2)}, noté $k$.
+
+Comme $k \in P$ et $k+1 \notin P$, on a :
+\[
+  u_k \le m \quad \text{et} \quad m < u_{k+1}
+\]
+L'unicité découle de la formule $k = \max(P)$ (pge).
+\end{demonstration}
+
+\begin{theoreme}[Division euclidienne dans $\N$]
+\label{thm:division-euclidienne}
+Pour tout $(a, b) \in \N \times \N^*$, il existe un unique couple $(q, r) \in \N^2$ tel que :
+\[
+  \cadre{a = bq + r \quad \text{et} \quad 0 \le r < b}
+\]
+$q$ est le \mot{quotient} de la division euclidienne de $a$ par $b$ et $r$ le \mot{reste}.
+\end{theoreme}
+
+\begin{demonstration}
+On applique le \lien{lem:encadrement-suite-croissante}{lemme précédent} à la suite $(bq)_{q \in \N}$. Comme $b \in \N^*$, cette suite est strictement croissante et vaut $0$ en $q = 0$.
+
+Donc pour tout $a \in \N$, il existe un unique $q \in \N$ tel que :
+\[
+  bq \le a < b(q+1)
+\]
+C'est-à-dire :
+\[
+  0 \le a - bq < b
+\]
+En posant $r = a - bq$, on a bien $a = bq + r$ et $0 \le r < b$.
+\end{demonstration}
+
+\newpage
+\subsection{Développement en base $b$ d'un entier naturel}
+\label{subsec:developpement-base-b}
+
+\begin{theoreme}[Développement en base $b$]
+\label{thm:developpement-base-b}
+Soit $b \in \N \setminus \{0, 1\}$. Tout entier naturel $m$ s'écrit de façon unique :
+\[
+  \cadre{m = \sum_{p=0}^{\infty} a_p b^p}
+\]
+où $(a_p)_{p \in \N}$ est une suite d'entiers naturels nulle à partir d'un certain rang et telle que $\forall p \in \N,\ 0 \le a_p < b$.
+\end{theoreme}
+
+\begin{remarque}
+\label{rem:somme-finie-base-b}
+\textbf{N.B. :} Si $m \neq 0$, on note $N = \max \{p \in \N \mid a_p \neq 0\}$. Alors par définition du symbole $\sum$, on a :
+\[
+  \sum_{p=0}^{\infty} a_p b^p = \sum_{p=0}^N a_p b^p = a_0 + a_1 b + a_2 b^2 + \dots + a_N b^N \quad \text{(c'est une somme finie)}
+\]
+\end{remarque}
+
+\begin{demonstration}
+Par récurrence forte sur $m$ (\lien{thm:raisonnement-recurrence}{théorème}). Soit $H(m)$ l'hypothèse au rang $m$ : $\og \text{Il existe une unique suite } (a_p)_{p \in \N} \text{ d'entiers naturels nulle à partir d'un certain rang telle que } \forall p \in \N,\ 0 \le a_p < b \text{ et } m = \sum_{p=0}^{\infty} a_p b^p \fg$.
+
+$H(0)$ est vraie car $0 = \sum_{p=0}^{\infty} a_p b^p$ où $\forall p \in \N,\ a_p = 0$. Il n'existe pas d'autre développement possible (puisque $a_p b^p \ge 0$).
+
+Soit $m \in \N^*$. Supposons $H(k)$ vraie pour tout $k < m$, et montrons $H(m)$. On raisonne par analyse-synthèse.
+
+\begin{itemize}
+  \item \cas{Analyse :} Supposons que :
+  \begin{align*}
+    m &= \sum_{p=0}^{\infty} a_p b^p \\
+    &= a_0 + a_1 b + \dots + a_N b^N \\
+    &= a_0 + b(a_1 + a_2 b + \dots + a_N b^{N-1}) \\
+    &= a_0 + b \sum_{p=1}^{\infty} a_p b^{p-1}
+  \end{align*}
+  Comme $0 \le a_0 < b$ (par hypothèse), l'unicité de la \lien{thm:division-euclidienne}{division euclidienne} de $m$ par $b$ montre que $a_0$ est le reste et $q = \sum_{p=1}^{\infty} a_p b^{p-1}$ est le quotient.
+
+  Or, comme $b \ge 2$ et $m \ge 1$, on a $q < m$, donc d'après $H(q)$, $q$ se développe de façon unique :
+  \[
+    q = \sum_{p=0}^{\infty} a'_p b^p \quad \text{où } 0 \le a'_p < b \text{ et } a'_p = 0 \text{ à partir d'un certain rang.}
+  \]
+  Or $q$ s'écrit également :
+  \[
+    q = \sum_{p=1}^{\infty} a_p b^{p-1} = \sum_{p=0}^{\infty} a_{p+1} b^p
+  \]
+  L'unicité du développement de $q$ (supposée dans $H(q)$) prouve alors que :
+  \[
+    \forall p \in \N, \quad a_{p+1} = a'_p \qquad \text{ou encore} \qquad \forall p \in \N^*, \quad a_p = a'_{p-1}
+  \]
+  Ce qui prouve l'unicité de la suite $(a_p)_{p \in \N}$.
+
+  \item \cas{Synthèse :} Posons $a_0$ le reste de la division euclidienne de $m$ par $b$ et $q$ le quotient. On a donc $m = a_0 + bq$. Comme $q < m$, $H(q)$ assure l'existence d'un développement $q = \sum_{p=0}^{\infty} a'_p b^p$ où $0 \le a'_p < b$ et $(a'_p)$ est nulle à partir d'un certain rang. Alors :
+  \[
+    m = a_0 + \sum_{p=0}^{\infty} a'_p b^{p+1} = \sum_{p=0}^{\infty} a_p b^p
+  \]
+  en posant $a_0$ comme reste et $a_p = a'_{p-1}$ pour tout $p \ge 1$.
+\end{itemize}
+Donc $H(m)$ est vraie.
+\end{demonstration}
+
+\begin{methode}[Algorithme du développement en base $b$]
+\label{meth:algorithme-base-b}
+Pour calculer les chiffres d'un entier $m \in \N^*$ en base $b$, on effectue des divisions euclidiennes successives par $b$ :
+\begin{align*}
+  q_0 &= m \\
+  q_0 &= q_1 b + a_0 \quad (0 \le a_0 < b) \\
+  q_1 &= q_2 b + a_1 \quad (0 \le a_1 < b) \\
+  q_2 &= q_3 b + a_2 \quad (0 \le a_2 < b) \\
+  &\vdots \\
+  q_i &= q_{i+1} b + a_i \quad (0 \le a_i < b)
+\end{align*}
+La condition de boucle est $q_i > 0$. Tant que cette condition est satisfaite, on a :
+\[
+  q_0 > q_1 > \dots > q_i
+\]
+Donc d'après le \lien{lem:encadrement-suite-croissante}{lemme d'encadrement} (ou la décroissance stricte dans $\N$), il existe un plus petit entier $i \in \N$ tel que $q_{i+1} = 0$. En notant $i = N$, on obtient les chiffres en lisant les restes de bas en haut :
+\[
+  m = a_0 + a_1 b + a_2 b^2 + \dots + a_N b^N = \overline{a_N a_{N-1} \dots a_1 a_0}^{\,b}
+\]
+\end{methode}
+
+\begin{exemples}[Conversion de base par divisions successives]
+\label{ex:conversions-base}
+\textbf{1. Écriture de $62$ en base $3$ :}
+\[
+  \begin{array}{r|l}
+    62 & 3 \\
+    \cline{2-2}
+    \cadre{2} \quad 20 & 3 \\
+    \cline{2-2}
+    \cadre{2} \quad 6 & 3 \\
+    \cline{2-2}
+    \cadre{0} \quad 2 & 3 \\
+    \cline{2-2}
+    \cadre{2} \quad 0 &
+  \end{array}
+\]
+On obtient donc, en lisant les restes de bas en haut :
+\[
+  62 = 2022_3 = a_0 + a_1 \times 3 + a_2 \times 3^2 + a_3 \times 3^3 = 2 + 2 \cdot 3 + 0 \cdot 3^2 + 2 \cdot 3^3
+\]
+
+\textbf{2. Écriture de $47$ en base $2$ :}
+\[
+  \begin{array}{r|l}
+    47 & 2 \\
+    \cline{2-2}
+    \cadre{1} \quad 23 & 2 \\
+    \cline{2-2}
+    \cadre{1} \quad 11 & 2 \\
+    \cline{2-2}
+    \cadre{1} \quad 5 & 2 \\
+    \cline{2-2}
+    \cadre{1} \quad 2 & 2 \\
+    \cline{2-2}
+    \cadre{0} \quad 1 & 2 \\
+    \cline{2-2}
+    \cadre{1} \quad 0 &
+  \end{array}
+\]
+On obtient donc :
+\[
+  47 = 101111_2 = 1 + 2 + 2^2 + 2^3 + 0 \times 2^4 + 2^5
+\]
+\end{exemples}
+
+Notons $\llbracket 0, b-1 \rrbracket^{(\N)}$ l'ensemble des suites d'entiers appartenant à $\llbracket 0, b-1 \rrbracket$ et nulles à partir d'un certain rang.
+
+\begin{proposition}[Bijection de numération en base $b$]
+\label{prop:bijection-numeration-base-b}
+D'après le \lien{thm:developpement-base-b}{théorème du développement en base $b$}, l'application :
+\begin{align*}
+  \varphi : \llbracket 0, b-1 \rrbracket^{(\N)} &\longrightarrow \N \\
+  (a_p)_{p \in \N} &\longmapsto \sum_{p=0}^{\infty} a_p b^p
+\end{align*}
+est une \mot{bijection}.
+\end{proposition}
+
+\begin{definition}[Ordre lexicographique sur $\llbracket 0, b-1 \rrbracket^{(\N)}$]
+\label{def:ordre-lexicographique}
+Munissons $\llbracket 0, b-1 \rrbracket^{(\N)}$ de l'\mot{ordre lexicographique} :
+\[
+  (a_p)_{p \in \N} \preceq (a'_p)_{p \in \N} \iff
+  \begin{cases}
+    (a_p)_{p \in \N} = (a'_p)_{p \in \N} \\
+    \text{ou} \\
+    \exists i_0 \in \N, \quad \forall i > i_0, \quad a_i = a'_i \quad \text{et} \quad a_{i_0} < a'_{i_0}
+  \end{cases}
+\]
+\end{definition}
+
+On vérifie aisément que c'est un ordre total sur $\llbracket 0, b-1 \rrbracket^{(\N)}$.
+
+\begin{theoreme}[Compatibilité entre ordre lexicographique et ordre naturel]
+\label{thm:ordre-lexicographique-ordre-naturel}
+Via la bijection $\varphi$ de la \lien{prop:bijection-numeration-base-b}{proposition précédente}, l'\lien{def:ordre-lexicographique}{ordre lexicographique} correspond à l'ordre naturel sur $\N$, c'est-à-dire :
+\[
+  n = \sum_{p=0}^{\infty} a_p b^p < n' = \sum_{p=0}^{\infty} a'_p b^p \iff (a_p)_{p \in \N} \prec (a'_p)_{p \in \N}
+\]
+\end{theoreme}
+
+\begin{demonstration}
+Il n'y a pas besoin de prouver la réciproque car l'ordre est total sur $\llbracket 0, b-1 \rrbracket^{(\N)}$ : la réciproque d'une bijection strictement croissante entre ensembles totalement ordonnés est automatiquement strictement croissante. Il suffit donc de montrer :
+\[
+  (a_p)_{p \in \N} \prec (a'_p)_{p \in \N} \implies n < n'
+\]
+Supposons $(a_p)_{p \in \N} \prec (a'_p)_{p \in \N}$. Notons $i_0 \in \N$ tel que :
+\[
+  \forall i > i_0, \quad a_i = a'_i \quad \text{et} \quad a_{i_0} < a'_{i_0}
+\]
+Alors on peut développer $n$ et $n'$ :
+\begin{align*}
+  n &= a_0 + a_1 b + \dots + a_{i_0-1} b^{i_0-1} + a_{i_0} b^{i_0} + a_{i_0+1} b^{i_0+1} + \dots \\
+  n' &= a'_0 + a'_1 b + \dots + a'_{i_0-1} b^{i_0-1} + a'_{i_0} b^{i_0} + a_{i_0+1} b^{i_0+1} + \dots
+\end{align*}
+Donc, en effectuant la différence $n' - n$ (les termes d'indice strictement supérieur à $i_0$ s'annulent) :
+\[
+  n' - n = (a'_0 - a_0) + (a'_1 - a_1)b + \dots + (a'_{i_0-1} - a_{i_0-1})b^{i_0-1} + (a'_{i_0} - a_{i_0})b^{i_0}
+\]
+Or, $\forall i \in \N,\ a'_i - a_i \ge -(b-1)$ (car les coefficients appartiennent à $\llbracket 0, b-1 \rrbracket$), et $a'_{i_0} - a_{i_0} \ge 1$. On a donc :
+\begin{align*}
+  n' - n &\ge \underbrace{-(b-1)\big[1 + b + b^2 + \dots + b^{i_0-1}\big]}_{= -(b^{i_0} - 1)} + b^{i_0} \\
+  &\ge -(b^{i_0} - 1) + b^{i_0} = 1
+\end{align*}
+Donc $n' > n$.
+\end{demonstration}
+
+\begin{remarque}
+\label{rem:comparaison-base-10}
+En base $10$, ce principe se retrouve naturellement : l'ordre lexicographique correspond à la comparaison des entiers en lisant les chiffres de poids fort :
+\[
+  31\cadre{7}26 > 31\cadre{6}99
+\]
+\end{remarque}
+
+%==================================================================
+% SECTION VI : EXERCICES D'APPLICATION DIRECTE (ÉCHAUFFEMENT)
+%==================================================================
+\newpage
+\section{Exercices d'application directe (Échauffement)}
+\label{sec:exercices-echauffement}
+
+\begin{exercice}[Propriétés du plus petit élément et récurrence — Exo7]
+\label{exo:ppe-recurrence}
+Soit $A$ une partie non vide de $\N$ vérifiant :
+\[
+  \forall n \in \N, \quad (n + 1 \in A \implies n \in A)
+\]
+Montrer que soit $A = \N$, soit il existe $N \in \N$ tel que $A = \llbracket 0, N \rrbracket$.
+
+\textbf{Indication :} Distinguant selon que $A$ est majorée ou non dans $\N$, utiliser la \lien{thm:parties-finies-N}{caractérisation des parties finies de $\N$} et l'axiome \textbf{(A2)} de la \lien{def:ensemble-naturel}{définition d'ensemble naturel} pour exhiber $N = \max(A)$ lorsque $A$ est majorée.
+\end{exercice}
+
+\begin{exercice}[Dénombrement de mots et d'applications — Bibm@th]
+\label{exo:denombrement-mots}
+On considère l'alphabet $\Sigma = \{a, b, c, d, e\}$ et on forme des mots de $4$ lettres.
+\begin{enumerate}
+  \item Combien peut-on former de mots de $4$ lettres au total ?
+  \item Combien de mots de $4$ lettres distinctes peut-on former ?
+  \item Combien de mots de $4$ lettres contiennent au moins deux lettres identiques ?
+  \item Combien de mots de $4$ lettres distinctes commencent par une voyelle ?
+\end{enumerate}
+
+\textbf{Indication :} Modéliser un mot de $4$ lettres par une application de $\llbracket 1, 4 \rrbracket$ dans $\Sigma$, puis appliquer le \lien{cor:nombre-applications}{nombre d'applications}, la \lien{prop:nombre-injections}{proposition sur le nombre d'injections} et le \lien{cor:cardinal-complementaire}{cardinal du complémentaire}.
+\end{exercice}
+
+\begin{exercice}[Dénombrabilité de l'ensemble des parties finies de $\N$ — Exo7]
+\label{exo:denombrabilite-parties-finies-N}
+On note $\mathcal{P}_{\mathrm{fin}}(\N)$ l'ensemble des parties finies de $\N$.
+\begin{enumerate}
+  \item Pour tout $n \in \N$, justifier que l'ensemble $\mathcal{P}(\llbracket 0, n \rrbracket)$ est fini et préciser son cardinal.
+  \item Écrire $\mathcal{P}_{\mathrm{fin}}(\N)$ comme une réunion dénombrable d'ensembles finis et en déduire que $\mathcal{P}_{\mathrm{fin}}(\N)$ est dénombrable.
+\end{enumerate}
+
+\textbf{Indication :} Utiliser la \lien{thm:parties-finies-N}{caractérisation des parties finies de $\N$} pour écrire $\mathcal{P}_{\mathrm{fin}}(\N) = \bigcup_{n \in \N} \mathcal{P}(\llbracket 0, n \rrbracket)$, puis conclure à l'aide du \lien{cor:reunion-denombrable-denombrables}{corollaire sur les réunions dénombrables}.
+\end{exercice}
+
+\begin{exercice}[Identité combinatoire par double comptage — Bibm@th]
+\label{exo:double-comptage-vandermonde}
+Soit $n \in \N^*$. En dénombrant de deux manières différentes les parties à $n$ éléments d'un ensemble de cardinal $2n$ partagé en deux sous-ensembles disjoints de cardinal $n$, démontrer la formule :
+\[
+  \sum_{k=0}^n \binom{n}{k}^2 = \binom{2n}{n}
+\]
+
+\textbf{Indication :} Partitionner $\mathcal{P}_n(\llbracket 1, 2n \rrbracket)$ selon le nombre $k \in \llbracket 0, n \rrbracket$ d'éléments choisis dans $\llbracket 1, n \rrbracket$, puis appliquer la \lien{prop:symetrie-binomiaux}{symétrie des coefficients binomiaux} et la \lien{prop:cardinal-produit}{proposition sur le cardinal d'un produit}.
+\end{exercice}
+
+\begin{exercice}[Développement en base $b$ et divisibilité — Exo7]
+\label{exo:developpement-base-b-divisibilite}
+Soit $b \in \N \setminus \{0, 1\}$ et $m \in \N^*$ dont l'écriture en base $b$ est $m = \sum_{p=0}^N a_p b^p$.
+\begin{enumerate}
+  \item Déterminer l'écriture de $2026$ en base $2$ et en base $5$ par divisions euclidiennes successives.
+  \item Montrer que $m$ est divisible par $b - 1$ si et seulement si la somme de ses chiffres $\sum_{p=0}^N a_p$ est divisible par $b - 1$.
+\end{enumerate}
+
+\textbf{Indication :} Appliquer la \lien{meth:algorithme-base-b}{méthode des divisions successives} pour la première question ; pour la seconde, remarquer que $b^p - 1 = (b - 1)(1 + b + \dots + b^{p-1})$ est un multiple de $b - 1$ pour tout $p \ge 1$.
+\end{exercice}
+
+\end{document}
